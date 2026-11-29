@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stok Opname Warkop Akhir Bulan: Hitung Sisa Bahan | OGKasir</title>
+<meta name="description" content="Stok opname warkop akhir bulan tidak harus tutup warung. Pelajari cara hitung sisa bahan, membaca selisih stok, dan mencatatnya supaya bulan depan lebih cepat.">
+<meta name="keywords" content="stok opname warkop, hitung stok warkop, stok akhir bulan warkop, manajemen stok warkop, selisih stok warkop, aplikasi kasir warkop">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ogkasir.my.id/artikel-stok-opname-akhir-bulan-warkop.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Stok Opname Warkop Akhir Bulan: Hitung Sisa Bahan">
+<meta property="og:description" content="Hitung sisa kopi, gula, dan susu di akhir bulan tanpa tutup warung — lengkap dengan cara membaca selisih stok yang wajar dan yang bocor.">
+<meta property="og:url" content="https://ogkasir.my.id/artikel-stok-opname-akhir-bulan-warkop.html">
+<meta property="og:image" content="https://ogkasir.my.id/img/artikel-stok-opname-akhir-bulan-warkop.jpg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article",
+"headline":"Stok Opname Warkop Akhir Bulan: Hitung Sisa Bahan",
+"description":"Panduan stok opname akhir bulan untuk warkop: cara menghitung sisa bahan tanpa menutup warung dan membaca selisih stok.",
+"image":"https://ogkasir.my.id/img/artikel-stok-opname-akhir-bulan-warkop.jpg",
+"author":{"@type":"Person","name":"Nadia","jobTitle":"Penulis Artikel","worksFor":{"@type":"Organization","name":"Tim OGKasir"}},
+"publisher":{"@type":"Organization","name":"OGKasir"},
+"datePublished":"2026-11-29","dateModified":"2026-11-29",
+"mainEntityOfPage":"https://ogkasir.my.id/artikel-stok-opname-akhir-bulan-warkop.html"}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0B1B2B; --navy-2: #132E49;
+    --gold: #D4A017; --gold-hi: #E3B52E; --gold-dark: #9A7408; --gold-soft: #FBF3DF; --gold-line: #EBD9A8;
+    --ink: #23272F; --muted: #68707D; --line: #E8E4D8; --bg: #FAFAF7; --card: #FFFFFF;
+    --link: #2563EB;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 18px; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(212,160,23,.28); }
+  a { color: var(--link); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* Bilah progres baca */
+  #read-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--gold); z-index: 100; }
+
+  /* Header */
+  nav { position: sticky; top: 0; z-index: 50; background: var(--navy); border-bottom: 2px solid var(--gold); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 11px; padding-bottom: 11px; max-width: 1080px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; color: #fff; letter-spacing: .2px; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .btn { display: inline-block; background: var(--gold); color: var(--navy); font-weight: 800; padding: 12px 26px; border-radius: 12px; text-decoration: none; border: none; cursor: pointer; font-size: 16px; transition: background .15s ease; }
+  .btn:hover { background: var(--gold-hi); }
+  .btn.wa { background: #25D366; color: #053B1E; }
+  .btn.wa:hover { background: #3BD975; }
+
+  /* Kolom baca */
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+  /* Breadcrumb */
+  .crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); padding: 22px 0 4px; }
+  .crumb a { color: var(--muted); text-decoration: none; }
+  .crumb a:hover { color: var(--gold-dark); text-decoration: underline; }
+  .crumb .sep { color: #C9C2AE; }
+  .crumb .cur { color: var(--ink); font-weight: 600; }
+
+  /* Gambar sampul */
+  .hero { margin: 18px 0 6px; }
+  .hero img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
+
+  article { padding: 26px 0 10px; }
+  article h1 { font-size: clamp(30px, 5.4vw, 41px); line-height: 1.25; letter-spacing: -.01em; color: var(--navy); font-weight: 800; margin-bottom: 18px; }
+  article h1 span { background-image: linear-gradient(transparent 64%, rgba(212,160,23,.38) 64%); }
+
+  /* Baris meta penulis */
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 14.5px; color: var(--muted); padding-bottom: 18px; margin-bottom: 30px; border-bottom: 2px solid var(--gold); }
+  .meta::before { content: "N"; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 5px; border-radius: 50%; background: var(--navy); color: var(--gold); font-weight: 800; font-size: 15px; flex: none; }
+  .meta strong { color: var(--navy); }
+
+  article h2 { font-size: clamp(22px, 3.6vw, 27px); line-height: 1.35; color: var(--navy); font-weight: 800; margin: 46px 0 14px; padding-left: 14px; border-left: 4px solid var(--gold); }
+  article h3 { font-size: 20px; line-height: 1.4; color: var(--navy); font-weight: 700; margin: 30px 0 10px; }
+  article p { margin-bottom: 22px; }
+  article ul, article ol { margin: 0 0 22px 24px; }
+  article li { margin-bottom: 9px; }
+  article li::marker { color: var(--gold-dark); font-weight: 700; }
+  article strong { color: var(--ink); font-weight: 700; }
+  article img { max-width: 100%; height: auto; border-radius: 12px; }
+  article a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(37,99,235,.4); }
+  article a:hover { text-decoration-color: var(--link); }
+
+  /* Kotak sorotan (rumus / contoh angka) */
+  .sorot { background: var(--gold-soft); border: 1px solid var(--gold-line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 20px 24px 4px; margin: 30px 0; }
+  .sorot p { margin-bottom: 16px; }
+
+  /* Tabel bersih */
+  .tbl-wrap { overflow-x: auto; margin: 26px 0 30px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  article table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.55; }
+  article th { background: var(--navy); color: #fff; text-align: left; font-weight: 700; padding: 11px 16px; white-space: nowrap; }
+  article td { padding: 11px 16px; border-top: 1px solid #EFEAD9; vertical-align: top; }
+  article tbody tr:nth-child(even) td { background: #FBF8EF; }
+  article th.num, article td.num { text-align: right; }
+  article td.num { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Baca juga */
+  .related { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px 12px; margin: 44px 0; box-shadow: 0 1px 3px rgba(11,27,43,.05); }
+  .related h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-dark); margin: 0 0 8px; }
+  .related ul { margin: 0; list-style: none; }
+  .related li { margin: 0; border-top: 1px solid #F0EBDB; }
+  .related li:first-child { border-top: none; }
+  .related li::marker { content: none; }
+  .related a { display: block; padding: 11px 2px; color: var(--navy); font-weight: 600; text-decoration: none; line-height: 1.5; }
+  .related a::before { content: "›"; color: var(--gold); font-weight: 800; margin-right: 9px; }
+  .related a:hover { color: var(--gold-dark); }
+
+  /* CTA */
+  .cta-box { background: linear-gradient(160deg, var(--navy-2), var(--navy)); color: #fff; border-radius: 18px; padding: 36px 30px; text-align: center; margin: 44px 0; }
+  .cta-box h3 { font-size: 24px; color: #fff; margin: 0 0 10px; }
+  .cta-box p { color: rgba(255,255,255,.84); margin-bottom: 24px; }
+  .cta-box .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .cta-box a { text-decoration: none; }
+
+  .back { display: inline-block; margin-top: 30px; font-size: 15px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--gold-dark); }
+
+  footer { border-top: 1px solid var(--line); background: #fff; padding: 28px 0; text-align: center; font-size: 14px; color: var(--muted); margin-top: 54px; }
+  footer .wrap { max-width: 1080px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .cta-box { padding: 30px 22px; }
+    .related { padding: 20px 20px 8px; }
+    .sorot { padding: 16px 18px 2px; }
+  }
+</style>
+</head>
+<body>
+<div id="read-progress"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="https://ogkasir.my.id/"><img src="https://ogkasir.my.id/logo.png" alt="OGKasir"> OGKasir</a>
+    <a class="btn" href="https://ogkasir.my.id/#download" style="padding:10px 20px;font-size:14px">Download</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<div class="crumb"><a href="https://ogkasir.my.id/">Beranda</a><span class="sep">›</span><a href="https://ogkasir.my.id/blog.html">Blog</a><span class="sep">›</span><span class="cur">Stok Opname Warkop Akhir Bulan: Hitung Sisa Bahan</span></div>
+<figure class="hero"><img src="https://ogkasir.my.id/img/artikel-stok-opname-akhir-bulan-warkop.jpg" alt="Stok Opname Warkop Akhir Bulan: Hitung Sisa Bahan"></figure>
+<article>
+<h1>Stok Opname Warkop Akhir Bulan: <span>Hitung Sisa Bahan</span></h1>
+<div class="meta">Oleh Nadia · Tim OGKasir · 29 November 2026 · 5 menit baca</div>
+<p>Akhir bulan tiba, dan satu pertanyaan klasik muncul di kepala pemilik warkop: sisa kopi, gula, dan susu di gudang itu sebenarnya tinggal berapa? Banyak pemilik menunda stok opname karena mengira warung harus tutup seharian. Padahal tidak. Dengan cara yang rapi, stok opname bisa selesai dalam waktu kurang dari satu jam, sambil warung tetap buka dan melayani pelanggan.</p>
+<p>Stok opname adalah kegiatan menghitung sisa bahan secara fisik, lalu membandingkannya dengan catatan. Tujuannya sederhana: memastikan angka di catatan sama dengan kenyataan di rak. Kalau selisihnya kecil dan bisa dijelaskan, aman. Kalau besar dan berulang, ada yang bocor — entah pemakaian yang tidak tercatat, takaran yang berubah, atau bahan yang terbuang percuma.</p>
+<h2>Apa Itu Stok Opname dan Kenapa Warkop Perlu</h2>
+<p>Stok opname bukan sekadar menghitung barang. Hasilnya dipakai untuk tiga keputusan penting di awal bulan: berapa bahan yang harus dibeli, berapa modal yang masih tertahan di gudang, dan apakah ada kebocoran yang harus dibereskan. Warkop yang tidak pernah opname biasanya baru sadar ada masalah saat bahan habis di tengah jam ramai, atau saat uang belanja terasa membengkak padahal penjualan biasa saja.</p>
+<ul>
+<li><strong>Belanja jadi pas.</strong> Kamu tahu persis bahan apa yang menipis dan berapa banyak yang perlu dibeli, bukan sekadar kira-kira.</li>
+<li><strong>Kebocoran ketahuan lebih cepat.</strong> Selisih antara catatan dan fisik yang muncul tiap bulan adalah sinyal, bukan sekadar angka.</li>
+<li><strong>Dasar hitung untung yang jujur.</strong> Laba bulan berjalan baru bisa dihitung dengan benar kalau nilai sisa stok diketahui.</li>
+</ul>
+<h2>Siapkan Dulu: Daftar Bahan dan Satuannya</h2>
+<p>Opname paling sering gagal bukan karena hitungannya sulit, melainkan karena daftar bahannya berantakan. Sebelum mulai menghitung, siapkan satu lembar daftar yang memuat semua bahan, lengkap dengan satuannya. Satu bahan, satu satuan — jangan campur kilogram dengan bungkus di baris yang sama.</p>
+<ul>
+<li><strong>Daftar semua bahan:</strong> kopi bubuk, gula pasir, susu kental manis, teh, krimer, gelas plastik, sedotan, sampai gas dan air galon kalau ikut dihitung.</li>
+<li><strong>Tetapkan satuan baku:</strong> kopi dan gula dalam kilogram, susu dalam kaleng, teh dalam bungkus, gelas dalam pak.</li>
+<li><strong>Siapkan kolom sederhana:</strong> nama bahan, satuan, stok menurut catatan, stok hasil hitung fisik, selisih, dan keterangan.</li>
+</ul>
+<p>Untuk bahan curah seperti kopi bubuk di toples, timbang sekali untuk patokan: misalnya satu sendok takar yang biasa dipakai sama dengan berapa gram. Patokan ini membuat hitunganmu konsisten dari bulan ke bulan, tidak berubah-ubah tergantung siapa yang menghitung.</p>
+<h2>Cara Hitung Sisa Bahan Tanpa Tutup Warung</h2>
+<p>Kuncinya ada dua: pilih jam sepi, dan hitung per zona sampai selesai. Jangan menghitung sambil lalu di sela melayani pelanggan — hasilnya pasti berantakan dan harus diulang.</p>
+<ol>
+<li><strong>Pilih jam sepi.</strong> Biasanya di tengah hari, misalnya pukul 14.00–15.00, saat pesanan sedang jarang. Pasang tanda kecil kalau perlu, tapi warung tetap buka.</li>
+<li><strong>Bagi rak jadi zona.</strong> Misalnya zona kopi, zona gula dan susu, lalu gudang. Selesaikan satu zona penuh sebelum pindah ke zona berikutnya.</li>
+<li><strong>Hitung kemasan utuh per bungkus, kemasan terbuka ditimbang.</strong> Kopi yang masih tersegel dihitung per bungkus. Toples yang sudah dibuka ditimbang atau ditakar.</li>
+<li><strong>Bahan di meja racik ikut dihitung.</strong> Kopi dan gula yang sedang dipakai di meja racik tetap stok — catat terpisah sebagai "di meja" supaya tidak terhitung dua kali.</li>
+<li><strong>Langsung catat, jangan dihafal.</strong> Setiap angka yang selesai dihitung langsung ditulis di lembar opname. Mengandalkan ingatan adalah sumber selisih paling umum.</li>
+</ol>
+<p>Kalau warungmu punya karyawan, libatkan satu orang sebagai pencatat dan satu orang sebagai penghitung. Dua orang bekerja lebih cepat, dan angka yang dibacakan lalu ditulis ulang lebih kecil risikonya salah dengar daripada satu orang menghitung sambil mencatat sendiri.</p>
+<h2>Menghitung Selisih Stok: Wajar atau Bocor?</h2>
+<p>Setelah semua bahan terhitung, bandingkan hasil fisik dengan catatan. Rumusnya sederhana: stok seharusnya sama dengan stok awal ditambah pembelian, dikurangi pemakaian yang tercatat. Selisihnya adalah stok seharusnya dikurangi stok fisik.</p>
+<div class="sorot">
+<p><strong>Contoh hitung kopi bubuk:</strong> stok awal 5 kg, pembelian selama sebulan 20 kg, pemakaian tercatat 22 kg. Stok seharusnya = 5 + 20 − 22 = 3 kg. Hasil hitung fisik ternyata 2,7 kg, jadi selisihnya 0,3 kg.</p>
+<p>Selisih kecil seperti ini masih wajar — tumpahan saat menuang, takaran yang sedikit meleset, dan sisa yang menempel di toples. Yang perlu dicurigai adalah selisih besar yang berulang pada bahan yang sama setiap bulan.</p>
+</div>
+<p>Kenali bedanya: susut wajar datang dari tumpahan kecil, takaran yang sedikit meleset, dan bahan yang rusak atau kedaluwarsa lalu dibuang. Tanda bocor justru sebaliknya — stok berkurang padahal penjualan sedang sepi, bahan habis lebih cepat dari hitungan pemakaian, atau selisihnya selalu besar di satu bahan tertentu.</p>
+<p>Kalau selisih berulang di bahan yang sama, cek tiga hal: takaran di meja racik yang mungkin berubah tanpa disadari, bon penjualan yang tidak tercatat, dan siapa saja yang bisa mengambil bahan dari gudang. Sering kali jawabannya sesederhana itu.</p>
+<h2>Biar Opname Bulan Depan 10 Menit Selesai</h2>
+<p>Opname terasa berat kalau catatan penjualan dan pemakaian berantakan. Sebaliknya, kalau setiap transaksi tercatat rapi, pemakaian bahan bisa diperkirakan dari menu yang terjual — dan angka stok di catatan tinggal dibandingkan dengan hasil hitung fisik.</p>
+<p>Di sinilah aplikasi kasir membantu. Dengan OGKasir, laporan penjualan dan catatan stok tersimpan rapi di satu tempat, jadi saat opname kamu tidak perlu membongkar buku catatan yang halamannya sudah campur aduk. Bandingkan angka di aplikasi dengan hasil hitung fisik, catat selisihnya, dan simpan hasil opname bulan ini sebagai stok awal bulan depan. Bulan depan, pekerjaanmu tinggal mengulang langkah yang sama — dan biasanya jauh lebih cepat karena polanya sudah terbentuk.</p>
+<h2>Kesimpulan</h2>
+<p>Stok opname akhir bulan bukan pekerjaan besar: satu jam di jam sepi, daftar bahan yang rapi, hitung per zona, lalu bandingkan dengan catatan dan tindak lanjuti selisihnya. Warkop yang tahu sisa bahannya tidak pernah kehabisan di jam ramai dan tidak pernah kelebihan belanja di awal bulan. Mulai dari opname bulan ini — dan biarkan bulan depan terasa jauh lebih ringan.</p>
+<div class="related"><h3>Baca juga</h3><ul><li><a href="https://ogkasir.my.id/artikel-tips-stok-warkop-agar-tidak-basi.html">Tips Mengelola Stok Bahan Warkop agar Tidak Basi (Panduan Praktis)</a></li><li><a href="https://ogkasir.my.id/artikel-keuntungan-bersih-warkop.html">Cara Menghitung Keuntungan Bersih Warkop per Bulan</a></li><li><a href="https://ogkasir.my.id/artikel-laporan-omzet-harian-warkop.html">Laporan Omzet Harian Warkop: Cara Bikin yang Rapi Tanpa Ribet</a></li><li><a href="https://ogkasir.my.id/aplikasi-kasir-warkop.html">OGKasir — Aplikasi Kasir Warkop Offline</a></li></ul></div>
+<div class="cta-box">
+  <h3>Coba 7 Hari, Buktikan Sendiri</h3>
+  <p>Install OGKasir langsung dari situs resmi ini dan pakai 7 hari penuh tanpa daftar. Aplikasi kasir offline buat warkop: struk thermal Bluetooth, laporan omzet + ekspor Excel, fitur bon pelanggan.</p>
+  <div class="row">
+    <a class="btn" href="/#download">Download OGKasir</a>
+    <a class="btn wa" href="https://wa.me/6288279406268">Chat WhatsApp</a>
+  </div>
+</div>
+
+</article>
+</div>
+
+<footer>
+  <div class="wrap">
+    © 2026 OGKasir · Aplikasi Kasir UMKM · <a href="https://ogkasir.my.id/" style="color:inherit">ogkasir.my.id</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var bar = document.getElementById('read-progress');
+  if (!bar) return;
+  function upd() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var y = h.scrollTop || document.body.scrollTop || 0;
+    bar.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+  }
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+
+</body>
+</html>
