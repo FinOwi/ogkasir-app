@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Mingguan Warkop: Menu Laris & Sepi | OGKasir</title>
+<meta name="description" content="Laporan mingguan warkop membantu melihat menu mana yang laris dan mana yang sepi. Pelajari cara menyusunnya dari laporan harian dan keputusan yang bisa diambil.">
+<meta name="keywords" content="laporan mingguan warkop, evaluasi menu warkop, menu laris warkop, menu sepi warkop, laporan omzet warkop, aplikasi kasir warkop">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ogkasir.my.id/artikel-laporan-mingguan-warkop.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Laporan Mingguan Warkop: Menu Laris & Sepi">
+<meta property="og:description" content="Laporan mingguan warkop: cara membaca menu laris dan menu sepi dari data penjualan seminggu, lalu mengubahnya jadi keputusan stok dan menu.">
+<meta property="og:url" content="https://ogkasir.my.id/artikel-laporan-mingguan-warkop.html">
+<meta property="og:image" content="https://ogkasir.my.id/img/artikel-laporan-mingguan-warkop.jpg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article",
+"headline":"Laporan Mingguan Warkop: Menu Laris & Sepi",
+"description":"Panduan menyusun laporan mingguan warkop untuk mengevaluasi menu laris dan menu sepi dari data penjualan.",
+"image":"https://ogkasir.my.id/img/artikel-laporan-mingguan-warkop.jpg",
+"author":{"@type":"Person","name":"Nadia","jobTitle":"Penulis Artikel","worksFor":{"@type":"Organization","name":"Tim OGKasir"}},
+"publisher":{"@type":"Organization","name":"OGKasir"},
+"datePublished":"2026-11-30","dateModified":"2026-11-30",
+"mainEntityOfPage":"https://ogkasir.my.id/artikel-laporan-mingguan-warkop.html"}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0B1B2B; --navy-2: #132E49;
+    --gold: #D4A017; --gold-hi: #E3B52E; --gold-dark: #9A7408; --gold-soft: #FBF3DF; --gold-line: #EBD9A8;
+    --ink: #23272F; --muted: #68707D; --line: #E8E4D8; --bg: #FAFAF7; --card: #FFFFFF;
+    --link: #2563EB;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 18px; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(212,160,23,.28); }
+  a { color: var(--link); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* Bilah progres baca */
+  #read-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--gold); z-index: 100; }
+
+  /* Header */
+  nav { position: sticky; top: 0; z-index: 50; background: var(--navy); border-bottom: 2px solid var(--gold); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 11px; padding-bottom: 11px; max-width: 1080px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; color: #fff; letter-spacing: .2px; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .btn { display: inline-block; background: var(--gold); color: var(--navy); font-weight: 800; padding: 12px 26px; border-radius: 12px; text-decoration: none; border: none; cursor: pointer; font-size: 16px; transition: background .15s ease; }
+  .btn:hover { background: var(--gold-hi); }
+  .btn.wa { background: #25D366; color: #053B1E; }
+  .btn.wa:hover { background: #3BD975; }
+
+  /* Kolom baca */
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+  /* Breadcrumb */
+  .crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); padding: 22px 0 4px; }
+  .crumb a { color: var(--muted); text-decoration: none; }
+  .crumb a:hover { color: var(--gold-dark); text-decoration: underline; }
+  .crumb .sep { color: #C9C2AE; }
+  .crumb .cur { color: var(--ink); font-weight: 600; }
+
+  /* Gambar sampul */
+  .hero { margin: 18px 0 6px; }
+  .hero img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
+
+  article { padding: 26px 0 10px; }
+  article h1 { font-size: clamp(30px, 5.4vw, 41px); line-height: 1.25; letter-spacing: -.01em; color: var(--navy); font-weight: 800; margin-bottom: 18px; }
+  article h1 span { background-image: linear-gradient(transparent 64%, rgba(212,160,23,.38) 64%); }
+
+  /* Baris meta penulis */
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 14.5px; color: var(--muted); padding-bottom: 18px; margin-bottom: 30px; border-bottom: 2px solid var(--gold); }
+  .meta::before { content: "N"; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 5px; border-radius: 50%; background: var(--navy); color: var(--gold); font-weight: 800; font-size: 15px; flex: none; }
+  .meta strong { color: var(--navy); }
+
+  article h2 { font-size: clamp(22px, 3.6vw, 27px); line-height: 1.35; color: var(--navy); font-weight: 800; margin: 46px 0 14px; padding-left: 14px; border-left: 4px solid var(--gold); }
+  article h3 { font-size: 20px; line-height: 1.4; color: var(--navy); font-weight: 700; margin: 30px 0 10px; }
+  article p { margin-bottom: 22px; }
+  article ul, article ol { margin: 0 0 22px 24px; }
+  article li { margin-bottom: 9px; }
+  article li::marker { color: var(--gold-dark); font-weight: 700; }
+  article strong { color: var(--ink); font-weight: 700; }
+  article img { max-width: 100%; height: auto; border-radius: 12px; }
+  article a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(37,99,235,.4); }
+  article a:hover { text-decoration-color: var(--link); }
+
+  /* Kotak sorotan (rumus / contoh angka) */
+  .sorot { background: var(--gold-soft); border: 1px solid var(--gold-line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 20px 24px 4px; margin: 30px 0; }
+  .sorot p { margin-bottom: 16px; }
+
+  /* Tabel bersih */
+  .tbl-wrap { overflow-x: auto; margin: 26px 0 30px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  article table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.55; }
+  article th { background: var(--navy); color: #fff; text-align: left; font-weight: 700; padding: 11px 16px; white-space: nowrap; }
+  article td { padding: 11px 16px; border-top: 1px solid #EFEAD9; vertical-align: top; }
+  article tbody tr:nth-child(even) td { background: #FBF8EF; }
+  article th.num, article td.num { text-align: right; }
+  article td.num { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Baca juga */
+  .related { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px 12px; margin: 44px 0; box-shadow: 0 1px 3px rgba(11,27,43,.05); }
+  .related h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-dark); margin: 0 0 8px; }
+  .related ul { margin: 0; list-style: none; }
+  .related li { margin: 0; border-top: 1px solid #F0EBDB; }
+  .related li:first-child { border-top: none; }
+  .related li::marker { content: none; }
+  .related a { display: block; padding: 11px 2px; color: var(--navy); font-weight: 600; text-decoration: none; line-height: 1.5; }
+  .related a::before { content: "›"; color: var(--gold); font-weight: 800; margin-right: 9px; }
+  .related a:hover { color: var(--gold-dark); }
+
+  /* CTA */
+  .cta-box { background: linear-gradient(160deg, var(--navy-2), var(--navy)); color: #fff; border-radius: 18px; padding: 36px 30px; text-align: center; margin: 44px 0; }
+  .cta-box h3 { font-size: 24px; color: #fff; margin: 0 0 10px; }
+  .cta-box p { color: rgba(255,255,255,.84); margin-bottom: 24px; }
+  .cta-box .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .cta-box a { text-decoration: none; }
+
+  .back { display: inline-block; margin-top: 30px; font-size: 15px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--gold-dark); }
+
+  footer { border-top: 1px solid var(--line); background: #fff; padding: 28px 0; text-align: center; font-size: 14px; color: var(--muted); margin-top: 54px; }
+  footer .wrap { max-width: 1080px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .cta-box { padding: 30px 22px; }
+    .related { padding: 20px 20px 8px; }
+    .sorot { padding: 16px 18px 2px; }
+  }
+</style>
+</head>
+<body>
+<div id="read-progress"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="https://ogkasir.my.id/"><img src="https://ogkasir.my.id/logo.png" alt="OGKasir"> OGKasir</a>
+    <a class="btn" href="https://ogkasir.my.id/#download" style="padding:10px 20px;font-size:14px">Download</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<div class="crumb"><a href="https://ogkasir.my.id/">Beranda</a><span class="sep">›</span><a href="https://ogkasir.my.id/blog.html">Blog</a><span class="sep">›</span><span class="cur">Laporan Mingguan Warkop: Menu Laris & Sepi</span></div>
+<figure class="hero"><img src="https://ogkasir.my.id/img/artikel-laporan-mingguan-warkop.jpg" alt="Laporan Mingguan Warkop: Menu Laris & Sepi"></figure>
+<article>
+<h1>Laporan Mingguan Warkop: <span>Menu Laris &amp; Sepi</span></h1>
+<div class="meta">Oleh Nadia &middot; Tim OGKasir &middot; 30 November 2026 &middot; 5 menit baca</div>
+<p>Omzet hari ini bagus, besok turun, lusa naik lagi. Kalau hanya melihat angka harian, warkop terasa seperti naik-turun tanpa pola. Padahal polanya ada — cuma tertutup oleh ramainya satu hari atau sepinya hari yang lain. Di sinilah laporan mingguan warkop bekerja: merapikan tujuh hari penjualan menjadi satu gambaran yang bisa dibaca dan dipakai mengambil keputusan.</p>
+<p>Berbeda dengan laporan harian yang menjawab "kemarin laku berapa", laporan mingguan menjawab pertanyaan yang lebih penting: menu apa yang sebenarnya menopang warkop, dan menu apa yang diam-diam cuma menghabiskan stok. Artikel ini membahas cara menyusunnya dari data harian yang sudah ada, lalu membaca hasilnya tanpa perlu latar belakang akuntansi.</p>
+<h2>Kenapa Laporan Harian Saja Tidak Cukup</h2>
+<p>Satu hari yang ramai bisa menutupi enam hari yang biasa-biasa saja. Misalnya kopi susu gula aren terjual 60 gelas di hari Sabtu karena ada rombongan, lalu kembali ke 25 gelas di hari biasa. Kalau hanya dilihat per hari, menu itu terlihat luar biasa. Dilihat per minggu, angkanya kembali ke porsi yang sebenarnya.</p>
+<p>Laporan mingguan juga meredam "noise" lain: hujan seharian, mati listrik, atau libur sekolah. Dengan rentang tujuh hari, satu kejadian aneh tidak lagi mendominasi kesimpulan. Yang tersisa adalah kebiasaan pelanggan yang sesungguhnya — dan dari kebiasaan itulah keputusan soal menu, stok, dan harga sebaiknya diambil.</p>
+<h2>Cara Menyusun Laporan Mingguan dari Data Harian</h2>
+<p>Kalau laporan omzet harian sudah rapi, laporan mingguan tinggal menjumlahkannya. Ambil tujuh hari berturut-turut — Senin sampai Minggu, atau sesuai minggu operasional warkop — lalu rekap per menu, bukan cuma total omzetnya.</p>
+<div class="sorot">
+<p><strong>Rumus dasarnya sederhana:</strong> total terjual per menu dalam seminggu, dikali harga jual, lalu urutkan dari yang paling besar omzetnya. Menu yang sama-sama laku banyak tapi harga murah bisa kalah omzet dari menu yang terjual lebih sedikit tapi harganya lebih tinggi — jadi urutkan berdasarkan omzet, bukan cuma jumlah gelas.</p>
+</div>
+<p>Tiga kolom ini cukup untuk evaluasi pertama: nama menu, jumlah terjual seminggu, dan omzet yang dihasilkan. Kalau ada waktu, tambah satu kolom lagi: perkiraan margin, yaitu omzet dikurangi biaya bahan (HPP) per menu. Menu yang laris tapi marginnya tipis perlu diperlakukan berbeda dari menu laris yang marginnya tebal.</p>
+<h2>Menu Laris vs Menu Sepi: Cara Membacanya</h2>
+<p>Menu laris bukan sekadar menu yang paling banyak terjual. Perhatikan tiga tandanya. Pertama, <strong>konsisten</strong>: terjual stabil setiap hari, bukan meledak sekali lalu hilang. Kedua, <strong>margin sehat</strong>: setelah dikurangi biaya bahan, sisanya masih layak. Ketiga, <strong>tidak mengorbankan menu lain</strong>: kadang satu menu murah yang sangat laris justru "memakan" pelanggan menu yang lebih menguntungkan.</p>
+<p>Menu yang lolos tiga tanda itu adalah tulang punggung warkop. Pastikan bahannya tidak pernah kosong, pertimbangkan menaruhnya di posisi paling mudah dilihat di daftar menu, dan jadikan patokan saat menghitung stok mingguan. Kalau menu andalan kehabisan di tengah minggu, kerugian bukan cuma penjualan hari itu — pelanggan bisa beralih ke warkop lain dan tidak kembali.</p>
+<p>Menu yang sepi belum tentu harus langsung dihapus. Sebelum memutuskan, cari dulu penyebabnya dengan tiga pertanyaan: apakah pelanggan tahu menu itu ada, apakah harganya masuk akal, dan apakah rasanya sudah konsisten?</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Gejala menu sepi</th><th>Kemungkinan penyebab</th><th>Langkah pertama</th></tr></thead>
+<tbody>
+<tr><td>Terjual 0–2 porsi seminggu</td><td>Tidak terlihat di daftar menu</td><td>Naikkan posisinya / tawarkan saat kasir</td></tr>
+<tr><td>Laku di awal, lalu berhenti</td><td>Rasa tidak konsisten</td><td>Perbaiki resep &amp; takaran, lalu uji seminggu</td></tr>
+<tr><td>Ditanya tapi jarang dibeli</td><td>Harga terasa mahal</td><td>Bandingkan HPP &amp; harga pesaing sekitar</td></tr>
+<tr><td>Sepi terus 3–4 minggu</td><td>Memang tidak diminati</td><td>Hapus &amp; ganti slotnya dengan menu baru</td></tr>
+</tbody>
+</table></div>
+<p>Aturan praktisnya: beri menu baru waktu evaluasi tiga sampai empat minggu sebelum dihapus. Menu yang bertahan hanya karena "sayang sudah dibuat" tapi tidak pernah terjual justru membebani: bahan menumpuk, stok basi, dan daftar menu jadi terlalu panjang sehingga pelanggan bingung memilih.</p>
+<h2>Dari Laporan ke Keputusan: 4 Langkah Tiap Minggu</h2>
+<p>Laporan yang tidak berujung keputusan hanyalah arsip. Supaya evaluasi mingguan benar-benar berguna, tutup setiap minggu dengan empat langkah ini:</p>
+<ol>
+<li><strong>Tandai tiga menu teratas dan tiga menu terbawah</strong> berdasarkan omzet mingguan.</li>
+<li><strong>Cek stok bahan menu teratas</strong> — pesan ulang sebelum habis, terutama bahan yang dipakai banyak menu.</li>
+<li><strong>Pilih satu menu terbawah untuk diuji</strong> — perbaiki posisi, harga, atau resepnya selama seminggu, jangan sekaligus ketiganya supaya penyebabnya ketahuan.</li>
+<li><strong>Catat satu keputusan dalam satu kalimat</strong>, misalnya "minggu ini kopi tubruk naik harga Rp1.000" atau "teh melati dihapus, diganti es teh leci". Kalimat itu jadi jejak: minggu depan ketahuan apakah keputusan itu berhasil.</li>
+</ol>
+<p>Seluruh rutinitas ini tidak perlu lebih dari 30 menit seminggu kalau data hariannya sudah rapi. Yang mahal bukan waktunya, melainkan konsistensinya — evaluasi yang dilakukan empat minggu berturut-turut jauh lebih berharga daripada evaluasi besar-besaran yang cuma sekali setahun.</p>
+<h2>Biar Laporan Mingguan Tersusun Sendiri</h2>
+<p>Bagian paling melelahkan dari evaluasi mingguan adalah mengumpulkan data hariannya: menjumlahkan bon, menyalin angka dari buku, lalu mengurutkan menu satu per satu. Kalau pencatatan penjualan sudah dilakukan di aplikasi kasir, pekerjaan itu berkurang drastis — laporan omzet per menu tinggal ditarik per minggu, dan yang tersisa hanyalah membaca lalu memutuskan.</p>
+<p>OGKasir mencatat setiap penjualan per menu secara otomatis dan menyediakan laporan omzet yang bisa dilihat per periode, lengkap dengan ekspor Excel untuk diolah lebih lanjut. Jadi rutinitas mingguan di atas tinggal soal membaca angka dan menulis satu kalimat keputusan — bukan lagi soal merekap bon semalaman.</p>
+<h2>Kesimpulan</h2>
+<p>Laporan mingguan warkop adalah jembatan antara data harian dan keputusan yang benar-benar mengubah warkop: menu mana yang dijaga, mana yang diperbaiki, dan mana yang sudah waktunya dilepas. Mulai dari tiga kolom sederhana — menu, jumlah terjual, omzet — lalu tutup tiap minggu dengan satu keputusan tertulis. Setelah empat minggu, pola pelanggan akan terlihat jauh lebih jelas daripada yang selama ini dirasakan dari balik meja kasir.</p>
+<div class="related"><h3>Baca juga</h3><ul><li><a href="https://ogkasir.my.id/artikel-laporan-omzet-harian-warkop.html">Laporan Omzet Harian Warkop: Cara Bikin yang Rapi Tanpa Ribet</a></li><li><a href="https://ogkasir.my.id/artikel-stok-opname-akhir-bulan-warkop.html">Stok Opname Warkop Akhir Bulan: Hitung Sisa Bahan</a></li><li><a href="https://ogkasir.my.id/artikel-keuntungan-bersih-warkop.html">Cara Menghitung Keuntungan Bersih Warkop per Bulan</a></li><li><a href="https://ogkasir.my.id/aplikasi-kasir-warkop.html">OGKasir &mdash; Aplikasi Kasir Warkop Offline</a></li></ul></div>
+<div class="cta-box">
+  <h3>Coba 7 Hari, Buktikan Sendiri</h3>
+  <p>Install OGKasir langsung dari situs resmi ini dan pakai 7 hari penuh. Laporan omzet per menu tersusun otomatis setiap minggu — tanpa rekap bon, tanpa buku catatan.</p>
+  <div class="row">
+    <a class="btn" href="/#download">Download OGKasir</a>
+    <a class="btn wa" href="https://wa.me/6288279406268">Chat WhatsApp</a>
+  </div>
+</div>
+
+</article>
+</div>
+
+<footer>
+  <div class="wrap">
+    © 2026 OGKasir · Aplikasi Kasir UMKM · <a href="https://ogkasir.my.id/" style="color:inherit">ogkasir.my.id</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var bar = document.getElementById('read-progress');
+  if (!bar) return;
+  function upd() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var y = h.scrollTop || document.body.scrollTop || 0;
+    bar.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+  }
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+
+</body>
+</html>
