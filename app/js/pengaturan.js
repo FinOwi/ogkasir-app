@@ -88,7 +88,10 @@ var Dashboard = {
       r('utensils', '#FDEBDC', '#EA580C', (typeof BizMode !== 'undefined' ? BizMode.term('catalogTab') : T('Menu')), "App.go('menu')") +
       r('package', '#E3F3E9', '#1F9D61', T('Stok'), "App.go('stok')") +
       r('chart', '#F0E9FE', '#7C3AED', T('Laporan'), "App.go('laporan')") +
-      r('receipt', '#FDF3DD', '#B7791F', T('Tagihan'), "Dashboard.goBills()"));
+      r('receipt', '#FDF3DD', '#B7791F', T('Tagihan'), "Dashboard.goBills()") +
+      r('shift', '#E0F2FE', '#0284C7', T('Shift & Laci Kas'), "Dashboard.open('shift')") +
+      r('cashout', '#FBE7E3', '#C0392B', T('Kas Keluar'), "Dashboard.open('kaskeluar')") +
+      r('users', '#E3F3E9', '#1F9D61', T('Pelanggan'), "Dashboard.open('pelanggan')"));
     h += g(T('Perangkat & Sistem'),
       r('printer', '#E7EEFE', '#2563EB', T('Printer Struk'), "Dashboard.open('printer')") +
       r('palette', '#FCE7F3', '#DB2777', T('Tampilan'), "Dashboard.open('tampilan')") +
@@ -207,7 +210,14 @@ var Dashboard = {
       return bonCard();
     }
     if (mode === 'jasa') {
-      var oc = (typeof Order !== 'undefined') ? Order.counts() : { aktif: 0, diproses: 0, selesai: 0 };
+      var oc = (typeof Order !== 'undefined') ? Order.counts() : { aktif: 0, diproses: 0, selesai: 0, overdue: 0 };
+      if (oc.overdue > 0) {
+        return '<button class="k-dash-alert k-dash-alert-red" onclick="App.go(\'order\')">' +
+          '<span class="k-dash-alert-ico">' + KIcon.get('alert', 22) + '</span>' +
+          '<span class="k-dash-alert-main"><b>' + oc.overdue + ' ' + T('order melewati estimasi / tanggal kembali!') + '</b>' +
+          '<span>' + oc.aktif + ' ' + T('order aktif') + ' • ' + oc.selesai + ' ' + T('selesai belum diambil') + '</span></span>' +
+          '<span class="k-dash2-chev">›</span></button>';
+      }
       if (oc.aktif > 0) {
         return '<button class="k-dash-alert k-dash-alert-blue" onclick="App.go(\'order\')">' +
           '<span class="k-dash-alert-ico">' + KIcon.get('receipt', 22) + '</span>' +
@@ -217,9 +227,20 @@ var Dashboard = {
       }
       return '';
     }
+    var expCard = function () {
+      if (typeof Stok === 'undefined' || !Stok.expiringList) return '';
+      var ex = Stok.expiringList(30);
+      if (!ex.length) return '';
+      return '<button class="k-dash-alert k-dash-alert-gold" onclick="App.go(\'stok\')">' +
+        '<span class="k-dash-alert-ico">' + KIcon.get('calendar', 22) + '</span>' +
+        '<span class="k-dash-alert-main"><b>' + ex.length + ' ' + T('produk mendekati/lewat kedaluwarsa') + '</b>' +
+        '<span>' + ex.slice(0, 3).map(function (m) { return K.esc(m.name); }).join(', ') + '</span></span>' +
+        '<span class="k-dash2-chev">›</span></button>';
+    };
     if (mode === 'pedagang') return bonCard();
-    if (mode === 'ritel') return lowCard();
+    if (mode === 'ritel') return expCard() || lowCard();
     if (st.unpaidCount > 0) return bonCard();
+    if (expCard()) return expCard();
     if (st.low > 0) return lowCard();
     return '';
   },
@@ -270,9 +291,13 @@ var Dashboard = {
         t('banknote', '#E7EEFE', '#2563EB', T('Harga Proyek'), "App.go('menu')") + set + '</div>';
     }
     if (mode === 'jasa') {
+      var subJ = (typeof BizMode !== 'undefined') ? BizMode.subId() : 'lainnya';
+      var stokTileJ = (subJ === 'bengkel' || subJ === 'rental')
+        ? t('package', '#E3F3E9', '#1F9D61', subJ === 'bengkel' ? T('Stok Sparepart') : T('Stok Unit'), "App.go('stok')")
+        : kary;
       return '<div class="k-dash2-grid">' +
         t('receipt', '#FCE7F3', '#DB2777', T('Order'), "App.go('order')") +
-        t('refresh', '#E0F2FE', '#0284C7', BizMode.term('catalogTab'), "App.go('menu')") + kary + set + '</div>';
+        t('refresh', '#E0F2FE', '#0284C7', BizMode.term('catalogTab'), "App.go('menu')") + stokTileJ + set + '</div>';
     }
     return '<div class="k-dash2-grid">' +
       t('receipt', '#FDF3DD', '#B7791F', T('Tagihan / Bon'), "Dashboard.goBills()") +
@@ -351,20 +376,32 @@ var Dashboard = {
     }
   },
 
-  /* Ringkasan komisi Salon untuk halaman Karyawan (sederhana — bukan sistem gaji). */
+  /* Ringkasan komisi Salon & Bengkel untuk halaman Karyawan (berperiode + tandai dibayar). */
   commissionCard: function () {
-    if (typeof BizMode === 'undefined' || BizMode.id() !== 'jasa' || BizMode.subId() !== 'salon') return '';
+    if (typeof BizMode === 'undefined' || BizMode.id() !== 'jasa') return '';
+    var sub = BizMode.subId();
+    if (sub !== 'salon' && sub !== 'bengkel') return '';
     if (typeof Order === 'undefined') return '';
-    var sum = Order.commissionSummary();
-    if (!sum.length) return '';
-    var h = '<div class="k-card" style="margin-top:12px"><h3>' + KIcon.i('scissors', 17) + T('Komisi Karyawan (dari Order Selesai)') + '</h3>';
+    var p = Order.commPeriod || 'month';
+    var sum = Order.commissionSummary(p);
+    var pChip = function (id, lbl) {
+      return '<button class="k-chip' + (p === id ? ' k-on' : '') + '" onclick="Order.commPeriod=\'' + id + '\';App.rerender()">' + lbl + '</button>';
+    };
+    var h = '<div class="k-card" style="margin-top:12px"><div class="k-row" style="margin-bottom:8px">' +
+      '<h3 style="margin:0">' + KIcon.i(sub === 'bengkel' ? 'gear' : 'scissors', 17) + (sub === 'bengkel' ? T('Komisi Mekanik') : T('Komisi Karyawan')) + '</h3>' +
+      (sum.some(function (x) { return x.unpaid > 0; }) ? '<button class="k-chip k-chip-pri" onclick="Order.markCommissionsPaid()">' + T('Tandai Dibayar') + '</button>' : '') + '</div>' +
+      '<div class="k-chips" style="margin-bottom:8px">' + pChip('today', T('Hari ini')) + pChip('7d', T('7 Hari')) + pChip('month', T('Bulan ini')) + pChip('all', T('Semua')) + '</div>';
+    if (!sum.length) {
+      h += '<div class="k-small k-muted">' + T('Belum ada komisi di periode ini.') + '</div></div>';
+      return h;
+    }
     for (var i = 0; i < sum.length; i++) {
       h += '<div class="k-total-row"><span>' + K.esc(sum[i].name) +
-        ' <span class="k-small k-muted">(' + sum[i].count + ' ' + T('order') + ')</span></span>' +
+        ' <span class="k-small k-muted">(' + sum[i].count + ' ' + T('order') + (sum[i].unpaid > 0 ? ' • ' + T('belum dibayar ') + K.rp(sum[i].unpaid) : ' • ' + T('lunas')) + ')</span></span>' +
         '<span class="k-money">' + K.rp(sum[i].amount) + '</span></div>';
     }
     h += '<div class="k-small k-muted" style="margin-top:6px">' +
-      T('Ringkasan sederhana dari order salon yang sudah selesai — bukan sistem gaji.') + '</div></div>';
+      T('Dihitung otomatis dari order selesai & diambil.') + '</div></div>';
     return h;
   },
 
@@ -802,6 +839,8 @@ var AppSet = {
       T('<div class="k-fld"><label>Alamat (muncul di struk)</label><input class="k-in" id="sAddr" value="') + K.esc(s.addr) + '" placeholder="cth: Jl. Merdeka No. 10"></div>' +
       T('<div class="k-fld"><label>Catatan kaki struk</label><input class="k-in" id="sFoot" value="') + K.esc(s.foot) + '"></div>' +
       T('<div class="k-fld"><label>Nomor WhatsApp toko</label><input class="k-in" id="sPhone" inputmode="tel" value="') + K.esc(s.phone || '') + '" placeholder="08xxxxxxxxxx"></div>' +
+      '<div class="k-frow"><div class="k-fld"><label>' + T('Pajak / PB1 (%, 0 = nonaktif)') + '</label><input class="k-in" id="sTaxPct" type="number" inputmode="decimal" min="0" max="50" value="' + (Number(s.taxPct) || 0) + '"></div>' +
+      '<div class="k-fld"><label>' + T('Service charge (%, 0 = nonaktif)') + '</label><input class="k-in" id="sSvcPct" type="number" inputmode="decimal" min="0" max="50" value="' + (Number(s.servicePct) || 0) + '"></div></div>' +
       '<div class="k-fld"><label>' + T('Jenis usaha') + '</label><select class="k-sel" id="sShopType">' + AppSet.shopTypeOpts(s.shopType) + '</select></div>' +
       '<div class="k-fld"><label>' + T('Foto Toko / Warung') + '</label>' +
       '<div class="k-photo-row">' +
@@ -837,6 +876,9 @@ var AppSet = {
       this.cloudCard();
     sec.printer = '<div class="k-card k-group2" id="dash-printer">' +
       Dashboard.srow(KIcon.get('printer',21), T('Printer Struk'), Printer.statusLine(), null, '', '', 'background:#E7EEFE;color:#2563EB') +
+      Dashboard.srow(KIcon.get('ruler',21), T('Lebar Kertas Thermal'), (Number(s.printerCols) === 48 ? '80mm (48 kolom)' : '58mm (32 kolom)'), null,
+        '<div class="k-seg" style="width:auto"><button class="' + (Number(s.printerCols) !== 48 ? 'k-on' : '') + '" style="padding:5px 10px;font-size:12px" onclick="AppSet.setPrinterCols(32)">58mm</button>' +
+        '<button class="' + (Number(s.printerCols) === 48 ? 'k-on' : '') + '" style="padding:5px 10px;font-size:12px" onclick="AppSet.setPrinterCols(48)">80mm</button></div>', '', 'background:#F0E9FE;color:#7C3AED') +
       Dashboard.srow(KIcon.get('image',21), T('Logo toko di struk'), s.logo ? T('Dicetak hitam-putih di bagian atas struk') : T('Atur logo dulu di Informasi Profil'), null,
         '<label class="k-chk"><input type="checkbox"' + (s.receiptLogo !== false ? ' checked' : '') + ' onchange="AppSet.toggleReceiptLogo(this.checked)"></label>', '', 'background:#FDF3DD;color:#B7791F') +
       Dashboard.srow(KIcon.get('bluetooth',21), 'Bluetooth', T('Hubungkan printer Bluetooth'), "Printer.pick()", null, '', 'background:#E0F2FE;color:#0284C7') +
@@ -867,10 +909,14 @@ var AppSet = {
       Dashboard.srow(KIcon.get('chat',21), 'WhatsApp', '+62 882-7940-6268', "UI.openLink('https://wa.me/6288279406268')", null, '', 'background:#E3F3E9;color:#1F9D61') +
       '<p class="k-small k-muted" style="padding:10px 2px 4px">' + T('Data tersimpan aman di HP ini (offline).') + '</p></div>';
 
+    sec.shift = (typeof Shift !== 'undefined') ? Shift.cardHtml() : '';
+    sec.kaskeluar = (typeof Expense !== 'undefined') ? Expense.cardHtml() : '';
+    sec.pelanggan = (typeof Customer !== 'undefined') ? Customer.cardHtml() : '';
+
     var v = Dashboard.view || 'home';
     if (v === 'home') return '<div class="k-dash-wrap">' + Dashboard.renderHome(s) + '</div>';
-    var titles = { profil: 'Informasi Profil', akun: 'Akun & Sync', lisensi: 'Lisensi', karyawan: 'List Karyawan', saran: 'Kritik & Saran', data: 'Data & Backup', printer: 'Printer Struk', preset: 'Preset Catatan', keamanan: 'Keamanan', tampilan: 'Tampilan', tentang: 'Tentang & Update', pengaturan: 'Pengaturan', jenusaha: 'Jenis Usaha' };
-    var crumbs = { profil: 'Akun', akun: 'Akun', lisensi: 'Akun', karyawan: 'Tim', saran: 'Bantuan', data: 'Pengaturan', printer: 'Pengaturan', preset: 'Pengaturan', keamanan: 'Pengaturan', tampilan: 'Pengaturan', tentang: 'Bantuan', jenusaha: 'Pengaturan' };
+    var titles = { profil: 'Informasi Profil', akun: 'Akun & Sync', lisensi: 'Lisensi', karyawan: 'List Karyawan', saran: 'Kritik & Saran', data: 'Data & Backup', printer: 'Printer Struk', preset: 'Preset Catatan', keamanan: 'Keamanan', tampilan: 'Tampilan', tentang: 'Tentang & Update', pengaturan: 'Pengaturan', jenusaha: 'Jenis Usaha', shift: 'Shift & Laci Kas', kaskeluar: 'Kas Keluar', pelanggan: 'Pelanggan' };
+    var crumbs = { profil: 'Akun', akun: 'Akun', lisensi: 'Akun', karyawan: 'Tim', saran: 'Bantuan', data: 'Pengaturan', printer: 'Pengaturan', preset: 'Pengaturan', keamanan: 'Pengaturan', tampilan: 'Pengaturan', tentang: 'Bantuan', jenusaha: 'Pengaturan', shift: 'Operasional', kaskeluar: 'Operasional', pelanggan: 'Operasional' };
     var body = '';
     if (v === 'profil') body = sec.toko + sec.user;
     else if (v === 'tentang') body = sec.tentang + sec.update;
@@ -925,6 +971,10 @@ var AppSet = {
     if (ph) s.phone = ph.value.trim();
     var tp = document.getElementById('sShopType');
     if (tp) s.shopType = tp.value;
+    var txp = document.getElementById('sTaxPct');
+    if (txp) s.taxPct = Math.min(50, Math.max(0, K.numDec(txp.value)));
+    var svp = document.getElementById('sSvcPct');
+    if (svp) s.servicePct = Math.min(50, Math.max(0, K.numDec(svp.value)));
     KDB.save();
     // selaraskan juga ke profil akun bila sedang masuk
     if (window.Account && Account.signedIn && Account.signedIn() && Account.userId && Account.userId()) {
@@ -977,6 +1027,12 @@ var AppSet = {
     KDB.data.settings.receiptLogo = !!on;
     KDB.save();
     UI.toast(T(on ? 'Logo akan dicetak di struk' : 'Logo tidak dicetak di struk'));
+  },
+  setPrinterCols: function (cols) {
+    KDB.data.settings.printerCols = (cols === 48) ? 48 : 32;
+    KDB.save();
+    UI.toast(cols === 48 ? T('Lebar kertas 80mm (48 kolom)') : T('Lebar kertas 58mm (32 kolom)'));
+    App.rerender();
   },
 
   saveProfileUser: function () {

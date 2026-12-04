@@ -51,6 +51,9 @@ var KDB = {
     /* Mode Usaha Fase 3: entitas Order — pengguna lama mulai dari array kosong */
     if (!Array.isArray(this.data.orders)) this.data.orders = [];
     if (!this.data.nextOrderNo) this.data.nextOrderNo = 1;
+    if (!Array.isArray(this.data.expenses)) this.data.expenses = [];
+    if (!Array.isArray(this.data.shifts)) this.data.shifts = [];
+    if (!Array.isArray(this.data.customers)) this.data.customers = [];
     if (!Array.isArray(this.data.employees) || !this.data.employees.length) {
       this.data.employees = [{
         id: 'emp-owner', name: s.userName || 'Pemilik', role: 'Pemilik',
@@ -101,6 +104,9 @@ var KDB = {
     if (!Array.isArray(d.employees)) d.employees = [];
     if (!Array.isArray(d.feedback)) d.feedback = [];
     if (!Array.isArray(d.orders)) d.orders = [];
+    if (!Array.isArray(d.expenses)) d.expenses = [];
+    if (!Array.isArray(d.shifts)) d.shifts = [];
+    if (!Array.isArray(d.customers)) d.customers = [];
     if (!d.settings || typeof d.settings !== 'object') d.settings = {};
     for (var k in sd.settings) { if (typeof d.settings[k] === 'undefined') d.settings[k] = sd.settings[k]; }
     if (!(d.nextNo > 0)) d.nextNo = 1;
@@ -201,12 +207,16 @@ var KDB = {
       }],
       feedback: [],
       orders: [],
+      expenses: [],
+      shifts: [],
+      customers: [],
       nextOrderNo: 1,
       nextNo: 1,
       settings: {
         shop: 'Warkop Saya', addr: '', foot: T('Terima kasih sudah mampir!'),
         pin: '', theme: 'fintech', themeFreshMigrated: false, printerMac: '', printerName: '',
-        printerWifiIp: '', printerWifiPort: 9100, printerType: '',
+        printerWifiIp: '', printerWifiPort: 9100, printerType: '', printerCols: 32,
+        taxPct: 0, servicePct: 0,
         menuView: 'grid', accent: '', lang: 'id',
         bizMode: 'campuran', bizModeHintSeen: false, bizSub: 'lainnya',
         userName: '', userEmoji: '', activeEmployeeId: 'emp-owner',
@@ -279,6 +289,28 @@ var K = {
   numDec: function (v) {
     var n = parseFloat(String(v == null ? '' : v).replace(',', '.').replace(/[^0-9.\-]/g, ''));
     return isNaN(n) ? 0 : n;
+  },
+  // lebar kolom kertas thermal: 32 (58mm) atau 48 (80mm)
+  receiptCols: function () {
+    try {
+      var c = Number(KDB.data && KDB.data.settings && KDB.data.settings.printerCols);
+      return c === 48 ? 48 : 32;
+    } catch (e) { return 32; }
+  },
+  // normalisasi nomor WA Indonesia (08xxx -> 628xxx)
+  waPhone: function (raw) {
+    var d = String(raw || '').replace(/[^0-9]/g, '');
+    if (!d) return '';
+    if (d.indexOf('0') === 0) d = '62' + d.slice(1);
+    return d;
+  },
+  // cek hari menuju tanggal YYYY-MM-DD (negatif = lewat)
+  daysUntil: function (dstr) {
+    var p = String(dstr || '').split('-');
+    if (p.length !== 3) return null;
+    var target = new Date(+p[0], +p[1] - 1, +p[2]).getTime();
+    if (!isFinite(target)) return null;
+    return Math.round((target - K.dayStart(Date.now())) / 864e5);
   },
   // true bila menu dijual per kilo; menu lama tanpa field unit = pcs
   isKg: function (m) { return !!m && m.unit === 'kg'; },

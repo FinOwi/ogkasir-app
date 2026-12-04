@@ -1,40 +1,82 @@
 /* OGKasir - kelola menu & kategori */
 var Menu = {
+  q: '',
+
+  search: function (v) {
+    this.q = v;
+    App.rerender();
+    var inp = document.getElementById('kMenuQ');
+    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  },
+  clearSearch: function () {
+    this.q = '';
+    App.rerender();
+    var inp = document.getElementById('kMenuQ');
+    if (inp) inp.focus();
+  },
+  scanFind: function () {
+    Scan.open(function (code) {
+      var m = KDB.menuByCode(code);
+      if (m) { Menu.form(m.id); return; }
+      UI.confirm(T('Kode "') + K.esc(code) + T('" belum terdaftar. Daftarkan sebagai menu baru?'), T('Daftarkan'), function () {
+        Menu.form(null, code);
+      });
+    });
+  },
+
   render: function () {
     var D = KDB.data;
     var catTitle = (typeof BizMode !== 'undefined') ? BizMode.term('catalogTitle') : 'Daftar Menu';
     var h = '<div class="k-row" style="margin-bottom:10px"><h3 class="k-page-h" style="margin:0">' + KIcon.i('utensils', 18) + catTitle + '</h3>' +
       '<button class="k-chip" onclick="Menu.catMgr()">' + KIcon.i('gear', 14) + T('Kategori') + '</button></div>';
+    var MAG_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>';
+    h += '<div class="k-search-bar"><div class="k-swrap"><span class="k-sicon">' + MAG_SVG + '</span>' +
+      '<input class="k-search" id="kMenuQ" placeholder="' + T('Cari nama atau barcode...') + '" value="' + K.esc(this.q) + '" oninput="Menu.search(this.value)">' +
+      (this.q ? '<button type="button" class="k-sclear" onclick="Menu.clearSearch()" aria-label="Hapus pencarian">✕</button>' : '') +
+      '</div><button class="k-scanbtn" onclick="Menu.scanFind()" title="' + T('Scan barcode') + '" aria-label="Scan barcode">' + K.SCAN_SVG + '</button></div>';
     var hasSample = D.menus.some(function (m) { return m.sample; });
     if (hasSample) {
       h += T('<div class="k-card" style="border-style:dashed"><div class="k-row"><div class="k-small k-muted">Menu contoh untuk coba-coba. Hapus kalau sudah isi menu sendiri.</div></div>') +
         '<button class="k-btn k-sec" style="margin-top:8px" onclick="Menu.clearSample()">' + KIcon.i('trash', 16) + T('Hapus Menu Contoh') + '</button></div>';
     }
-    if (!D.menus.length) {
-      h += UI.empty('utensils', T('Belum ada menu'), T('Ketuk tombol + untuk tambah menu jualanmu.'), '');
+    var ql = (this.q || '').trim().toLowerCase();
+    var allMenus = ql ? D.menus.filter(function (m) {
+      return (m.name || '').toLowerCase().indexOf(ql) >= 0 || (m.code || '').toLowerCase().indexOf(ql) >= 0 || (m.cat || '').toLowerCase().indexOf(ql) >= 0;
+    }) : D.menus;
+    if (!allMenus.length) {
+      h += UI.empty('utensils', ql ? T('Produk tidak ditemukan') : T('Belum ada menu'),
+        ql ? T('Coba kata kunci lain atau hapus pencarian.') : T('Ketuk tombol + untuk tambah menu jualanmu.'), '');
     } else {
       var cats = D.cats.slice();
       // kategori yang tak terdaftar ikut ditampilkan
-      for (var i = 0; i < D.menus.length; i++) {
-        if (cats.indexOf(D.menus[i].cat) < 0) cats.push(D.menus[i].cat);
+      for (var i = 0; i < allMenus.length; i++) {
+        if (cats.indexOf(allMenus[i].cat) < 0) cats.push(allMenus[i].cat);
       }
       for (var c = 0; c < cats.length; c++) {
-        var items = D.menus.filter(function (m) { return m.cat === cats[c]; });
+        var items = allMenus.filter(function (m) { return m.cat === cats[c]; });
         if (!items.length) continue;
         h += '<div class="k-small k-muted" style="margin:12px 2px 6px;font-weight:700">' + K.esc(cats[c]) + ' (' + items.length + ')</div>';
         h += '<div class="k-card k-menu-card" style="padding:6px 14px">';
         for (var j = 0; j < items.length; j++) {
           var m = items[j];
-          var su = K.isKg(m) ? ' kg' : '';
+          var su = K.isKg(m) ? ' kg' : ((m.unit && m.unit !== 'pcs') ? ' ' + K.esc(m.unit) : '');
+          var prU = K.isKg(m) ? '/kg' : ((m.unit && m.unit !== 'pcs') ? '/' + K.esc(m.unit) : '');
           var sq = K.fmtQty(m.stock, m.unit) + su;
           var stk = m.track
             ? (m.stock <= 0 ? T('<span class="k-tag k-red">Habis</span>') : (m.stock <= m.min ? '<span class="k-tag k-red">Sisa ' + sq + '</span>' : T('<span class="k-small k-muted">Stok ') + sq + '</span>'))
             : T('<span class="k-small k-muted">Tanpa stok</span>');
+          var expTag = '';
+          if (m.expDate) {
+            var dExp = K.daysUntil(m.expDate);
+            if (dExp !== null && dExp < 0) expTag = ' <span class="k-tag k-red">' + T('Kedaluwarsa') + '</span>';
+            else if (dExp !== null && dExp <= 30) expTag = ' <span class="k-tag k-amber">Exp ' + dExp + 'h</span>';
+          }
           var vis = K.safeImg(m.photo) ? '<img class="k-thumb" loading="lazy" decoding="async" src="' + K.safeImg(m.photo) + '">' : '<div class="k-emo">' + K.esc(m.emoji || '🍽️') + '</div>';
           h += '<div class="k-li">' + vis +
-            '<div class="k-tx"><div class="k-t1">' + K.esc(m.name) + (!m.active ? T(' <span class="k-tag">Nonaktif</span>') : '') + '</div>' +
-            '<div class="k-t2">' + K.rp(m.price) + (K.isKg(m) ? '/kg' : '') + ' • ' + stk +
-            (m.wPrice > 0 && m.wMin > 1 ? '<br><span style="color:var(--green)">' + (typeof BizMode !== 'undefined' ? BizMode.term('wholesaleLabel') : T('Harga grosir')) + ' ' + K.rp(m.wPrice) + ' (≥' + m.wMin + ')</span>' : '') +
+            '<div class="k-tx"><div class="k-t1">' + K.esc(m.name) + (!m.active ? T(' <span class="k-tag">Nonaktif</span>') : '') + expTag + '</div>' +
+            '<div class="k-t2">' + K.rp(m.price) + prU + ' • ' + stk +
+            (m.variants && m.variants.length ? '<br><span style="color:var(--brand)">' + m.variants.length + ' ' + T('varian') + ': ' + m.variants.map(function (v) { return K.esc(v.name); }).slice(0, 3).join(', ') + '</span>' : '') +
+            (m.wPrice > 0 && m.wMin > 1 ? '<br><span style="color:var(--green)">' + (typeof BizMode !== 'undefined' ? BizMode.term('wholesaleLabel') : T('Harga grosir')) + ' ' + K.rp(m.wPrice) + ' (≥' + m.wMin + ')' + (m.wTiers && m.wTiers.length ? ' +' + m.wTiers.length + ' tier' : '') + '</span>' : '') +
             (m.packUnit && m.packQty > 1 ? '<br><span style="color:var(--muted)">1 ' + K.esc(m.packUnit) + ' = ' + m.packQty + ' pcs</span>' : '') +
             (m.units && m.units.length ? '<br><span style="color:var(--muted)">' + m.units.map(function (u) { return '1 ' + K.esc(u.name) + ' = ' + Kasir.fmtQtyAny(u.factor, m.unit) + ' ' + K.esc((m.unit && m.unit !== 'pcs') ? m.unit : 'pcs'); }).join(' • ') + '</span>' : '') +
             (m.commission > 0 ? '<br><span style="color:var(--muted)">' + T('Komisi karyawan') + ' ' + m.commission + '%</span>' : '') + '</div></div>' +
@@ -75,23 +117,50 @@ var Menu = {
       '<div class="k-fld"><label id="mCostLbl">' + (K.isKg(m) ? T('Modal per kg (Rp)') : T('Modal / HPP (Rp)')) + '</label><input class="k-in" id="mCost" type="number" inputmode="numeric" value="' + (m.cost || 0) + '"></div></div>';
     h += T('<div class="k-fld"><label>Satuan jual</label><div class="k-seg" id="mUnitSeg">') +
       '<button type="button" data-u="pcs" class="' + (K.isKg(m) ? '' : 'k-on') + '" onclick="Menu.unitTab(this)">Pcs</button>' +
-      '<button type="button" data-u="kg" class="' + (K.isKg(m) ? 'k-on' : '') + '" onclick="Menu.unitTab(this)">' + KIcon.i('scale', 15) + 'Kg</button></div>' +
-      T('<div class="k-small k-muted">Pilih <b>Kg</b> untuk produk timbangan — buah, sayur, daging, dll.</div></div>');
+      '<button type="button" data-u="kg" class="' + (K.isKg(m) ? 'k-on' : '') + '" onclick="Menu.unitTab(this)">' + KIcon.i('scale', 15) + 'Kg</button></div>';
+    /* Hubungkan BizMode.units() ke form produk (Porsi, Gelas, Hari, Liter, Sak, dll.) */
+    var modeUnits = (typeof BizMode !== 'undefined' && BizMode.units) ? BizMode.units() : [];
+    if (modeUnits.length && !(typeof BizMode !== 'undefined' && BizMode.get().convForm)) {
+      var curCustomU = (m.unit && m.unit !== 'pcs' && m.unit !== 'kg') ? m.unit : '';
+      h += '<div class="k-chips" style="margin-top:6px">' +
+        modeUnits.filter(function (u) { return u.toLowerCase() !== 'pcs' && u.toLowerCase() !== 'kg'; }).map(function (u) {
+          var ul = u.toLowerCase();
+          return '<button type="button" class="k-chip' + (curCustomU.toLowerCase() === ul ? ' k-on' : '') + '" onclick="Menu.pickUnitChip(\'' + K.escQ(ul) + '\',this)">' + K.esc(u) + '</button>';
+        }).join('') + '</div>' +
+        '<input type="hidden" id="mUnitCustom" value="' + K.esc(curCustomU) + '">';
+    }
+    h += T('<div class="k-small k-muted">Pilih <b>Kg</b> untuk produk timbangan — buah, sayur, daging, dll.</div></div>');
     h += '<div class="k-check"><input type="checkbox" id="mTrack"' + (m.track ? ' checked' : '') + ' onchange="document.getElementById(\'mStockBox\').style.display=this.checked?\'block\':\'none\'"><label for="mTrack">' + T('Lacak stok menu ini') + '</label></div>';
     var decForm = K.isKg(m) || (typeof Kasir !== 'undefined' && Kasir.hasUnits(m));
+    var curMode = (typeof BizMode !== 'undefined') ? BizMode.id() : 'campuran';
     h += '<div id="mStockBox" style="display:' + (m.track ? 'block' : 'none') + '"><div class="k-frow">' +
       '<div class="k-fld"><label>' + T('Stok saat ini') + '</label><input class="k-in" id="mStock" type="' + (decForm ? 'text' : 'number') + '" inputmode="' + (decForm ? 'decimal' : 'numeric') + '" value="' + (decForm ? K.fmtQty(m.stock, 'kg') : m.stock) + '"></div>' +
-      '<div class="k-fld"><label>' + T('Batas minimum') + '</label><input class="k-in" id="mMin" type="' + (decForm ? 'text' : 'number') + '" inputmode="' + (decForm ? 'decimal' : 'numeric') + '" value="' + (decForm ? K.fmtQty(m.min, 'kg') : (m.min || 0)) + '"></div></div></div>';
-    /* Mode Ritel & Campuran: harga grosir dua tingkat + kemasan sederhana.
+      '<div class="k-fld"><label>' + T('Batas minimum') + '</label><input class="k-in" id="mMin" type="' + (decForm ? 'text' : 'number') + '" inputmode="' + (decForm ? 'decimal' : 'numeric') + '" value="' + (decForm ? K.fmtQty(m.min, 'kg') : (m.min || 0)) + '"></div></div>' +
+      ((curMode === 'ritel' || curMode === 'campuran' || m.expDate)
+        ? '<div class="k-fld"><label>' + T('Tanggal kedaluwarsa (opsional)') + '</label><input class="k-in" id="mExpDate" type="date" value="' + K.esc(m.expDate || '') + '"></div>'
+        : '') + '</div>';
+    /* Varian & Add-on (Pedagang / Campuran / produk yang sudah punya varian) */
+    if (curMode === 'pedagang' || curMode === 'campuran' || (m.variants && m.variants.length)) {
+      var vList = Array.isArray(m.variants) ? m.variants : [];
+      h += '<div class="k-card" style="padding:12px 14px;margin:4px 0 12px;background:var(--card2,#f8fafc)">' +
+        '<div class="k-row" style="margin-bottom:8px"><div class="k-small" style="font-weight:800">' + T('Varian & Add-on (opsional)') + '</div>' +
+        '<button type="button" class="k-chip" onclick="Menu.addVarRow()">' + KIcon.i('plus', 13) + T('Tambah Varian') + '</button></div>' +
+        '<div id="mVarRows">' + vList.map(function (v) { return Menu._varRowHtml(v.name, v.priceDelta); }).join('') + '</div>' +
+        '<div class="k-small k-muted">' + T('Contoh: Regular (+0), Large (+4000), Extra Shot (+5000).') + '</div></div>';
+    }
+    /* Mode Ritel & Campuran: harga grosir multi-tingkat + kemasan sederhana.
        Mode Bangunan: tingkat kedua = Harga Proyek (label menyesuaikan mode). */
     if (typeof BizMode !== 'undefined' && (BizMode.wholesaleForm() || BizMode.packForm())) {
       var bangF = BizMode.id() === 'bangunan';
+      var tiersTxt = (m.wTiers || []).map(function (t) { return t.min + ' | ' + t.price; }).join('\n');
       h += '<div class="k-card" style="padding:12px 14px;margin:4px 0 12px;background:var(--card2,#f8fafc)">' +
         '<div class="k-small" style="font-weight:800;margin-bottom:8px">' + (bangF ? T('Harga Proyek & Kemasan') : T('Harga Grosir & Kemasan')) + '</div>';
       if (BizMode.wholesaleForm()) {
         h += '<div class="k-frow">' +
           '<div class="k-fld"><label>' + (bangF ? T('Harga proyek (Rp, opsional)') : T('Harga grosir (Rp, opsional)')) + '</label><input class="k-in" id="mWPrice" type="number" inputmode="numeric" value="' + (m.wPrice || '') + '" placeholder="0"></div>' +
           '<div class="k-fld"><label>' + (bangF ? T('Min. beli proyek (qty)') : T('Min. beli grosir (qty)')) + '</label><input class="k-in" id="mWMin" type="number" inputmode="numeric" value="' + (m.wMin || '') + '" placeholder="cth: 10"></div></div>' +
+          '<div class="k-fld"><label>' + T('Tingkat grosir tambahan (opsional, per baris: MinQty | Harga)') + '</label>' +
+          '<textarea class="k-in" id="mWTiers" rows="2" placeholder="24 | 13500">' + K.esc(tiersTxt) + '</textarea></div>' +
           '<div class="k-small k-muted">' + (bangF ? T('Kasir otomatis pakai harga proyek bila qty mencapai minimum. Kosongkan untuk menonaktifkan.') : T('Kasir otomatis pakai harga grosir bila qty mencapai minimum. Kosongkan untuk menonaktifkan.')) + '</div>';
       }
       if (BizMode.packForm()) {
@@ -105,24 +174,26 @@ var Menu = {
       }
       h += '</div>';
     }
-    /* Mode Bangunan: konversi satuan — stok disimpan dalam satuan DASAR,
-       dijual juga dalam satuan turunan (1 turunan = faktor × dasar). */
+    /* Mode Bangunan: konversi satuan — baris input terstruktur (bebas typo tanda |) */
     if (typeof BizMode !== 'undefined' && BizMode.get().convForm) {
-      var uTxt = (m.units || []).map(function (u) {
+      var uList = Array.isArray(m.units) ? m.units : [];
+      var uTxt = uList.map(function (u) {
         return u.name + ' | ' + String(u.factor).replace('.', ',') + (u.price > 0 ? ' | ' + u.price : '');
       }).join('\n');
       h += '<div class="k-card" style="padding:12px 14px;margin:4px 0 12px;background:var(--card2,#f8fafc)">' +
-        '<div class="k-small" style="font-weight:800;margin-bottom:8px">' + T('Konversi Satuan') + '</div>' +
+        '<div class="k-row" style="margin-bottom:8px"><div class="k-small" style="font-weight:800">' + T('Konversi Satuan') + '</div>' +
+        '<button type="button" class="k-chip" onclick="Menu.addUnitRow()">' + KIcon.i('plus', 13) + T('Tambah Satuan') + '</button></div>' +
         '<div class="k-fld"><label>' + T('Satuan dasar stok') + '</label>' +
         '<input class="k-in" id="mBaseUnit" value="' + K.esc((m.unit && m.unit !== 'pcs') ? m.unit : (m.unit || 'pcs')) + '" placeholder="cth: kg, dus, batang"></div>' +
-        '<div class="k-fld"><label>' + T('Satuan turunan (satu per baris: Nama | isi dalam satuan dasar | harga opsional)') + '</label>' +
-        '<textarea class="k-in" id="mUnits" rows="3" placeholder="Sak | 40 | 68000">' + K.esc(uTxt) + '</textarea></div>' +
-        '<div class="k-small k-muted">' + T('Contoh: Semen satuan dasarnya kg, dijual per Sak — tulis "Sak | 40 | 68000". Harga boleh dikosongkan (dihitung sebanding). Stok selalu berkurang dalam satuan dasar.') + '</div></div>';
+        '<div id="mUnitRows">' + uList.map(function (u) { return Menu._unitRowHtml(u.name, u.factor, u.price); }).join('') + '</div>' +
+        '<textarea class="k-hidden" id="mUnits">' + K.esc(uTxt) + '</textarea>' +
+        '<div class="k-small k-muted">' + T('Contoh: Semen satuan dasar kg → Satuan turunan Sak, isi 40, harga 68000. Stok selalu berkurang dalam satuan dasar.') + '</div></div>';
     }
-    /* Mode Jasa sub Salon: komisi karyawan per layanan */
-    if (typeof BizMode !== 'undefined' && BizMode.id() === 'jasa' && (BizMode.subId() === 'salon' || m.commission > 0)) {
+    /* Mode Jasa sub Salon & Bengkel: komisi karyawan/mekanik per layanan */
+    if (typeof BizMode !== 'undefined' && BizMode.id() === 'jasa' && (BizMode.subId() === 'salon' || BizMode.subId() === 'bengkel' || m.commission > 0)) {
+      var isBeng = BizMode.subId() === 'bengkel';
       h += '<div class="k-card" style="padding:12px 14px;margin:4px 0 12px;background:var(--card2,#f8fafc)">' +
-        '<div class="k-small" style="font-weight:800;margin-bottom:8px">' + T('Komisi Karyawan') + '</div>' +
+        '<div class="k-small" style="font-weight:800;margin-bottom:8px">' + (isBeng ? T('Komisi Mekanik') : T('Komisi Karyawan')) + '</div>' +
         '<div class="k-fld"><label>' + T('Komisi per layanan (%)') + '</label>' +
         '<input class="k-in" id="mComm" type="number" inputmode="numeric" value="' + (m.commission || '') + '" placeholder="cth: 20"></div>' +
         '<div class="k-small k-muted">' + T('Komisi tercatat otomatis di order selesai, untuk karyawan yang mengerjakan layanan ini.') + '</div></div>';
@@ -142,11 +213,15 @@ var Menu = {
     });
   },
 
-  /* ---------- toggle satuan pcs / kg ---------- */
+  /* ---------- toggle satuan pcs / kg & helper baris varian / konversi ---------- */
   unitTab: function (btn) {
     var bs = document.querySelectorAll('#mUnitSeg button');
     for (var i = 0; i < bs.length; i++) bs[i].classList.remove('k-on');
     btn.classList.add('k-on');
+    var cu = document.getElementById('mUnitCustom');
+    if (cu) cu.value = '';
+    var ch = document.querySelectorAll('#kSheet .k-chips .k-chip');
+    for (var j = 0; j < ch.length; j++) ch[j].classList.remove('k-on');
     var kg = btn.getAttribute('data-u') === 'kg';
     var pl = document.getElementById('mPriceLbl');
     if (pl) pl.textContent = kg ? T('Harga per kg (Rp)') : T('Harga jual (Rp)');
@@ -156,9 +231,51 @@ var Menu = {
     if (ms) { ms.setAttribute('type', kg ? 'text' : 'number'); ms.setAttribute('inputmode', kg ? 'decimal' : 'numeric'); }
     if (mm) { mm.setAttribute('type', kg ? 'text' : 'number'); mm.setAttribute('inputmode', kg ? 'decimal' : 'numeric'); }
   },
+  pickUnitChip: function (unitName, btn) {
+    var cu = document.getElementById('mUnitCustom');
+    if (!cu) return;
+    var same = cu.value.toLowerCase() === unitName.toLowerCase();
+    cu.value = same ? '' : unitName;
+    var ch = btn.parentElement ? btn.parentElement.querySelectorAll('.k-chip') : [];
+    for (var i = 0; i < ch.length; i++) ch[i].classList.remove('k-on');
+    if (!same) {
+      btn.classList.add('k-on');
+      var pcsBtn = document.querySelector('#mUnitSeg button[data-u="pcs"]');
+      if (pcsBtn) {
+        var bs = document.querySelectorAll('#mUnitSeg button');
+        for (var b = 0; b < bs.length; b++) bs[b].classList.remove('k-on');
+        pcsBtn.classList.add('k-on');
+      }
+    }
+  },
   unitVal: function () {
     var on = document.querySelector('#mUnitSeg button.k-on');
-    return on ? on.getAttribute('data-u') : 'pcs';
+    var base = on ? on.getAttribute('data-u') : 'pcs';
+    if (base === 'kg') return 'kg';
+    var cu = document.getElementById('mUnitCustom');
+    if (cu && cu.value.trim()) return cu.value.trim().toLowerCase();
+    return base;
+  },
+  _varRowHtml: function (name, delta) {
+    return '<div class="k-frow k-var-row" style="margin-bottom:6px;align-items:center">' +
+      '<input class="k-in m-var-name" placeholder="' + T('cth: Large') + '" value="' + K.esc(name || '') + '">' +
+      '<input class="k-in m-var-delta" type="number" inputmode="numeric" placeholder="+Rp" style="max-width:110px" value="' + (delta != null && delta !== '' ? delta : 0) + '">' +
+      '<button type="button" class="k-ico-btn" onclick="this.parentElement.remove()" aria-label="Hapus">' + KIcon.get('trash', 15) + '</button></div>';
+  },
+  addVarRow: function () {
+    var box = document.getElementById('mVarRows');
+    if (box) box.insertAdjacentHTML('beforeend', this._varRowHtml('', 0));
+  },
+  _unitRowHtml: function (name, factor, price) {
+    return '<div class="k-frow k-unit-row" style="margin-bottom:6px;align-items:center">' +
+      '<input class="k-in m-u-name" placeholder="' + T('Satuan') + '" value="' + K.esc(name || '') + '">' +
+      '<input class="k-in m-u-fac" type="text" inputmode="decimal" placeholder="' + T('Isi') + '" style="max-width:84px" value="' + (factor != null ? String(factor).replace('.', ',') : '') + '">' +
+      '<input class="k-in m-u-price" type="number" inputmode="numeric" placeholder="' + T('Harga') + '" style="max-width:104px" value="' + (price > 0 ? price : '') + '">' +
+      '<button type="button" class="k-ico-btn" onclick="this.parentElement.remove()" aria-label="Hapus">' + KIcon.get('trash', 15) + '</button></div>';
+  },
+  addUnitRow: function () {
+    var box = document.getElementById('mUnitRows');
+    if (box) box.insertAdjacentHTML('beforeend', this._unitRowHtml('', '', ''));
   },
 
   pickPhoto: function () {
@@ -302,7 +419,7 @@ var Menu = {
     UI.closeModal();
   },
 
-  /* baca field grosir & kemasan dari form (field hanya ada di mode Ritel/Campuran) */
+  /* baca field grosir, kemasan, varian, expired, konversi & komisi dari form */
   _readTrade: function (obj) {
     var wp = document.getElementById('mWPrice');
     if (wp) {
@@ -310,33 +427,72 @@ var Menu = {
       if (v > 0 && mn >= 2) { obj.wPrice = v; obj.wMin = mn; }
       else { delete obj.wPrice; delete obj.wMin; }
     }
+    var wt = document.getElementById('mWTiers');
+    if (wt) {
+      var tList = [], tLines = wt.value.split('\n');
+      for (var ti = 0; ti < tLines.length; ti++) {
+        var tp = tLines[ti].split('|');
+        if (tp.length < 2) continue;
+        var tMin = K.num(tp[0]), tPr = K.num(tp[1]);
+        if (tMin >= 2 && tPr > 0) tList.push({ min: tMin, price: tPr });
+      }
+      tList.sort(function (a, b) { return a.min - b.min; });
+      if (tList.length) obj.wTiers = tList; else delete obj.wTiers;
+    }
     var pu = document.getElementById('mPackUnit');
     if (pu) {
       var pq = K.num(document.getElementById('mPackQty').value);
       if (pu.value && pq >= 2) { obj.packUnit = pu.value; obj.packQty = pq; }
       else { delete obj.packUnit; delete obj.packQty; }
     }
-    /* Mode Bangunan: satuan dasar + daftar satuan turunan */
+    var expEl = document.getElementById('mExpDate');
+    if (expEl) {
+      var ev = expEl.value.trim();
+      if (ev) obj.expDate = ev; else delete obj.expDate;
+    }
+    /* Varian & add-on */
+    var varBox = document.getElementById('mVarRows');
+    if (varBox) {
+      var vRows = varBox.querySelectorAll('.k-var-row'), vOut = [];
+      for (var vi = 0; vi < vRows.length; vi++) {
+        var vn = (vRows[vi].querySelector('.m-var-name').value || '').trim();
+        var vd = K.num(vRows[vi].querySelector('.m-var-delta').value);
+        if (vn) vOut.push({ name: vn, priceDelta: vd });
+      }
+      if (vOut.length) obj.variants = vOut; else delete obj.variants;
+    }
+    /* Mode Bangunan: satuan dasar + daftar satuan turunan (baris terstruktur ATAU textarea fallback) */
     var bu = document.getElementById('mBaseUnit');
     if (bu) {
       var bv = bu.value.trim().toLowerCase();
       if (bv) obj.unit = bv;
-      var ut = document.getElementById('mUnits');
       var list = [];
-      if (ut) {
-        var lines = ut.value.split('\n');
-        for (var i = 0; i < lines.length; i++) {
-          var parts = lines[i].split('|');
-          if (parts.length < 2) continue;
-          var nm = parts[0].trim();
-          var fc = K.numDec(parts[1]);
-          var pr = parts.length > 2 ? K.num(parts[2]) : 0;
-          if (nm && fc > 0) list.push({ name: nm, factor: fc, price: pr });
+      var uRowsBox = document.getElementById('mUnitRows');
+      var uRows = uRowsBox ? uRowsBox.querySelectorAll('.k-unit-row') : null;
+      if (uRows && uRows.length) {
+        for (var ui = 0; ui < uRows.length; ui++) {
+          var unm = (uRows[ui].querySelector('.m-u-name').value || '').trim();
+          var ufc = K.numDec(uRows[ui].querySelector('.m-u-fac').value);
+          var upr = K.num(uRows[ui].querySelector('.m-u-price').value);
+          if (unm && ufc > 0) list.push({ name: unm, factor: ufc, price: upr });
+        }
+      } else {
+        var ut = document.getElementById('mUnits');
+        if (ut && ut.value.trim()) {
+          var lines = ut.value.split('\n');
+          for (var i = 0; i < lines.length; i++) {
+            var parts = lines[i].split('|');
+            if (parts.length < 2) continue;
+            var nm = parts[0].trim();
+            var fc = K.numDec(parts[1]);
+            var pr = parts.length > 2 ? K.num(parts[2]) : 0;
+            if (nm && fc > 0) list.push({ name: nm, factor: fc, price: pr });
+          }
         }
       }
       if (list.length) obj.units = list; else delete obj.units;
     }
-    /* Mode Jasa sub Salon: komisi karyawan (%) */
+    /* Mode Jasa sub Salon & Bengkel: komisi karyawan (%) */
     var cm = document.getElementById('mComm');
     if (cm) {
       var cv = K.num(cm.value);
@@ -361,7 +517,10 @@ var Menu = {
        boleh memuat <, >, " — lapisan validasi di samping K.esc render. */
     var badUnit = /[<">]/;
     var buEl = document.getElementById('mBaseUnit'), unEl = document.getElementById('mUnits');
-    if ((buEl && badUnit.test(buEl.value)) || (unEl && badUnit.test(unEl.value))) {
+    var badUnitRow = false;
+    var uRowNames = document.querySelectorAll('#mUnitRows .m-u-name');
+    for (var ur = 0; ur < uRowNames.length; ur++) if (badUnit.test(uRowNames[ur].value || '')) badUnitRow = true;
+    if ((buEl && badUnit.test(buEl.value)) || (unEl && badUnit.test(unEl.value)) || badUnitRow) {
       UI.toast(T('Nama satuan tidak boleh memuat <, >, atau "'));
       return;
     }

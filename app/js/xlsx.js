@@ -210,9 +210,13 @@ function kasirkuExportExcelInner() {
   rows.push([C('LAPORAN PENJUALAN — ' + r.label.toUpperCase(), 2)]);
   rows.push([C('Diekspor: ' + K.fmtDateTime(Date.now()) + (S.addr ? ' • ' + S.addr : ''), 0)]);
   rows.push([]);
+  var expTotal = (typeof Expense !== 'undefined') ? Expense.totalIn(r) : 0;
+  var labaBersih = laba - expTotal;
   rows.push([C('RINGKASAN', 2)]);
   rows.push([C('Omzet', 4), C(omzet, 9)]);
   rows.push([C('Laba kotor', 4), C(laba, 9)]);
+  rows.push([C('Kas keluar', 4), C(expTotal, 9)]);
+  rows.push([C('Laba bersih', 4), C(labaBersih, 9)]);
   rows.push([C('Jumlah transaksi', 4), C(txs.length, 6)]);
   rows.push([C('Rata-rata per transaksi', 4), C(txs.length ? Math.round(omzet / txs.length) : 0, 9)]);
   rows.push([]);

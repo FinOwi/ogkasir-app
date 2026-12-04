@@ -1015,7 +1015,7 @@ textarea.k-au-in { resize: vertical; min-height: 58px; }
     max-height: calc(100vh - 96px); overflow-y: auto;
   }
   .k-tab-main .k-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
-  .k-stats { grid-template-columns: repeat(5, 1fr); }
+  .k-stats { grid-template-columns: repeat(4, 1fr); }
   .k-menu-card { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
   .k-menu-card .k-li { min-width: 0; }
 }
@@ -1162,3 +1162,12 @@ textarea.k-au-in { resize: vertical; min-height: 58px; }
 .k-card .k-li.k-rank-row { align-items: flex-start; }
 .k-rank-row .k-tx { flex: 1; min-width: 0; }
 .k-rank-row .k-rt { padding-top: 1px; }
+
+/* 6-button payment grid (Tunai, QRIS, Transfer, E-Wallet, Campuran, Belum Dibayar) */
+.k-paygrid.k-paygrid-6 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.k-paygrid.k-paygrid-6 > .k-pay {
+  grid-column: span 1 !important;
+}
+.k-custom-range .k-fld label { font-size: 11.5px; }

@@ -1,16 +1,20 @@
 /* OGKasir - kasir, keranjang, pembayaran, struk, riwayat */
 var Kasir = {
-  cart: {},        // menuId -> qty (untuk produk konversi: qty dalam SATUAN DASAR)
-  cartUnit: {},    // menuId -> nama satuan turunan yang dipilih (Mode Bangunan)
-  cartNote: {},    // menuId -> catatan khusus per item (cth: "setengah matang")
-  _noteOpen: {},   // menuId -> true bila panel catatan item sedang dibuka
-  cartPrice: {},   // menuId -> snapshot {price,cost,name,ws} dari item tx (mode edit tagihan, M1)
+  cart: {},        // cartKey (menuId atau menuId__v_N) -> qty (untuk produk konversi: qty dalam SATUAN DASAR)
+  cartUnit: {},    // cartKey -> nama satuan turunan yang dipilih (Mode Bangunan)
+  cartVar: {},     // cartKey -> { name, priceDelta } untuk produk bervarian (Pedagang/Campuran)
+  cartNote: {},    // cartKey -> catatan khusus per item (cth: "setengah matang")
+  _noteOpen: {},   // cartKey -> true bila panel catatan item sedang dibuka
+  cartPrice: {},   // cartKey -> snapshot {price,cost,name,ws} dari item tx (mode edit tagihan, M1)
   _editOrphans: [], // item tx yang menunya sudah dihapus saat edit tagihan (M2) — diteruskan apa adanya
   cat: 'Semua', // kanonis: JANGAN dibungkus T() — nilai filter
   q: '',
   mode: 'kasir',  // kasir | riwayat | tagihan | struk
+  orderType: 'dinein', // dinein | takeaway | online (Mode Pedagang/Campuran)
   lastTx: null,
   payMethod: 'Tunai',
+  _splitM1: 'Tunai',
+  _splitM2: 'QRIS',
   _payTagId: null,      // id transaksi yg sedang dilunasi
   _payTagMethod: 'Tunai',
   _editingTagId: null,  // id tagihan yg sedang ditambah pesanannya
@@ -18,6 +22,25 @@ var Kasir = {
   _billQ: '',           // kata kunci pencarian daftar Bon Meja
   _panelLive: false,    // true bila render terakhir memasang panel bayar tablet
   _panelInputs: null,   // nilai input panel yang dipertahankan lintas rerender
+
+  /* ---------- helper key keranjang (varian & non-varian) ---------- */
+  baseIdOfKey: function (key) {
+    var s = String(key || '');
+    var ix = s.indexOf('__v_');
+    return ix >= 0 ? s.slice(0, ix) : s;
+  },
+  menuOfKey: function (key) {
+    return KDB.menuById(this.baseIdOfKey(key));
+  },
+  cartQtyOfMenu: function (menuId) {
+    var s = 0;
+    for (var k in this.cart) if (this.baseIdOfKey(k) === menuId) s += (this.cart[k] || 0);
+    return s;
+  },
+  remainingOf: function (tx) {
+    if (!tx) return 0;
+    return Math.max(0, (tx.total || 0) - (tx.paidSoFar || 0));
+  },
 
   /* ---------- catatan per item ---------- */
   notePresets: function () {
@@ -70,7 +93,7 @@ var Kasir = {
   },
   unpaidTotal: function () {
     var s = 0, l = this.unpaidList();
-    for (var i = 0; i < l.length; i++) s += l[i].total;
+    for (var i = 0; i < l.length; i++) s += this.remainingOf(l[i]);
     return s;
   },
 
@@ -172,7 +195,7 @@ var Kasir = {
     var sv = this._panelInputs;
     this._panelInputs = null;
     if (sv) {
-      var map = { kDisc: 'disc', kDiscType: 'discType', kCash: 'cash', kNote: 'note', kCust: 'cust', kTable: 'table', kProj: 'proj', kDue: 'due' };
+      var map = { kDisc: 'disc', kDiscType: 'discType', kShip: 'ship', kCash: 'cash', kNote: 'note', kCust: 'cust', kTable: 'table', kProj: 'proj', kDue: 'due', kSplitA1: 'splitA1' };
       for (var id in map) {
         var inp = document.getElementById(id);
         if (inp && sv[map[id]] != null) inp.value = sv[map[id]];
@@ -184,8 +207,8 @@ var Kasir = {
     var disc = document.getElementById('kDisc');
     if (!disc) { this._panelInputs = null; return; }
     function v(id) { var e = document.getElementById(id); return e ? e.value : null; }
-    this._panelInputs = { disc: disc.value, discType: v('kDiscType'), cash: v('kCash'),
-      note: v('kNote'), cust: v('kCust'), table: v('kTable'), proj: v('kProj'), due: v('kDue') };
+    this._panelInputs = { disc: disc.value, discType: v('kDiscType'), ship: v('kShip'), cash: v('kCash'),
+      note: v('kNote'), cust: v('kCust'), table: v('kTable'), proj: v('kProj'), due: v('kDue'), splitA1: v('kSplitA1') };
   },
   /* Segarkan panel sesudah state keranjang berubah dari luar panel
      (ketuk grid, scan, satuan, berat, pak) — no-op di HP. */
@@ -217,10 +240,12 @@ var Kasir = {
     }
     var MAG_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>';
     var SCAN_SVG = K.SCAN_SVG;
+    var canToggleLayout = typeof BizMode === 'undefined' || BizMode.get().kasirLayout !== 'list';
     h += '<div class="k-search-bar"><div class="k-swrap"><span class="k-sicon">' + MAG_SVG + '</span>' +
       T('<input class="k-search" id="kKasirQ" placeholder="Cari nama produk atau scan" value="') + K.esc(this.q) + T('" oninput="Kasir.search(this.value)">') +
       (this.q ? '<button type="button" class="k-sclear" onclick="Kasir.clearSearch()" aria-label="Hapus pencarian">✕</button>' : '') +
       '</div>' +
+      (canToggleLayout ? '<button class="k-scanbtn" onclick="Kasir.toggleLayout()" title="' + T('Ubah tampilan Grid/Baris') + '" aria-label="Ubah tampilan">' + KIcon.get(this.layout() === 'list' ? 'grid' : 'list', 20) + '</button>' : '') +
       T('<button class="k-scanbtn" onclick="Kasir.scanAdd()" title="Scan barcode" aria-label="Scan barcode">') + SCAN_SVG + '</button></div>';
     h += '<div class="k-chips">';
     for (var i = 0; i < cats.length; i++) {
@@ -243,10 +268,12 @@ var Kasir = {
       var out = m.track && m.stock <= 0;
       var low = m.track && !out && m.stock <= m.min;
       var visual = K.safeImg(m.photo) ? '<img class="k-photo" loading="lazy" decoding="async" src="' + K.safeImg(m.photo) + '">' : '<div class="k-emo">' + K.esc(m.emoji || '🍽️') + '</div>';
-      var inCart = Kasir.cart[m.id] || 0;
+      var inCart = this.cartQtyOfMenu(m.id);
       var inDisp = inCart ? this.dispQty(m, inCart) : 0;
       var qtyTxt = inDisp > 0 ? (inDisp % 1 === 0 ? String(inDisp) : K.fmtQty(inDisp, 'kg')) : '';
-      var canQuickSub = inCart > 0 && !K.isKg(m) && !this.hasUnits(m);
+      var hasVars = Array.isArray(m.variants) && m.variants.length > 0;
+      var canQuickSub = inCart > 0 && !K.isKg(m) && !this.hasUnits(m) && !hasVars;
+      var prU = K.isKg(m) ? '/kg' : ((m.unit && m.unit !== 'pcs') ? '/' + K.esc(m.unit) : '');
       h += '<div class="k-mi' + (out ? ' k-empty' : '') + (inCart ? ' k-in-cart' : '') + '" role="button" tabindex="0" data-mid="' + K.esc(m.id) + '" onclick="Kasir.add(\'' + K.escQ(m.id) + '\')">' +
         '<div class="k-mi-media">' +
         visual +
@@ -256,7 +283,7 @@ var Kasir = {
         '</div>' +
         '<div class="k-mi-info">' +
         '<span class="k-nm">' + K.esc(m.name) + '</span>' +
-        '<span class="k-pr">' + K.rp(m.price) + (K.isKg(m) ? '<span class="k-pr-u">/kg</span>' : '') + '</span>' +
+        '<span class="k-pr">' + K.rp(m.price) + (prU ? '<span class="k-pr-u">' + prU + '</span>' : '') + '</span>' +
         '</div></div>';
     }
     h += '</div>';
@@ -268,6 +295,11 @@ var Kasir = {
     if (typeof BizMode !== 'undefined') return BizMode.kasirLayout();
     return (KDB.data.settings.menuView === 'list') ? 'list' : 'grid';
   },
+  toggleLayout: function () {
+    KDB.data.settings.menuView = (this.layout() === 'list') ? 'grid' : 'list';
+    KDB.save();
+    App.rerender();
+  },
 
   /* Tombol scan besar — ciri layout daftar Ritel & Bangunan (memakai ulang Scan yg sudah ada) */
   scanBarHtml: function () {
@@ -278,20 +310,36 @@ var Kasir = {
       '<span>' + T('Scan Barcode') + '</span></button>';
   },
 
-  /* ---- harga dua tingkat (grosir) ---- */
+  /* ---- harga grosir / proyek (2 tingkat & multi-tingkat wTiers) ---- */
   unitPrice: function (m, qty) {
     if (!m) return 0;
-    if (m.wPrice > 0 && m.wMin > 1 && (qty || 0) >= m.wMin) return m.wPrice;
-    return m.price;
+    var q = qty || 0;
+    var best = m.price, bestMin = 0;
+    if (m.wPrice > 0 && m.wMin > 1 && q >= m.wMin) { best = m.wPrice; bestMin = m.wMin; }
+    if (Array.isArray(m.wTiers)) {
+      for (var i = 0; i < m.wTiers.length; i++) {
+        var t = m.wTiers[i];
+        if (t && t.price > 0 && t.min > 1 && q >= t.min && t.min >= bestMin) { best = t.price; bestMin = t.min; }
+      }
+    }
+    return best;
   },
-  isWholesale: function (m, qty) {
-    return !!m && m.wPrice > 0 && this.unitPrice(m, qty) !== m.price;
+  isWholesale: function (m, qty, key) {
+    if (!m) return false;
+    var k = key || m.id;
+    var un = this.cartUnit[k];
+    if (un) {
+      var d = this.unitDef(m, un);
+      if (d && m.wPrice > 0 && m.wMin > 1) {
+        var dq = this.dispQty(m, qty, k);
+        return dq >= m.wMin;
+      }
+      return false;
+    }
+    return this.unitPrice(m, qty) !== m.price;
   },
 
-  /* ---- konversi satuan (Mode Bangunan, Fase 2) ----
-     Stok SELALU disimpan dalam satuan dasar produk (m.unit, cth: kg).
-     m.units = [{name, factor, price}] — 1 satuan turunan = factor × satuan dasar.
-     Keranjang menyimpan qty satuan DASAR; satuan pilihan pembeli ada di cartUnit. */
+  /* ---- konversi satuan (Mode Bangunan, Fase 2) ---- */
   hasUnits: function (m) {
     return !!m && Array.isArray(m.units) && m.units.length > 0;
   },
@@ -303,22 +351,37 @@ var Kasir = {
   baseUnitName: function (m) {
     return (m && m.unit && m.unit !== 'pcs') ? m.unit : 'pcs';
   },
-  /* harga efektif per satuan tampil: turunan terpilih menang; selain itu grosir/dasar.
-     M1 (audit 30 Okt 2026): dalam mode edit tagihan, harga SNAPSHOT item
-     tx asli menang atas harga menu terkini — bon lama tidak dinilai ulang. */
-  linePrice: function (m, qtyBase) {
-    var sn = this.cartPrice[m.id];
+  /* harga efektif per satuan tampil:
+     - M1: snapshot edit tagihan menang
+     - Varian: harga dasar + priceDelta varian
+     - Konversi satuan: harga satuan turunan; bila qty mencapai batas harga proyek (wMin)
+       pada mode Bangunan/Grosir, terapkan diskon proporsional harga proyek! */
+  linePrice: function (m, qtyBase, key) {
+    var k = key || m.id;
+    var sn = this.cartPrice[k];
     if (sn) return sn.price;
-    var un = this.cartUnit[m.id];
+    var vr = this.cartVar[k];
+    if (vr) return Math.max(0, this.unitPrice(m, qtyBase) + (vr.priceDelta || 0));
+    var un = this.cartUnit[k];
     if (un) {
       var d = this.unitDef(m, un);
-      if (d) return d.price > 0 ? d.price : Math.round(m.price * d.factor);
+      if (d) {
+        var regU = d.price > 0 ? d.price : Math.round(m.price * d.factor);
+        if (m.wPrice > 0 && m.wMin > 1) {
+          var dq = this.dispQty(m, qtyBase, k);
+          if (dq >= m.wMin) {
+            return m.price > 0 ? Math.round(regU * (m.wPrice / m.price)) : Math.round(m.wPrice * d.factor);
+          }
+        }
+        return regU;
+      }
     }
     return this.unitPrice(m, qtyBase);
   },
   /* qty dalam satuan pilihan pembeli (keranjang = satuan dasar) */
-  dispQty: function (m, qtyBase) {
-    var un = this.cartUnit[m.id];
+  dispQty: function (m, qtyBase, key) {
+    var k = key || (m ? m.id : '');
+    var un = this.cartUnit[k];
     if (un) {
       var d = this.unitDef(m, un);
       if (d && d.factor > 0) return Math.round(qtyBase / d.factor * 1000) / 1000;
@@ -459,21 +522,22 @@ var Kasir = {
       var m = list[j];
       var out = m.track && m.stock <= 0;
       var low = m.track && !out && m.stock <= m.min;
-      var inCart = Kasir.cart[m.id] || 0;
+      var inCart = this.cartQtyOfMenu(m.id);
       var inDisp = inCart ? this.dispQty(m, inCart) : 0;
       var visual = K.safeImg(m.photo) ? '<img class="k-lphoto" loading="lazy" decoding="async" src="' + K.safeImg(m.photo) + '">' :
         '<div class="k-lemo">' + K.esc(m.emoji || '🍽️') + '</div>';
       var pq = this.packQtyOf(m);
+      var prU = K.isKg(m) ? '/kg' : ((m.unit && m.unit !== 'pcs') ? '/' + K.esc(m.unit) : '');
       h += '<button class="k-li' + (out ? ' k-empty' : '') + (inCart ? ' k-in-cart' : '') + '" data-mid="' + K.esc(m.id) + T('" onclick="Kasir.add(\'') + K.escQ(m.id) + '\')">' +
         visual +
         '<div class="k-linfo"><div class="k-nm">' + K.esc(m.name) + '</div>' +
-        (m.track ? T('<div class="k-stk">Stok: ') + K.fmtQty(m.stock, m.unit) + (K.isKg(m) ? ' kg' : '') + '</div>' : T('<div class="k-stk">Tanpa stok</div>')) +
+        (m.track ? T('<div class="k-stk">Stok: ') + K.fmtQty(m.stock, m.unit) + (K.isKg(m) ? ' kg' : ((m.unit && m.unit !== 'pcs') ? ' ' + K.esc(m.unit) : '')) + '</div>' : T('<div class="k-stk">Tanpa stok</div>')) +
         (m.wPrice > 0 && m.wMin > 1 ? '<div class="k-stk" style="color:var(--green)">' + (typeof BizMode !== 'undefined' ? BizMode.term('wholesaleLabel') : T('Harga grosir')) + ' ≥' + m.wMin + ': ' + K.rp(m.wPrice) + '</div>' : '') +
         (this.hasUnits(m) ? '<div class="k-stk" style="color:var(--brand)">' + T('Bisa satuan lain: ') + m.units.map(function (u) { return K.esc(u.name); }).join(', ') + '</div>' : '') +
         (pq ? '<span class="k-packchip" onclick="event.stopPropagation();Kasir.addPack(\'' + K.escQ(m.id) + '\')">+1 ' + K.esc(m.packUnit) + ' = ' + pq + ' pcs</span>' : '') +
         (out ? T('<span class="k-badge k-out">HABIS</span>') : (low ? '<span class="k-badge k-low">SISA ' + K.fmtQty(m.stock, m.unit) + (K.isKg(m) ? ' kg' : '') + '</span>' : '')) +
         '</div>' +
-        '<div class="k-lside"><div class="k-pr">' + K.rp(m.price) + (K.isKg(m) ? '<span style="font-size:11px">/kg</span>' : '') + '</div>' +
+        '<div class="k-lside"><div class="k-pr">' + K.rp(m.price) + (prU ? '<span style="font-size:11px">' + prU + '</span>' : '') + '</div>' +
         '<div class="k-ladd">' + (inCart ? (inDisp > 1 || inDisp % 1 !== 0 ? (inDisp % 1 === 0 ? inDisp : K.fmtQty(inDisp, 'kg')) : '✓') : '＋') + '</div></div></button>';
     }
     return h + '</div>';
@@ -521,11 +585,12 @@ var Kasir = {
   add: function (id) {
     var m = KDB.menuById(id);
     if (!m || !m.active) return;
+    if (Array.isArray(m.variants) && m.variants.length) { this.variantSheet(id); return; }
     if (this.hasUnits(m)) { this.unitSheet(id, 0); return; }
     if (K.isKg(m)) { this.weightModal(id, 0); return; }
     var cur = this.cart[id] || 0;
     var av = this.availStock(id);
-    if (m.track && cur + 1 > av) { UI.toast(T('Stok ') + m.name + ' tinggal ' + av); return; }
+    if (m.track && this.cartQtyOfMenu(id) + 1 > av) { UI.toast(T('Stok ') + m.name + ' tinggal ' + av); return; }
     this.cart[id] = cur + 1;
     this.renderCartBar();
     this.syncQtyBadge(id);
@@ -533,11 +598,43 @@ var Kasir = {
     UI.toast(m.name + ' ×' + this.cart[id]);
   },
 
+  /* ---------- pemilih varian / add-on (Mode Pedagang & Campuran) ---------- */
+  variantSheet: function (id) {
+    var m = KDB.menuById(id);
+    if (!m || !Array.isArray(m.variants) || !m.variants.length) return;
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('tag', 18) + K.esc(m.name) + '</h3>' +
+      '<div class="k-small k-muted" style="margin-bottom:10px">' + T('Pilih varian / ukuran:') + '</div><div class="k-unitlist">';
+    for (var i = 0; i < m.variants.length; i++) {
+      var v = m.variants[i];
+      var pr = Math.max(0, (m.price || 0) + (v.priceDelta || 0));
+      h += '<button type="button" class="k-unitopt" onclick="Kasir.addVariant(\'' + K.escQ(m.id) + '\',' + i + ')">' +
+        '<span class="k-unitname">' + K.esc(v.name) + '</span>' +
+        '<span class="k-unitprice">' + K.rp(pr) + (v.priceDelta > 0 ? ' (+' + K.rp(v.priceDelta) + ')' : '') + '</span></button>';
+    }
+    h += '</div><div class="k-btn-row" style="margin-top:10px"><button class="k-btn k-ghost" onclick="UI.closeSheet()">' + T('Batal') + '</button></div>';
+    UI.openSheet(h);
+  },
+  addVariant: function (id, idx) {
+    var m = KDB.menuById(id);
+    if (!m || !m.variants || !m.variants[idx]) return;
+    var av = this.availStock(id);
+    if (m.track && this.cartQtyOfMenu(id) + 1 > av) { UI.toast(T('Stok ') + m.name + ' tinggal ' + av); return; }
+    var v = m.variants[idx];
+    var key = id + '__v_' + idx;
+    this.cart[key] = (this.cart[key] || 0) + 1;
+    this.cartVar[key] = { name: v.name, priceDelta: v.priceDelta || 0 };
+    UI.closeSheet();
+    this.renderCartBar();
+    this.syncQtyBadge(id);
+    this.syncPanel();
+    UI.toast(m.name + ' (' + v.name + ') ×' + this.cart[key]);
+  },
+
   quickSub: function (id) {
     var cur = this.cart[id] || 0;
     if (cur <= 0) return;
     if (cur <= 1) {
-      delete this.cart[id]; delete this.cartNote[id]; delete this.cartUnit[id]; delete this.cartPrice[id]; delete this._noteOpen[id];
+      delete this.cart[id]; delete this.cartNote[id]; delete this.cartUnit[id]; delete this.cartVar[id]; delete this.cartPrice[id]; delete this._noteOpen[id];
     } else {
       this.cart[id] = cur - 1;
     }
@@ -551,9 +648,9 @@ var Kasir = {
     var self = this;
     UI.confirm(T('Kosongkan seluruh keranjang?'), T('Kosongkan'), function () {
       var ids = Object.keys(self.cart);
-      self.cart = {}; self.cartUnit = {}; self.cartNote = {}; self.cartPrice = {}; self._noteOpen = {};
+      self.cart = {}; self.cartUnit = {}; self.cartVar = {}; self.cartNote = {}; self.cartPrice = {}; self._noteOpen = {};
       self._editOrphans = []; self._editingTagId = null;
-      for (var i = 0; i < ids.length; i++) self.syncQtyBadge(ids[i]);
+      for (var i = 0; i < ids.length; i++) self.syncQtyBadge(self.baseIdOfKey(ids[i]));
       self.closeCartUi();
       self.renderCartBar();
       UI.toast(T('Keranjang dikosongkan'));
@@ -562,14 +659,16 @@ var Kasir = {
 
   /* badge ✓/angka di kartu grid & baris saat isi keranjang berubah (tanpa CSS selector injection) */
   syncQtyBadge: function (id) {
-    var m = KDB.menuById(id);
-    var q = this.cart[id] || 0;
-    var d = m ? this.dispQty(m, q) : q;
+    var mid = this.baseIdOfKey(id);
+    var m = KDB.menuById(mid);
+    var q = this.cartQtyOfMenu(mid);
+    var d = m ? this.dispQty(m, q, mid) : q;
+    var hasVars = m && Array.isArray(m.variants) && m.variants.length > 0;
     var txt = d > 1 || d % 1 !== 0 ? (d % 1 === 0 ? String(d) : K.fmtQty(d, 'kg')) : '\u2713';
     var nodes = document.querySelectorAll('#kPage [data-mid]');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
-      if (el.getAttribute('data-mid') !== id) continue;
+      if (el.getAttribute('data-mid') !== mid) continue;
       el.classList.toggle('k-in-cart', q > 0);
       var media = el.querySelector('.k-mi-media');
       if (media) {
@@ -578,11 +677,11 @@ var Kasir = {
         if (q > 0) {
           if (b) b.textContent = txt;
           else { b = document.createElement('span'); b.className = 'k-qty'; b.textContent = txt; media.appendChild(b); }
-          if (!sub && m && !K.isKg(m) && !this.hasUnits(m)) {
+          if (!sub && m && !K.isKg(m) && !this.hasUnits(m) && !hasVars) {
             sub = document.createElement('button');
             sub.type = 'button'; sub.className = 'k-qsub'; sub.textContent = '−';
             sub.setAttribute('aria-label', 'Kurangi');
-            (function (mid) { sub.onclick = function (ev) { ev.stopPropagation(); Kasir.quickSub(mid); }; })(id);
+            (function (mid2) { sub.onclick = function (ev) { ev.stopPropagation(); Kasir.quickSub(mid2); }; })(mid);
             media.appendChild(sub);
           }
         } else {
@@ -653,14 +752,17 @@ var Kasir = {
   cartCount: function () {
     var n = 0;
     for (var k in this.cart) {
-      var m = KDB.menuById(k);
-      n += m ? this.dispQty(m, this.cart[k]) : this.cart[k];
+      var m = this.menuOfKey(k);
+      n += m ? this.dispQty(m, this.cart[k], k) : this.cart[k];
     }
     return n;
   },
   cartTotal: function () {
     var t = 0;
-    for (var k in this.cart) { var m = KDB.menuById(k); if (m) t += this.linePrice(m, this.cart[k]) * this.dispQty(m, this.cart[k]); }
+    for (var k in this.cart) {
+      var m = this.menuOfKey(k);
+      if (m) t += this.linePrice(m, this.cart[k], k) * this.dispQty(m, this.cart[k], k);
+    }
     /* M2: selama edit tagihan, item yatim (menu terhapus) tetap terhitung */
     if (this._editingTagId) {
       for (var i = 0; i < this._editOrphans.length; i++) {
@@ -690,7 +792,8 @@ var Kasir = {
   },
 
   chQty: function (id, d) {
-    var m = KDB.menuById(id);
+    var m = this.menuOfKey(id);
+    var mid = this.baseIdOfKey(id);
     var cur = this.cart[id] || 0;
     /* produk konversi: tombol −/+ melangkah 1 satuan PILIHAN (keranjang = satuan dasar) */
     var un = this.cartUnit[id];
@@ -698,28 +801,28 @@ var Kasir = {
       var ud = this.unitDef(m, un);
       if (ud) {
         var nxB = Math.round((cur + d * ud.factor) * 1000) / 1000;
-        if (nxB <= 0) { delete this.cart[id]; delete this.cartNote[id]; delete this.cartUnit[id]; delete this.cartPrice[id]; delete this._noteOpen[id]; }
+        if (nxB <= 0) { delete this.cart[id]; delete this.cartNote[id]; delete this.cartUnit[id]; delete this.cartVar[id]; delete this.cartPrice[id]; delete this._noteOpen[id]; }
         else {
-          var avB = this.availStock(id);
-          if (m.track && nxB > avB) {
+          var avB = this.availStock(mid);
+          if (m.track && (this.cartQtyOfMenu(mid) - cur + nxB) > avB) {
             UI.toast(T('Stok ') + m.name + ' tinggal ' + this.fmtQtyAny(avB, m.unit) + ' ' + this.baseUnitName(m));
             return;
           }
           this.cart[id] = nxB;
         }
-        this.syncQtyBadge(id);
+        this.syncQtyBadge(mid);
         this.openCartKeep();
         this.renderCartBar();
         return;
       }
     }
     var nx = cur + d;
-    if (nx <= 0) { delete this.cart[id]; delete this.cartNote[id]; delete this.cartUnit[id]; delete this.cartPrice[id]; delete this._noteOpen[id]; }
+    if (nx <= 0) { delete this.cart[id]; delete this.cartNote[id]; delete this.cartUnit[id]; delete this.cartVar[id]; delete this.cartPrice[id]; delete this._noteOpen[id]; }
     else {
-      var av = this.availStock(id);
-      if (m && m.track && nx > av) { UI.toast(T('Stok ') + m.name + ' tinggal ' + av); return; }
+      var av = this.availStock(mid);
+      if (m && m.track && (this.cartQtyOfMenu(mid) - cur + nx) > av) { UI.toast(T('Stok ') + m.name + ' tinggal ' + av); return; }
       this.cart[id] = nx;
-    this.syncQtyBadge(id);
+      this.syncQtyBadge(mid);
     }
     this.openCartKeep();
     this.renderCartBar();
@@ -753,45 +856,47 @@ var Kasir = {
       (!editing ? '<button type="button" class="k-cart-clr" onclick="Kasir.clearCart()">' + T('Kosongkan') + '</button>' : '') +
       '</div><div class="k-cart-items">';
     for (var i = 0; i < ids.length; i++) {
-      var m = KDB.menuById(ids[i]);
+      var ck = ids[i];
+      var m = this.menuOfKey(ck);
       if (!m) continue;
-      var q = this.cart[ids[i]];
+      var q = this.cart[ck];
       var kg = K.isKg(m);
-      var un = this.cartUnit[m.id];
+      var un = this.cartUnit[ck];
+      var vr = this.cartVar[ck];
       var udef = un ? this.unitDef(m, un) : null;
-      var qDisp = udef ? this.dispQty(m, q) : q;
+      var qDisp = udef ? this.dispQty(m, q, ck) : q;
       var qTxt = udef ? this.fmtQtyAny(qDisp, un) + ' ' + K.esc(un)
         : (kg ? K.fmtQty(q, 'kg') + ' kg' : q + ((m.unit && m.unit !== 'pcs') ? ' ' + K.esc(m.unit) : ''));
-      var up = this.linePrice(m, q); // M1: snapshot edit menang lewat linePrice
-      var sn = this.cartPrice[m.id];
-      var ws = sn ? !!sn.ws : (udef ? false : this.isWholesale(m, q));
+      var up = this.linePrice(m, q, ck); // M1: snapshot edit menang lewat linePrice
+      var sn = this.cartPrice[ck];
+      var ws = sn ? !!sn.ws : this.isWholesale(m, q, ck);
       var bang = (typeof BizMode !== 'undefined' && BizMode.id() === 'bangunan');
       var pq2 = this.packQtyOf(m);
       var packAnno = (!kg && !udef && pq2 && q % pq2 === 0 && q >= pq2) ? ' (' + (q / pq2) + ' ' + K.esc(m.packUnit) + ')' : '';
       var cvis = K.safeImg(m.photo) ? '<img class="k-thumb" loading="lazy" decoding="async" src="' + K.safeImg(m.photo) + '">' : '<div class="k-emo">' + K.esc(m.emoji || '🍽️') + '</div>';
-      var noteVal = this.cartNote[m.id] || '';
-      var noteShown = !!(this._noteOpen[m.id] || noteVal);
+      var noteVal = this.cartNote[ck] || '';
+      var noteShown = !!(this._noteOpen[ck] || noteVal);
       h += '<div class="k-ci"><div class="k-ci-row">' + cvis +
-        '<div class="k-tx"><div class="k-t1">' + K.esc(m.name) + (ws ? ' <span class="k-tag k-grn">' + (bang ? T('PROYEK') : T('GROSIR')) + '</span>' : '') + '</div>' +
+        '<div class="k-tx"><div class="k-t1">' + K.esc(m.name) + (vr ? ' <span class="k-tag">' + K.esc(vr.name) + '</span>' : '') + (ws ? ' <span class="k-tag k-grn">' + (bang ? T('PROYEK') : T('GROSIR')) + '</span>' : '') + '</div>' +
         '<div class="k-t2">' + K.rp(up) + (udef ? '/' + K.esc(un) + ' × ' : (kg ? '/kg × ' : ' × ')) + qTxt + packAnno + ' = <b class="k-money">' + K.rp(up * qDisp) + '</b>' +
         (ws ? ' <span style="color:var(--green)">' + (bang ? T('Harga proyek aktif') : T('Harga grosir aktif')) + '</span>' : '') +
         (udef ? ' <a style="color:var(--brand);cursor:pointer" onclick="Kasir.unitSheet(\'' + K.escQ(m.id) + '\',1)">' + T('ganti satuan') + '</a>' : '') + '</div>' +
-        '<button type="button" class="k-note-tog" onclick="Kasir.toggleNote(\'' + K.escQ(m.id) + '\')">' + KIcon.i('note', 13) +
+        '<button type="button" class="k-note-tog" onclick="Kasir.toggleNote(\'' + K.escQ(ck) + '\')">' + KIcon.i('note', 13) +
         (noteVal ? K.esc(noteVal.slice(0, 28)) + (noteVal.length > 28 ? '…' : '') : T('Catatan')) + '</button></div>' +
         (udef
-          ? T('<div class="k-step"><button onclick="Kasir.chQty(\'') + K.escQ(m.id) + T('\',-1)">−</button>') +
+          ? T('<div class="k-step"><button onclick="Kasir.chQty(\'') + K.escQ(ck) + T('\',-1)">−</button>') +
             '<span class="k-q">' + this.fmtQtyAny(qDisp, un) + '</span>' +
-            T('<button onclick="Kasir.chQty(\'') + K.escQ(m.id) + '\',1)">+</button></div>'
+            T('<button onclick="Kasir.chQty(\'') + K.escQ(ck) + '\',1)">+</button></div>'
           : (kg
             ? '<div class="k-step"><button style="min-width:74px" onclick="Kasir.weightModal(\'' + K.escQ(m.id) + '\',1)">' + KIcon.i('scale', 14) + T('Ubah') + '</button></div>'
-            : T('<div class="k-step"><button onclick="Kasir.chQty(\'') + K.escQ(m.id) + T('\',-1)">−</button>') +
+            : T('<div class="k-step"><button onclick="Kasir.chQty(\'') + K.escQ(ck) + T('\',-1)">−</button>') +
               '<span class="k-q">' + q + '</span>' +
-              T('<button onclick="Kasir.chQty(\'') + K.escQ(m.id) + '\',1)">+</button></div>')) +
+              T('<button onclick="Kasir.chQty(\'') + K.escQ(ck) + '\',1)">+</button></div>')) +
         '</div>' +
-        '<div class="k-note-box" id="kNoteBox_' + K.esc(m.id) + '" style="display:' + (noteShown ? 'block' : 'none') + '">' +
-        this.noteChipsHtml(m.id) +
-        T('<input class="k-in k-note-in" id="kNote_') + K.esc(m.id) + T('" placeholder="Catatan (opsional, cth: setengah matang)" value="') + K.esc(noteVal) +
-        '" oninput="Kasir.setNote(\'' + K.escQ(m.id) + '\', this.value)"></div></div>';
+        '<div class="k-note-box" id="kNoteBox_' + K.esc(ck) + '" style="display:' + (noteShown ? 'block' : 'none') + '">' +
+        this.noteChipsHtml(ck) +
+        T('<input class="k-in k-note-in" id="kNote_') + K.esc(ck) + T('" placeholder="Catatan (opsional, cth: setengah matang)" value="') + K.esc(noteVal) +
+        '" oninput="Kasir.setNote(\'' + K.escQ(ck) + '\', this.value)"></div></div>';
     }
     h += '</div>';
     /* M2: item yatim (menu terhapus) tetap tampil & terhitung selama edit */
@@ -807,45 +912,78 @@ var Kasir = {
       }
     }
     var sub = this.cartTotal(); // sudah termasuk item yatim (M2)
+    var curBiz = (typeof BizMode !== 'undefined') ? BizMode.id() : 'campuran';
+    var taxPct = Math.max(0, Number(D.settings && D.settings.taxPct) || 0);
+    var svcPct = Math.max(0, Number(D.settings && D.settings.servicePct) || 0);
+    var estTax = taxPct > 0 ? Math.round(sub * taxPct / 100) : 0;
+    var estSvc = svcPct > 0 ? Math.round(sub * svcPct / 100) : 0;
+    var estGrand = sub + estTax + estSvc;
     h += '<div style="margin-top:10px">';
+    h += (typeof Customer !== 'undefined' ? Customer.datalistHtml() : '');
     if (!jasaPanel) {
+      if (curBiz === 'pedagang' || curBiz === 'campuran') {
+        var ot = editing ? (etx.orderType || 'dinein') : (this.orderType || 'dinein');
+        h += '<div class="k-fld"><label>' + T('Tipe pesanan') + '</label><div class="k-seg">' +
+          '<button type="button" class="' + (ot === 'dinein' ? 'k-on' : '') + '" onclick="Kasir.setOrderType(\'dinein\')">' + T('Makan Sini') + '</button>' +
+          '<button type="button" class="' + (ot === 'takeaway' ? 'k-on' : '') + '" onclick="Kasir.setOrderType(\'takeaway\')">' + T('Bungkus') + '</button>' +
+          '<button type="button" class="' + (ot === 'online' ? 'k-on' : '') + '" onclick="Kasir.setOrderType(\'online\')">' + T('Online') + '</button></div></div>';
+      }
       h += T('<div class="k-fld"><label>Diskon</label><div class="k-frow">') +
         '<input class="k-in" id="kDisc" type="number" inputmode="numeric" placeholder="0" value="' + (editing ? etx.disc : 0) + '">' +
         '<select class="k-sel" id="kDiscType" style="max-width:110px"><option value="rp">Rp</option><option value="pct">%</option></select></div></div>';
+      if (curBiz === 'bangunan' || curBiz === 'pedagang' || curBiz === 'campuran') {
+        h += '<div class="k-fld"><label>' + (curBiz === 'bangunan' ? T('Ongkir / jasa angkut (opsional)') : T('Ongkir / biaya tambahan (opsional)')) + '</label>' +
+          '<input class="k-in" id="kShip" type="number" inputmode="numeric" placeholder="0" value="' + (editing ? (etx.shipping || 0) : 0) + '"></div>';
+      }
       h += T('<div class="k-fld"><label>Meja / Nama pelanggan (opsional)</label>') +
         T('<input class="k-in" id="kNote" placeholder="cth: Meja 3" value="') + K.esc(editing ? (etx.note || '') : '') + '"></div>';
     }
     if (editing) {
       h += T('<p class="k-small k-muted" style="margin:2px 0 10px">Mode tambah pesanan — tagihan tetap <b>belum dibayar</b>. Stok dihitung ulang otomatis saat disimpan. <a style="color:var(--brand);cursor:pointer" onclick="Kasir.cancelEdit()">batalkan edit</a></p>');
       h += '<div id="kCustBox">' + T('<div class="k-fld"><label>Nama / meja (opsional)</label>') +
-        T('<input class="k-in" id="kCust" placeholder="cth: Meja 3, Bang Joko" value="') + K.esc(etx.customer || '') + '"></div></div>';
+        '<input class="k-in" id="kCust" list="kCustList" placeholder="' + T('cth: Meja 3, Bang Joko') + '" value="' + K.esc(etx.customer || '') + '"></div></div>';
+      if (curBiz === 'bangunan') {
+        h += '<div id="kProjBox"><div class="k-fld"><label>' + T('Nama proyek (opsional)') + '</label>' +
+          '<input class="k-in" id="kProj" value="' + K.esc(etx.project || '') + '" placeholder="' + T('cth: Renovasi Pak Haji') + '"></div>' +
+          '<div class="k-fld"><label>' + T('Jatuh tempo / tempo (opsional)') + '</label>' +
+          '<input class="k-in" id="kDue" type="date" value="' + K.esc(etx.dueDate || '') + '"></div></div>';
+      }
     } else if (!jasaPanel) {
-      h += T('<div class="k-fld"><label>Metode pembayaran</label><div class="k-paygrid k-paygrid-5">') +
+      h += T('<div class="k-fld"><label>Metode pembayaran</label><div class="k-paygrid k-paygrid-6">') +
         this.payBtn('Tunai', 'banknote') + this.payBtn('QRIS', 'qr') +
         this.payBtn('Transfer', 'bank') + this.payBtn('E-Wallet', 'wallet') +
-        this.payBtn('Belum Dibayar', 'note') + '</div></div>';
+        this.payBtn('Campuran', 'split') + this.payBtn('Belum Dibayar', 'note') + '</div></div>';
+      if (this.payMethod === 'Campuran') {
+        var spOpts = ['Tunai', 'QRIS', 'Transfer', 'E-Wallet'];
+        var optHtml = function (sel) {
+          return spOpts.map(function (m) { return '<option value="' + m + '"' + (sel === m ? ' selected' : '') + '>' + K.esc(I18N.payName(m)) + '</option>'; }).join('');
+        };
+        h += '<div class="k-card" style="padding:10px 12px;margin-bottom:10px;background:var(--card2,#f8fafc)">' +
+          '<div class="k-small" style="font-weight:700;margin-bottom:6px">' + T('Pembayaran Campuran (2 Metode)') + '</div>' +
+          '<div class="k-frow"><select class="k-sel" id="kSplitM1" onchange="Kasir._splitM1=this.value">' + optHtml(this._splitM1) + '</select>' +
+          '<input class="k-in" id="kSplitA1" type="number" inputmode="numeric" placeholder="Rp" value=""></div>' +
+          '<div class="k-frow" style="margin-top:6px"><select class="k-sel" id="kSplitM2" onchange="Kasir._splitM2=this.value">' + optHtml(this._splitM2) + '</select>' +
+          '<div class="k-in" id="kSplitA2View" style="display:flex;align-items:center;font-weight:700;color:var(--brand)">' + K.rp(estGrand) + '</div></div></div>';
+      }
       var isTag = this.payMethod === 'Belum Dibayar';
       if (!this._billType) this._billType = this.billDefaultType();
       var bt = this._billType;
       if (isTag) {
-        /* pemilih dua versi bon: Bon Meja (kunjungan) vs Piutang Bertempo */
         h += '<div class="k-fld"><label>' + T('Jenis bon') + '</label><div class="k-seg">' +
           '<button class="' + (bt === 'kunjungan' ? 'k-on' : '') + '" onclick="Kasir.setBillType(\'kunjungan\')">' + KIcon.i('table', 15) + T('Bon Meja') + '</button>' +
           '<button class="' + (bt === 'tempo' ? 'k-on' : '') + '" onclick="Kasir.setBillType(\'tempo\')">' + KIcon.i('hourglass', 15) + T('Piutang Bertempo') + '</button></div></div>';
       }
       if (isTag && bt === 'kunjungan') {
-        /* Bon Meja: identitas fleksibel — nomor meja ATAU nama (salah satu cukup), tanpa tempo/proyek */
         h += '<div id="kCustBox"><div class="k-fld"><label>' + T('Nama pelanggan') + '</label>' +
-          '<input class="k-in" id="kCust" placeholder="' + T('cth: Bang Joko') + '"></div>' +
+          '<input class="k-in" id="kCust" list="kCustList" placeholder="' + T('cth: Bang Joko') + '"></div>' +
           '<div class="k-fld"><label>' + T('Nomor meja') + '</label>' +
           '<input class="k-in" id="kTable" inputmode="numeric" placeholder="' + T('cth: 3') + '"></div>' +
           '<p class="k-small k-muted" style="margin:2px 0 0">' + T('Isi nomor meja atau nama pelanggan — salah satu cukup.') + '</p></div>';
       } else {
         h += '<div id="kCustBox" style="display:' + (isTag ? 'block' : 'none') + T('"><div class="k-fld"><label>Nama / meja (opsional)</label>') +
-          T('<input class="k-in" id="kCust" placeholder="cth: Meja 3, Bang Joko"></div></div>');
+          '<input class="k-in" id="kCust" list="kCustList" placeholder="' + T('cth: Meja 3, Bang Joko') + '"></div></div>';
       }
-      /* Mode Bangunan + Bertempo: bon bisa diikat ke proyek + tanggal tempo */
-      if (typeof BizMode !== 'undefined' && BizMode.id() === 'bangunan') {
+      if (curBiz === 'bangunan') {
         h += '<div id="kProjBox" style="display:' + (isTag && bt === 'tempo' ? 'block' : 'none') + '">' +
           '<div class="k-fld"><label>' + T('Nama proyek (bon proyek, opsional)') + '</label>' +
           '<input class="k-in" id="kProj" placeholder="' + T('cth: Renovasi Pak Haji') + '"></div>' +
@@ -854,7 +992,7 @@ var Kasir = {
       }
     }
     h += '<div id="kCashBox" style="display:' + (!editing && !jasaPanel && this.payMethod === 'Tunai' ? 'block' : 'none') + T('"><div class="k-fld"><label>Uang diterima</label>') +
-      '<input class="k-in" id="kCash" type="number" inputmode="numeric" placeholder="' + sub + '">' +
+      '<input class="k-in" id="kCash" type="number" inputmode="numeric" placeholder="' + estGrand + '">' +
       '<div class="k-cashgrid">' +
       T('<button type="button" class="k-cash k-cash-exact" onclick="Kasir.setCashExact()">Uang pas</button>') +
       T('<button type="button" class="k-cash" onclick="Kasir.setCash(10000)">10rb</button>') +
@@ -864,25 +1002,30 @@ var Kasir = {
       T('<button type="button" class="k-cash" onclick="Kasir.setCash(150000)">150rb</button></div></div></div>');
     h += '<div class="k-sumbox">' + T('<div class="k-total-row"><span>Subtotal</span><span>') + K.rp(sub) + '</span></div>';
     if (!jasaPanel) h += T('<div class="k-total-row"><span>Diskon</span><span id="kDiscView">Rp0</span></div>');
-    h += T('<div class="k-total-row k-grand"><span>Total</span><span class="k-money" id="kGrandView">') + K.rp(sub) + '</span></div>';
+    if (!jasaPanel && svcPct > 0) h += '<div class="k-total-row"><span>' + T('Service') + ' (' + svcPct + '%)</span><span id="kSvcView">' + K.rp(estSvc) + '</span></div>';
+    if (!jasaPanel && taxPct > 0) h += '<div class="k-total-row"><span>' + T('Pajak') + ' (' + taxPct + '%)</span><span id="kTaxView">' + K.rp(estTax) + '</span></div>';
+    if (!jasaPanel) h += '<div class="k-total-row" id="kShipRow" style="display:none"><span>' + T('Ongkir') + '</span><span id="kShipView">Rp0</span></div>';
+    h += T('<div class="k-total-row k-grand"><span>Total</span><span class="k-money" id="kGrandView">') + K.rp(estGrand) + '</span></div>';
     h += T('<div class="k-total-row k-change-row" id="kChangeRow" style="display:none"><span id="kChangeLbl">Kembalian</span><span class="k-money" id="kChangeView" style="color:var(--green)">Rp0</span></div></div>');
     if (host === 'panel') {
-      /* Panel permanen tidak butuh tombol Tutup (tidak ada yang ditutup);
-         tombol utama & handler-nya fragmen yang sama persis dgn sheet. */
       h += '<div class="k-btn-row">' + (editing
         ? '<button class="k-btn k-pri" onclick="Kasir.saveEdit()">' + KIcon.i('save', 16) + T('Simpan Perubahan') + '</button></div></div>'
         : (jasaPanel
-          /* D-03: mode Jasa di panel = Buat Order, BUKAN Bayar tunai */
           ? '<button class="k-btn k-pri" onclick="Order.openCheckout()">' + KIcon.i('receipt', 16) + T('Buat Order') + '</button></div></div>'
-          : '<button class="k-btn k-pri" id="kPayBtn" onclick="Kasir.pay()">' + (this.payMethod === 'Belum Dibayar' ? KIcon.i('note', 16) + T('Simpan Tagihan') : KIcon.i('banknote', 16) + T('Bayar') + ' ' + K.rp(sub)) + '</button></div></div>'));
+          : '<button class="k-btn k-pri" id="kPayBtn" onclick="Kasir.pay()">' + (this.payMethod === 'Belum Dibayar' ? KIcon.i('note', 16) + T('Simpan Tagihan') : KIcon.i('banknote', 16) + T('Bayar') + ' ' + K.rp(estGrand)) + '</button></div></div>'));
       return h;
     }
     h += editing
       ? T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">Tutup</button>') +
         '<button class="k-btn k-pri" onclick="Kasir.saveEdit()">' + KIcon.i('save', 16) + T('Simpan Perubahan') + '</button></div></div>'
       : T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">Tutup</button>') +
-        '<button class="k-btn k-pri" id="kPayBtn" onclick="Kasir.pay()">' + (this.payMethod === 'Belum Dibayar' ? KIcon.i('note', 16) + T('Simpan Tagihan') : KIcon.i('banknote', 16) + T('Bayar') + ' ' + K.rp(sub)) + '</button></div></div>';
+        '<button class="k-btn k-pri" id="kPayBtn" onclick="Kasir.pay()">' + (this.payMethod === 'Belum Dibayar' ? KIcon.i('note', 16) + T('Simpan Tagihan') : KIcon.i('banknote', 16) + T('Bayar') + ' ' + K.rp(estGrand)) + '</button></div></div>';
     return h;
+  },
+
+  setOrderType: function (ot) {
+    this.orderType = ot;
+    this.openCartKeep();
   },
 
   openCart: function () {
@@ -901,12 +1044,12 @@ var Kasir = {
 
   bindCartInputs: function () {
     var self = this;
-    var disc = document.getElementById('kDisc');
-    if (disc) disc.oninput = function () { self.recalc(); };
+    ['kDisc', 'kShip', 'kCash', 'kSplitA1'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.oninput = function () { self.recalc(); };
+    });
     var dt = document.getElementById('kDiscType');
     if (dt) dt.onchange = function () { self.recalc(); };
-    var cash = document.getElementById('kCash');
-    if (cash) cash.oninput = function () { self.recalc(); };
   },
 
   cartBarTap: function () {
@@ -933,24 +1076,17 @@ var Kasir = {
     this.openCartKeep();
   },
   openCartKeep: function () {
-    // buka ulang sheet tapi pertahankan input user
-    var disc = document.getElementById('kDisc') ? document.getElementById('kDisc').value : '0';
-    var dt = document.getElementById('kDiscType') ? document.getElementById('kDiscType').value : 'rp';
-    var cash = document.getElementById('kCash') ? document.getElementById('kCash').value : '';
-    var note = document.getElementById('kNote') ? document.getElementById('kNote').value : '';
-    var cust = document.getElementById('kCust') ? document.getElementById('kCust').value : '';
-    var tbl = document.getElementById('kTable') ? document.getElementById('kTable').value : '';
-    var proj = document.getElementById('kProj') ? document.getElementById('kProj').value : '';
-    var due = document.getElementById('kDue') ? document.getElementById('kDue').value : '';
+    var idsK = ['kDisc', 'kDiscType', 'kShip', 'kCash', 'kNote', 'kCust', 'kTable', 'kProj', 'kDue', 'kSplitA1'];
+    var sv = {};
+    for (var i = 0; i < idsK.length; i++) {
+      var el = document.getElementById(idsK[i]);
+      if (el) sv[idsK[i]] = el.value;
+    }
     this.openCart();
-    if (document.getElementById('kDisc')) document.getElementById('kDisc').value = disc;
-    if (document.getElementById('kDiscType')) document.getElementById('kDiscType').value = dt;
-    if (document.getElementById('kCash')) document.getElementById('kCash').value = cash;
-    if (document.getElementById('kNote')) document.getElementById('kNote').value = note;
-    if (document.getElementById('kCust')) document.getElementById('kCust').value = cust;
-    if (document.getElementById('kTable')) document.getElementById('kTable').value = tbl;
-    if (document.getElementById('kProj')) document.getElementById('kProj').value = proj;
-    if (document.getElementById('kDue')) document.getElementById('kDue').value = due;
+    for (var k in sv) {
+      var el2 = document.getElementById(k);
+      if (el2) el2.value = sv[k];
+    }
     this.recalc();
   },
   setCash: function (v) {
@@ -967,16 +1103,32 @@ var Kasir = {
     var discRaw = Math.max(0, K.num(document.getElementById('kDisc') ? document.getElementById('kDisc').value : 0));
     var dt = document.getElementById('kDiscType') ? document.getElementById('kDiscType').value : 'rp';
     var disc = dt === 'pct' ? Math.round(sub * Math.min(discRaw, 100) / 100) : Math.min(discRaw, sub);
-    var total = sub - disc;
+    var ship = Math.max(0, K.num(document.getElementById('kShip') ? document.getElementById('kShip').value : 0));
+    var s = (KDB.data && KDB.data.settings) || {};
+    var afterDisc = Math.max(0, sub - disc);
+    var svc = (Number(s.servicePct) > 0) ? Math.round(afterDisc * Number(s.servicePct) / 100) : 0;
+    var tax = (Number(s.taxPct) > 0) ? Math.round((afterDisc + svc) * Number(s.taxPct) / 100) : 0;
+    var total = afterDisc + svc + tax + ship;
     var cash = Math.max(0, K.num(document.getElementById('kCash') ? document.getElementById('kCash').value : 0));
-    return { sub: sub, disc: disc, discRaw: discRaw, discType: dt, total: total, cash: cash, change: cash - total };
+    return { sub: sub, disc: disc, discRaw: discRaw, discType: dt, svc: svc, tax: tax, ship: ship, total: total, cash: cash, change: cash - total };
   },
   recalc: function () {
     var c = this.calc();
     var dv = document.getElementById('kDiscView');
     if (dv) dv.textContent = K.rp(c.disc);
+    var sv = document.getElementById('kSvcView');
+    if (sv) sv.textContent = K.rp(c.svc);
+    var tv = document.getElementById('kTaxView');
+    if (tv) tv.textContent = K.rp(c.tax);
+    var sr = document.getElementById('kShipRow'), shv = document.getElementById('kShipView');
+    if (sr && shv) { sr.style.display = c.ship > 0 ? 'flex' : 'none'; shv.textContent = K.rp(c.ship); }
     var gv = document.getElementById('kGrandView');
     if (gv) gv.textContent = K.rp(c.total);
+    var sp1 = document.getElementById('kSplitA1'), sp2v = document.getElementById('kSplitA2View');
+    if (sp1 && sp2v) {
+      var a1 = Math.min(c.total, Math.max(0, K.num(sp1.value)));
+      sp2v.textContent = K.rp(Math.max(0, c.total - a1));
+    }
     var pb = document.getElementById('kPayBtn');
     if (pb && this.payMethod !== 'Belum Dibayar') pb.innerHTML = KIcon.i('banknote', 16) + T('Bayar') + ' ' + K.rp(c.total);
     var cr = document.getElementById('kChangeRow');
@@ -1004,6 +1156,7 @@ var Kasir = {
     var ids = Object.keys(this.cart);
     if (!ids.length) return;
     var isTag = this.payMethod === 'Belum Dibayar';
+    var isSplit = this.payMethod === 'Campuran';
     var bt = isTag ? (this._billType || this.billDefaultType()) : '';
     var tbl = '';
     if (isTag && bt === 'kunjungan') {
@@ -1011,42 +1164,58 @@ var Kasir = {
       var custV = document.getElementById('kCust') ? document.getElementById('kCust').value.trim() : '';
       if (!tbl && !custV) { UI.toast(T('Bon Meja butuh nomor meja atau nama pelanggan')); return; }
     }
-    // cek stok
-    var kurang = [];
+    // cek stok agregat per menu (aman untuk multi-varian)
+    var kurang = [], seenStk = {};
     for (var i = 0; i < ids.length; i++) {
-      var m = KDB.menuById(ids[i]);
-      if (m && m.track && this.cart[ids[i]] > m.stock) kurang.push(m.name + ' (sisa ' + m.stock + ')');
+      var m = this.menuOfKey(ids[i]);
+      if (!m || seenStk[m.id]) continue;
+      seenStk[m.id] = 1;
+      if (m.track && this.cartQtyOfMenu(m.id) > m.stock) kurang.push(m.name + ' (sisa ' + m.stock + ')');
     }
     if (kurang.length) { UI.toast(T('Stok kurang: ') + kurang.join(', ')); return; }
-    // susun transaksi — qty item = qty TAMPIL (satuan pilihan pembeli);
-    // baseQty = qty satuan dasar (yang mengurangi stok). Tanpa konversi: baseQty == qty.
     // M4 (audit 30 Okt 2026): qty <= 0 DITOLAK & harga di-clamp >= 0 di sini —
     // state korup/hasil sync tidak boleh membalik stok atau total.
     // M5: subtotal dihitung dari item yang SUDAH dibulatkan (3 desimal),
     // bukan dari keranjang mentah — struk & total tidak lagi selisih.
     var items = [];
     for (var j = 0; j < ids.length; j++) {
-      var mm = KDB.menuById(ids[j]);
+      var ck = ids[j];
+      var mm = this.menuOfKey(ck);
       if (!mm) continue;
-      var qBase = this.cart[ids[j]];
+      var qBase = this.cart[ck];
       if (!(qBase > 0)) { UI.toast(T('Jumlah item tidak valid — transaksi dibatalkan')); return; }
       var kgu = K.isKg(mm);
-      var un = this.cartUnit[ids[j]];
+      var un = this.cartUnit[ck];
+      var vr = this.cartVar[ck];
       var udef = un ? this.unitDef(mm, un) : null;
-      var qDisp = udef ? this.dispQty(mm, qBase) : qBase;
+      var qDisp = udef ? this.dispQty(mm, qBase, ck) : qBase;
       if (kgu) { qBase = Math.round(qBase * 1000) / 1000; qDisp = Math.round(qDisp * 1000) / 1000; }
-      var sn = this.cartPrice[ids[j]];
-      items.push({ id: mm.id, name: sn ? sn.name : mm.name, price: Math.max(0, this.linePrice(mm, qBase)),
+      var sn = this.cartPrice[ck];
+      var itemName = sn ? sn.name : (mm.name + (vr ? ' (' + vr.name + ')' : ''));
+      items.push({ id: mm.id, name: itemName, cat: mm.cat || '', price: Math.max(0, this.linePrice(mm, qBase, ck)),
         cost: sn ? (sn.cost || 0) : (mm.cost || 0), qty: qDisp, baseQty: qBase,
         unit: udef ? un : (kgu ? 'kg' : (mm.unit && mm.unit !== 'pcs' ? mm.unit : 'pcs')),
-        ws: sn ? (sn.ws ? 1 : 0) : (udef ? 0 : (this.isWholesale(mm, qBase) ? 1 : 0)), note: (this.cartNote[ids[j]] || '').trim() });
+        ws: sn ? (sn.ws ? 1 : 0) : (this.isWholesale(mm, qBase, ck) ? 1 : 0), note: (this.cartNote[ck] || '').trim() });
     }
     if (!items.length) return;
     var sub = 0;
     for (var s2 = 0; s2 < items.length; s2++) sub += Math.round(items[s2].price * items[s2].qty);
     var disc = c.discType === 'pct' ? Math.round(sub * Math.min(c.discRaw, 100) / 100) : Math.min(c.discRaw, sub);
-    var total = sub - disc;
+    var afterDisc = Math.max(0, sub - disc);
+    var st = (KDB.data && KDB.data.settings) || {};
+    var svc = (Number(st.servicePct) > 0) ? Math.round(afterDisc * Number(st.servicePct) / 100) : 0;
+    var tax = (Number(st.taxPct) > 0) ? Math.round((afterDisc + svc) * Number(st.taxPct) / 100) : 0;
+    var ship = c.ship || 0;
+    var total = afterDisc + svc + tax + ship;
     if (!isTag && this.payMethod === 'Tunai' && c.cash < total) { UI.toast(T('Uang kurang ') + K.rp(total - c.cash)); return; }
+    var splits = null;
+    if (isSplit) {
+      var m1 = document.getElementById('kSplitM1') ? document.getElementById('kSplitM1').value : this._splitM1;
+      var m2 = document.getElementById('kSplitM2') ? document.getElementById('kSplitM2').value : this._splitM2;
+      var a1 = Math.max(0, K.num(document.getElementById('kSplitA1') ? document.getElementById('kSplitA1').value : 0));
+      if (a1 <= 0 || a1 >= total) { UI.toast(T('Isi nominal bayar pertama lebih dari 0 dan kurang dari total')); return; }
+      splits = [{ method: m1, amount: a1 }, { method: m2, amount: total - a1 }];
+    }
     // kurangi stok (sesudah semua validasi lolos)
     for (var d2 = 0; d2 < items.length; d2++) {
       var md = KDB.menuById(items[d2].id);
@@ -1058,22 +1227,36 @@ var Kasir = {
     var D = KDB.data;
     var cashier = (KDB.activeEmployee && KDB.activeEmployee()) || null;
     var bangMode = (typeof BizMode !== 'undefined' && BizMode.id() === 'bangunan');
+    var custName = isTag ? (document.getElementById('kCust') ? document.getElementById('kCust').value.trim() : '') : '';
+    if (custName && typeof Customer !== 'undefined') {
+      var cuObj = Customer.upsert(custName, '', '');
+      if (isTag && cuObj && cuObj.creditLimit > 0) {
+        var cuSt = Customer.statsOf(cuObj);
+        if (cuSt.unpaid + total > cuObj.creditLimit) {
+          UI.toast(T('Perhatian: total bon ') + custName + T(' melewati limit ') + K.rp(cuObj.creditLimit));
+        }
+      }
+    }
     var tx = {
       id: K.uid(), no: D.nextNo, at: Date.now(), updatedAt: Date.now(), items: items,
       cashierId: cashier ? cashier.id : '',
       cashierName: cashier ? cashier.name : (D.settings.userName || ''),
       cashierRole: cashier ? cashier.role : '',
-      sub: sub, disc: disc, total: total,
-      pay: this.payMethod, cash: this.payMethod === 'Tunai' ? c.cash : (isTag ? 0 : total),
+      sub: sub, disc: disc, service: svc, tax: tax, shipping: ship, total: total,
+      pay: this.payMethod, splits: splits,
+      cash: this.payMethod === 'Tunai' ? c.cash : (isTag ? 0 : total),
       change: this.payMethod === 'Tunai' ? Math.max(c.cash - total, 0) : 0,
       note: document.getElementById('kNote') ? document.getElementById('kNote').value.trim() : '',
-      customer: isTag ? (document.getElementById('kCust') ? document.getElementById('kCust').value.trim() : '') : '',
+      orderType: (typeof BizMode !== 'undefined' && (BizMode.id() === 'pedagang' || BizMode.id() === 'campuran')) ? (this.orderType || 'dinein') : '',
+      customer: custName,
       billType: isTag ? bt : '',
       table: (isTag && bt === 'kunjungan') ? tbl : '',
       project: (isTag && bt === 'tempo' && bangMode && document.getElementById('kProj')) ? document.getElementById('kProj').value.trim() : '',
       dueDate: (isTag && bt === 'tempo' && bangMode && document.getElementById('kDue')) ? document.getElementById('kDue').value : '',
       mode: (typeof BizMode !== 'undefined') ? BizMode.id() : '',
       status: isTag ? 'unpaid' : 'paid',
+      paidSoFar: isTag ? 0 : total,
+      payments: [],
       voided: false
     };
     D.nextNo++;
@@ -1081,6 +1264,7 @@ var Kasir = {
     KDB.save();
     this.cart = {};
     this.cartUnit = {};
+    this.cartVar = {};
     this.cartNote = {};
     this._noteOpen = {};
     this.cartPrice = {};
@@ -1088,36 +1272,41 @@ var Kasir = {
     this._editingTagId = null;
     this.lastTx = tx;
     this.closeCartUi();
-    this.mode = 'struk'; // struk langsung tampil agar bisa print/bagikan (juga untuk tagihan)
+    this.mode = 'struk';
     App.rerender();
   },
 
-  /* ---------- struk ---------- */
+  /* ---------- struk (58mm / 80mm), tiket dapur & surat jalan ---------- */
+  orderTypeLabel: function (ot) {
+    if (ot === 'takeaway') return T('Bungkus');
+    if (ot === 'online') return T('Online');
+    if (ot === 'dinein') return T('Makan Sini');
+    return '';
+  },
   receiptText: function (tx) {
     var s = KDB.data.settings;
+    var W = K.receiptCols();
+    var line = new Array(W + 1).join('-');
     var L = [];
     function mid(t) {
       t = String(t);
-      var w = 32, pad = Math.max(0, Math.floor((w - t.length) / 2));
+      var pad = Math.max(0, Math.floor((W - t.length) / 2));
       return new Array(pad + 1).join(' ') + t;
     }
     function row(l, r) {
       l = String(l); r = String(r);
-      var sp = 32 - l.length - r.length;
+      var sp = W - l.length - r.length;
       return l + (sp > 0 ? new Array(sp + 1).join(' ') : ' ') + r;
     }
     L.push(mid(s.shop.toUpperCase()));
     if (s.addr) L.push(mid(s.addr));
-    L.push('--------------------------------');
+    L.push(line);
     L.push(row('No: #' + K.pad(tx.no, 4), K.fmtDateTime(tx.at)));
-    /* Q5 (audit 30 Okt 2026): kasir dari SNAPSHOT tx (bukan kasir saat
-       ini; fallback nama saat ini hanya untuk tx warisan tanpa
-       snapshot); karakter non-ASCII dibuang per karakter agar nama
-       tidak hilang seluruhnya dari struk teks. */
     var uname = String(tx.cashierName || s.userName || '').replace(/[^\x20-\x7E]/g, '').trim();
     if (uname) L.push(row(T('Kasir'), uname));
+    if (tx.orderType) L.push(row(T('Tipe'), this.orderTypeLabel(tx.orderType)));
     if (tx.note) L.push(row('Ket:', tx.note));
-    L.push('--------------------------------');
+    L.push(line);
     for (var i = 0; i < tx.items.length; i++) {
       var it = tx.items[i];
       var ikg = it.unit === 'kg';
@@ -1127,29 +1316,92 @@ var Kasir = {
         : iunit ? this.fmtQtyAny(it.qty, it.unit) + ' ' + it.unit + ' x ' + it.name + wmark
         : it.qty + 'x ' + it.name + wmark);
       L.push(row('   @' + K.rp(it.price) + (ikg ? '/kg' : (iunit ? '/' + it.unit : '')), K.rp(it.price * it.qty)));
-      if (it.note) L.push(('   > ' + it.note).slice(0, 32)); // catatan dapur, max 32 kolom
+      if (it.note) L.push(('   > ' + it.note).slice(0, W));
     }
-    /* Q5: identitas bon (nama/meja/proyek/tempo) dicetak untuk SEMUA
-       status — menyamakan aturan struk teks dengan struk HTML. */
     if (tx.customer) L.push(row(T('Nama'), tx.customer));
     if (tx.table) L.push(row(T('Meja'), tx.table));
     if (tx.project) L.push(row(T('Proyek'), tx.project));
     if (tx.dueDate) L.push(row(T('Tempo'), this.fmtDue(tx.dueDate)));
-    L.push('--------------------------------');
+    L.push(line);
     L.push(row('Subtotal', K.rp(tx.sub)));
     if (tx.disc > 0) L.push(row(T('Diskon'), '-' + K.rp(tx.disc)));
+    if (tx.service > 0) L.push(row(T('Service'), K.rp(tx.service)));
+    if (tx.tax > 0) L.push(row(T('Pajak'), K.rp(tx.tax)));
+    if (tx.shipping > 0) L.push(row(T('Ongkir'), K.rp(tx.shipping)));
     L.push(row(T('TOTAL'), K.rp(tx.total)));
     if (tx.status === 'unpaid') {
+      if (tx.paidSoFar > 0) {
+        L.push(row(T('Sudah dicicil'), K.rp(tx.paidSoFar)));
+        L.push(row(T('Sisa'), K.rp(this.remainingOf(tx))));
+      }
       L.push(row('Status', T('BELUM DIBAYAR')));
+    } else if (Array.isArray(tx.splits) && tx.splits.length) {
+      for (var si = 0; si < tx.splits.length; si++) {
+        L.push(row(tx.splits[si].method + (tx.splits[si].isDp ? ' (DP)' : ''), K.rp(tx.splits[si].amount)));
+      }
+      if (tx.change > 0) L.push(row(T('Kembalian'), K.rp(tx.change)));
     } else {
       if (tx.orderId && tx.dpPaid > 0) L.push(row(T('DP (sudah dibayar)'), K.rp(tx.dpPaid)));
-      /* A-10: uang di baris ini = pelunasan saja (DP terpisah di atas) */
       L.push(row(tx.pay + (tx.orderId && tx.dpPaid > 0 ? ' ' + T('(pelunasan)') : ''), K.rp(tx.cash)));
       if (tx.pay === 'Tunai') L.push(row(T('Kembalian'), K.rp(tx.change)));
     }
-    L.push('--------------------------------');
+    L.push(line);
     if (s.foot) L.push(mid(s.foot));
     return L.join('\n');
+  },
+
+  kitchenText: function (tx) {
+    var W = K.receiptCols();
+    var line = new Array(W + 1).join('-');
+    var L = ['*** TIKET DAPUR #' + K.pad(tx.no, 4) + ' ***', K.fmtDateTime(tx.at)];
+    if (tx.orderType) L.push('Tipe: ' + this.orderTypeLabel(tx.orderType));
+    if (tx.table) L.push('Meja: ' + tx.table);
+    if (tx.customer) L.push('Nama: ' + tx.customer);
+    if (tx.note) L.push('Ket : ' + tx.note);
+    L.push(line);
+    for (var i = 0; i < tx.items.length; i++) {
+      var it = tx.items[i];
+      L.push(it.qty + 'x ' + it.name);
+      if (it.note) L.push(('   >> ' + it.note).slice(0, W));
+    }
+    L.push(line);
+    return L.join('\n');
+  },
+  printKitchen: function (id) {
+    var tx = id ? this.txById(id) : this.lastTx;
+    if (!tx) return;
+    var txt = this.kitchenText(tx);
+    try {
+      if (window.OGKasirPrinter && Printer.connected) { OGKasirPrinter.printText(txt); UI.toast(T('Tiket dapur dicetak')); return; }
+    } catch (e) {}
+    UI.shareText(T('Tiket Dapur #') + K.pad(tx.no, 4), txt);
+  },
+
+  suratJalanText: function (tx) {
+    var s = KDB.data.settings;
+    var W = K.receiptCols();
+    var line = new Array(W + 1).join('-');
+    var L = [s.shop.toUpperCase(), 'SURAT JALAN #' + K.pad(tx.no, 4), K.fmtDateTime(tx.at), line];
+    if (tx.customer) L.push('Kepada : ' + tx.customer);
+    if (tx.project) L.push('Proyek : ' + tx.project);
+    if (tx.note) L.push('Catatan: ' + tx.note);
+    L.push(line);
+    for (var i = 0; i < tx.items.length; i++) {
+      var it = tx.items[i];
+      var u = it.unit && it.unit !== 'pcs' ? ' ' + it.unit : ' pcs';
+      L.push(this.fmtQtyAny(it.qty, it.unit) + u + ' - ' + it.name);
+    }
+    L.push(line, 'Diterima oleh:', '', '(________________)', line);
+    return L.join('\n');
+  },
+  printSuratJalan: function (id) {
+    var tx = id ? this.txById(id) : this.lastTx;
+    if (!tx) return;
+    var txt = this.suratJalanText(tx);
+    try {
+      if (window.OGKasirPrinter && Printer.connected) { OGKasirPrinter.printText(txt); UI.toast(T('Surat jalan dicetak')); return; }
+    } catch (e) {}
+    UI.shareText(T('Surat Jalan #') + K.pad(tx.no, 4), txt);
   },
 
   renderStruk: function () {
@@ -1157,6 +1409,7 @@ var Kasir = {
     if (!tx) { this.mode = 'kasir'; return this.render(); }
     var s = KDB.data.settings;
     var unpaid = this.isUnpaid(tx);
+    var curBiz = (typeof BizMode !== 'undefined') ? BizMode.id() : 'campuran';
     var h = '<div class="k-struk-banner ' + (unpaid ? 'k-sb-warn' : 'k-sb-ok') + '">' +
       '<div class="k-sb-title">' + (unpaid ? KIcon.i('hourglass', 18) + T('Tagihan Tersimpan') : KIcon.i('check', 18) + T('Pembayaran Berhasil')) + '</div>' +
       '<div class="k-sb-total k-money">' + K.rp(tx.total) + '</div>' +
@@ -1168,6 +1421,7 @@ var Kasir = {
     if (s.addr) h += '<div class="k-c">' + K.esc(s.addr) + '</div>';
     h += '<hr><div class="k-srow"><span>No: #' + K.pad(tx.no, 4) + '</span><span>' + K.fmtDateTime(tx.at) + '</span></div>';
     if (tx.cashierName || s.userName) h += T('<div class="k-srow"><span>Kasir:</span><span>') + K.esc(tx.cashierName || s.userName) + '</span></div>';
+    if (tx.orderType) h += '<div class="k-srow"><span>' + T('Tipe') + ':</span><span>' + K.esc(this.orderTypeLabel(tx.orderType)) + '</span></div>';
     if (tx.customer) h += T('<div class="k-srow"><span>Nama:</span><span>') + K.esc(tx.customer) + '</span></div>';
     if (tx.table) h += '<div class="k-srow"><span>' + T('Meja') + ':</span><span>' + K.esc(tx.table) + '</span></div>';
     if (tx.project) h += '<div class="k-srow"><span>' + T('Proyek') + ':</span><span>' + K.esc(tx.project) + '</span></div>';
@@ -1184,18 +1438,27 @@ var Kasir = {
     }
     h += '<hr><div class="k-srow"><span>Subtotal</span><span>' + K.rp(tx.sub) + '</span></div>';
     if (tx.disc > 0) h += T('<div class="k-srow"><span>Diskon</span><span>-') + K.rp(tx.disc) + '</span></div>';
+    if (tx.service > 0) h += '<div class="k-srow"><span>' + T('Service') + '</span><span>' + K.rp(tx.service) + '</span></div>';
+    if (tx.tax > 0) h += '<div class="k-srow"><span>' + T('Pajak') + '</span><span>' + K.rp(tx.tax) + '</span></div>';
+    if (tx.shipping > 0) h += '<div class="k-srow"><span>' + T('Ongkir') + '</span><span>' + K.rp(tx.shipping) + '</span></div>';
     h += T('<div class="k-srow k-b"><span>TOTAL</span><span>') + K.rp(tx.total) + '</span></div>';
     if (unpaid) {
       h += T('<div class="k-srow k-b"><span>Status</span><span>BELUM DIBAYAR</span></div>');
+    } else if (Array.isArray(tx.splits) && tx.splits.length) {
+      for (var sj = 0; sj < tx.splits.length; sj++) {
+        h += '<div class="k-srow"><span>' + K.esc(I18N.payName(tx.splits[sj].method)) + (tx.splits[sj].isDp ? ' (DP)' : '') + '</span><span>' + K.rp(tx.splits[sj].amount) + '</span></div>';
+      }
+      if (tx.change > 0) h += T('<div class="k-srow"><span>Kembalian</span><span>') + K.rp(tx.change) + '</span></div>';
     } else {
       if (tx.orderId && tx.dpPaid > 0) h += T('<div class="k-srow"><span>DP (sudah dibayar)</span><span>') + K.rp(tx.dpPaid) + '</span></div>';
-      /* A-10: label metode + "(pelunasan)" untuk tx order ber-DP */
       h += '<div class="k-srow"><span>' + K.esc(tx.pay) + (tx.orderId && tx.dpPaid > 0 ? ' ' + T('(pelunasan)') : '') + '</span><span>' + K.rp(tx.cash) + '</span></div>';
       if (tx.pay === 'Tunai') h += T('<div class="k-srow"><span>Kembalian</span><span>') + K.rp(tx.change) + '</span></div>';
     }
     h += '<hr><div class="k-c">' + K.esc(s.foot || T('Terima kasih!')) + '</div></div></div>';
     h += '<div class="k-btn-row"><button class="k-btn k-sec" onclick="Kasir.shareStruk()">' + KIcon.i('share', 16) + T('Bagikan Struk') + '</button>' +
       '<button class="k-btn k-sec" onclick="Printer.printStruk(Kasir.lastTx)">' + KIcon.i('printer', 16) + T('Cetak') + '</button>' +
+      (curBiz === 'bangunan' ? '<button class="k-btn k-sec" onclick="Kasir.printSuratJalan()">' + KIcon.i('truck', 16) + T('Surat Jalan') + '</button>' : '') +
+      ((curBiz === 'pedagang' || curBiz === 'campuran') ? '<button class="k-btn k-sec" onclick="Kasir.printKitchen()">' + KIcon.i('utensils', 15) + T('Dapur') + '</button>' : '') +
       '<button class="k-btn k-pri" onclick="Kasir.baru()">' + KIcon.i('plus', 16) + T('Transaksi Baru') + '</button></div>';
     return h;
   },
@@ -1264,20 +1527,26 @@ var Kasir = {
       if (!view.length) return UI.empty('search', T('Tidak ada tab yang cocok'), T('Coba kata kunci lain — cari dari nomor meja atau nama pelanggan.'), '');
     }
     var tot = 0, i;
-    for (i = 0; i < list.length; i++) tot += list[i].total;
+    for (i = 0; i < list.length; i++) tot += self.remainingOf(list[i]);
     var h = '<div class="k-card" style="margin-bottom:10px;border-color:var(--gold)">' +
       '<div class="k-row"><div><b class="k-page-h">' + KIcon.i('table', 16) + T('Total tab terbuka') + '</b><div class="k-small k-muted">' + list.length + ' ' + T('tab belum ditutup') + '</div></div>' +
       '<div class="k-money">' + K.rp(tot) + '</div></div></div>';
     var cardHtml = function (t) {
+      var sisaT = self.remainingOf(t);
       return '<div class="k-card" style="margin-bottom:8px;border-color:var(--gold)"><div class="k-row">' +
         '<div style="flex:1;cursor:pointer" onclick="Kasir.detail(\'' + K.escQ(t.id) + '\')">' +
         '<b>' + K.esc(self.billLabel(t)) + '</b>' +
         '<div class="k-small k-muted">#' + K.pad(t.no, 4) + ' • ' + K.fmtTime(t.at) + ' • ' + self.itemsSummary(t) + (t.disc > 0 ? T(' • disc ') + K.rp(t.disc) : '') + '</div>' +
+        (t.paidSoFar > 0 ? '<div class="k-small" style="color:var(--green)">' + T('Dicicil ') + K.rp(t.paidSoFar) + ' • ' + T('sisa ') + K.rp(sisaT) + '</div>' : '') +
         '</div>' +
-        '<div style="text-align:right"><div class="k-money">' + K.rp(t.total) + '</div>' +
+        '<div style="text-align:right"><div class="k-money">' + K.rp(sisaT) + '</div>' +
         '<button class="k-btn k-pri" style="margin-top:6px;padding:8px 16px;font-size:14px" onclick="event.stopPropagation();Kasir.bayarTagihan(\'' + K.escQ(t.id) + '\')">' + KIcon.i('banknote', 15) + T('Bayar & Tutup') + '</button>' +
-        '<div style="margin-top:6px"><button class="k-btn k-sec" style="padding:6px 12px;font-size:13px" onclick="event.stopPropagation();Kasir.tambahPesanan(\'' + K.escQ(t.id) + '\')">' + KIcon.i('plus', 14) + T('Tambah') + '</button></div>' +
-        '</div></div></div>';
+        '<div style="margin-top:6px;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">' +
+        '<button class="k-btn k-sec" style="padding:6px 10px;font-size:12.5px" onclick="event.stopPropagation();Kasir.tambahPesanan(\'' + K.escQ(t.id) + '\')">' + KIcon.i('plus', 13) + T('Tambah') + '</button>' +
+        '<button class="k-btn k-sec" style="padding:6px 10px;font-size:12.5px" onclick="event.stopPropagation();Kasir.moveTableSheet(\'' + K.escQ(t.id) + '\')">' + KIcon.i('table', 13) + T('Pindah') + '</button>' +
+        (t.items && t.items.length > 1 ? '<button class="k-btn k-sec" style="padding:6px 10px;font-size:12.5px" onclick="event.stopPropagation();Kasir.splitBillSheet(\'' + K.escQ(t.id) + '\')">' + KIcon.i('split', 13) + T('Pisah') + '</button>' : '') +
+        (list.length > 1 ? '<button class="k-btn k-sec" style="padding:6px 10px;font-size:12.5px" onclick="event.stopPropagation();Kasir.mergeBillsSheet(\'' + K.escQ(t.id) + '\')">' + KIcon.i('merge', 13) + T('Gabung') + '</button>' : '') +
+        '</div></div></div></div>';
     };
     /* 1) tab bernomor meja: urut angka, header per meja */
     var withTable = view.filter(function (t) { return !!t.table; })
@@ -1314,21 +1583,23 @@ var Kasir = {
     var bang = (typeof BizMode !== 'undefined' && BizMode.id() === 'bangunan');
     var self = this;
     var totT = 0;
-    for (var txi = 0; txi < list.length; txi++) totT += list[txi].total;
+    for (var txi = 0; txi < list.length; txi++) totT += self.remainingOf(list[txi]);
     var h = '<div class="k-card" style="margin-bottom:10px;border-color:var(--gold)">' +
       '<div class="k-row"><div><b class="k-page-h">' + KIcon.i('hourglass', 16) + T('Total belum bayar') + '</b><div class="k-small k-muted">' + list.length + T(' tagihan belum dibayar') + '</div></div>' +
       '<div class="k-money">' + K.rp(totT) + '</div></div></div>';
     var rowHtml = function (t) {
       var di = bang ? self.dueInfo(t) : null;
       var diCol = di ? (di.k === 'late' ? 'var(--red)' : (di.k === 'ok' ? 'var(--muted)' : '#B7791F')) : '';
+      var sisaT = self.remainingOf(t);
       return '<div class="k-card" style="margin-bottom:8px;border-color:var(--gold)"><div class="k-row">' +
         '<div style="flex:1;cursor:pointer" onclick="Kasir.detail(\'' + K.escQ(t.id) + '\')">' +
         '<b>#' + K.pad(t.no, 4) + '</b> <span class="k-tag">' + (t.customer ? K.esc(t.customer) : T('Tanpa nama')) + '</span>' +
         '<div class="k-small k-muted">' + K.fmtTime(t.at) + ' • ' + self.itemsSummary(t) + (t.disc > 0 ? T(' • disc ') + K.rp(t.disc) : '') + '</div>' +
+        (t.paidSoFar > 0 ? '<div class="k-small" style="color:var(--green)">' + T('Sudah dicicil ') + K.rp(t.paidSoFar) + ' / ' + K.rp(t.total) + '</div>' : '') +
         (di ? '<div class="k-small k-page-h" style="font-weight:700;color:' + diCol + '">' + KIcon.i('clock', 13) + di.label + '</div>' : '') +
         '</div>' +
-        '<div style="text-align:right"><div class="k-money">' + K.rp(t.total) + '</div>' +
-        '<button class="k-btn k-pri" style="margin-top:6px;padding:8px 16px;font-size:14px" onclick="event.stopPropagation();Kasir.bayarTagihan(\'' + K.escQ(t.id) + '\')">' + KIcon.i('banknote', 15) + T('Bayar') + '</button>' +
+        '<div style="text-align:right"><div class="k-money">' + K.rp(sisaT) + '</div>' +
+        '<button class="k-btn k-pri" style="margin-top:6px;padding:8px 16px;font-size:14px" onclick="event.stopPropagation();Kasir.bayarTagihan(\'' + K.escQ(t.id) + '\')">' + KIcon.i('banknote', 15) + T('Bayar / Cicil') + '</button>' +
         '<div style="margin-top:6px"><button class="k-btn k-sec" style="padding:6px 12px;font-size:13px" onclick="event.stopPropagation();Kasir.tambahPesanan(\'' + K.escQ(t.id) + '\')">' + KIcon.i('plus', 14) + T('Tambah') + '</button>' +
         (bang ? ' <button class="k-btn k-sec" style="padding:6px 12px;font-size:13px" onclick="event.stopPropagation();Kasir.projSheet(\'' + K.escQ(t.id) + '\')">' + KIcon.i('folder', 14) + T('Proyek') + '</button>' : '') +
         '</div></div></div>';
@@ -1365,7 +1636,7 @@ var Kasir = {
     for (var oi = 0; oi < order.length; oi++) {
       var gn = order[oi], gt = 0, gDue = null;
       for (var gj = 0; gj < groups[gn].length; gj++) {
-        gt += groups[gn][gj].total;
+        gt += self.remainingOf(groups[gn][gj]);
         var gd = self.dueInfo(groups[gn][gj]);
         if (gd && (!gDue || gd.k === 'late')) gDue = gd;
       }
@@ -1421,23 +1692,27 @@ var Kasir = {
   bayarTagihanRender: function () {
     var tx = this.txById(this._payTagId);
     if (!tx || !this.isUnpaid(tx)) { UI.closeSheet(); return; }
+    var sisa = this.remainingOf(tx);
     var h = '<h3 class="k-sheet-t">' + KIcon.i('banknote', 18) + T('Bayar Tagihan #') + K.pad(tx.no, 4) + '</h3>';
     h += '<div class="k-small k-muted" style="margin-bottom:10px">' +
-      (tx.customer ? K.esc(tx.customer) + ' • ' : '') + K.fmtDateTime(tx.at) + '</div>';
+      (tx.customer ? K.esc(tx.customer) + ' • ' : '') + K.fmtDateTime(tx.at) +
+      (tx.paidSoFar > 0 ? '<br>' + T('Total ') + K.rp(tx.total) + ' • ' + T('Sudah dicicil ') + K.rp(tx.paidSoFar) : '') + '</div>';
+    h += '<div class="k-fld"><label>' + T('Nominal dibayar (ubah lebih kecil untuk cicilan / termin)') + '</label>' +
+      '<input class="k-in" id="kTagPayAmt" type="number" inputmode="numeric" value="' + sisa + '"></div>';
     h += T('<div class="k-fld"><label>Metode pembayaran</label><div class="k-paygrid">') +
       this.payBtnTag('Tunai', 'banknote') + this.payBtnTag('QRIS', 'qr') +
       this.payBtnTag('Transfer', 'bank') + this.payBtnTag('E-Wallet', 'wallet') + '</div></div>';
     h += '<div id="kTagCashBox" style="display:' + (this._payTagMethod === 'Tunai' ? 'block' : 'none') + '">' +
       T('<div class="k-fld"><label>Uang diterima</label>') +
-      '<input class="k-in" id="kTagCash" type="number" inputmode="numeric" placeholder="' + tx.total + '">' +
+      '<input class="k-in" id="kTagCash" type="number" inputmode="numeric" placeholder="' + sisa + '">' +
       '<div class="k-cashgrid">' +
-      '<button type="button" class="k-cash k-cash-exact" onclick="Kasir.setTagCash(' + tx.total + ')">' + T('Uang pas') + '</button>' +
+      '<button type="button" class="k-cash k-cash-exact" onclick="Kasir.setTagCash(' + sisa + ')">' + T('Uang pas') + '</button>' +
       '<button type="button" class="k-cash" onclick="Kasir.setTagCash(10000)">10rb</button>' +
       '<button type="button" class="k-cash" onclick="Kasir.setTagCash(20000)">20rb</button>' +
       '<button type="button" class="k-cash" onclick="Kasir.setTagCash(50000)">50rb</button>' +
       '<button type="button" class="k-cash" onclick="Kasir.setTagCash(100000)">100rb</button>' +
       '<button type="button" class="k-cash" onclick="Kasir.setTagCash(150000)">150rb</button></div></div></div>';
-    h += '<div class="k-sumbox">' + T('<div class="k-total-row k-grand"><span>Total tagihan</span><span class="k-money">') + K.rp(tx.total) + '</span></div>';
+    h += '<div class="k-sumbox">' + '<div class="k-total-row k-grand"><span>' + T('Sisa tagihan') + '</span><span class="k-money">' + K.rp(sisa) + '</span></div>';
     h += T('<div class="k-total-row" id="kTagChangeRow" style="display:none"><span>Kembalian</span><span class="k-money" id="kTagChangeView" style="color:var(--green)">Rp0</span></div></div>');
     h += T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">Batal</button>') +
       '<button class="k-btn k-pri" onclick="Kasir.confirmBayarTagihan()">' + KIcon.i('check', 16) + T('Konfirmasi Bayar') + '</button></div>';
@@ -1445,6 +1720,8 @@ var Kasir = {
     var self = this;
     var kc = document.getElementById('kTagCash');
     if (kc) kc.oninput = function () { self.recalcTagihan(); };
+    var ka = document.getElementById('kTagPayAmt');
+    if (ka) ka.oninput = function () { self.recalcTagihan(); };
   },
   setTagCash: function (v) {
     var el = document.getElementById('kTagCash');
@@ -1589,9 +1866,19 @@ var Kasir = {
     if (noteEl) tx.note = noteEl.value.trim();
     var custEl = document.getElementById('kCust');
     if (custEl) tx.customer = custEl.value.trim();
+    var projEl = document.getElementById('kProj');
+    if (projEl) tx.project = projEl.value.trim();
+    var dueEl = document.getElementById('kDue');
+    if (dueEl) tx.dueDate = dueEl.value || '';
+    var shipEl = document.getElementById('kShip');
+    if (shipEl) {
+      tx.shipping = Math.max(0, K.num(shipEl.value));
+      tx.total = Math.max(0, subE - discE + (tx.service || 0) + (tx.tax || 0) + tx.shipping);
+    }
     KDB.save();
     this.cart = {};
     this.cartUnit = {};
+    this.cartVar = {};
     this.cartNote = {};
     this._noteOpen = {};
     this.cartPrice = {};
@@ -1607,12 +1894,15 @@ var Kasir = {
   recalcTagihan: function () {
     var tx = this.txById(this._payTagId);
     if (!tx) return;
+    var sisa = this.remainingOf(tx);
+    var amtEl = document.getElementById('kTagPayAmt');
+    var payAmt = amtEl ? Math.min(sisa, Math.max(0, K.num(amtEl.value))) : sisa;
     var cash = K.num(document.getElementById('kTagCash') ? document.getElementById('kTagCash').value : 0);
     var cr = document.getElementById('kTagChangeRow');
     if (cr) {
       if (this._payTagMethod === 'Tunai' && cash > 0) {
         cr.style.display = 'flex';
-        document.getElementById('kTagChangeView').textContent = K.rp(Math.max(cash - tx.total, 0));
+        document.getElementById('kTagChangeView').textContent = K.rp(Math.max(cash - payAmt, 0));
       } else cr.style.display = 'none';
     }
   },
@@ -1621,19 +1911,131 @@ var Kasir = {
     var tx = this.txById(this._payTagId);
     if (!tx || !this.isUnpaid(tx)) return;
     var method = this._payTagMethod || 'Tunai';
+    var sisa = this.remainingOf(tx);
+    var amtEl = document.getElementById('kTagPayAmt');
+    var payAmt = amtEl && amtEl.value !== '' ? Math.min(sisa, Math.max(0, K.num(amtEl.value))) : sisa;
+    if (!(payAmt > 0)) { UI.toast(T('Isi nominal bayar dulu')); return; }
     var cash = K.num(document.getElementById('kTagCash') ? document.getElementById('kTagCash').value : 0);
-    if (method === 'Tunai' && cash < tx.total) { UI.toast(T('Uang kurang ') + K.rp(tx.total - cash)); return; }
+    if (method === 'Tunai' && cash < payAmt) { UI.toast(T('Uang kurang ') + K.rp(payAmt - cash)); return; }
+    if (!Array.isArray(tx.payments)) tx.payments = [];
+    var isPartial = payAmt < sisa;
+    if (isPartial || tx.payments.length > 0) {
+      tx.payments.push({ at: Date.now(), amount: payAmt, method: method });
+    }
+    tx.paidSoFar = Math.min(tx.total, (tx.paidSoFar || 0) + payAmt);
+    tx.updatedAt = Date.now();
+    if (isPartial) {
+      KDB.save();
+      this._payTagId = null;
+      UI.closeSheet();
+      UI.toast(T('Cicilan ') + K.rp(payAmt) + T(' dicatat • sisa ') + K.rp(this.remainingOf(tx)));
+      App.rerender();
+      return;
+    }
     tx.status = 'paid';
     tx.pay = method;
     tx.paidAt = Date.now();
-    tx.updatedAt = Date.now();
-    tx.cash = method === 'Tunai' ? cash : tx.total;
-    tx.change = method === 'Tunai' ? Math.max(cash - tx.total, 0) : 0;
+    tx.cash = method === 'Tunai' ? cash : payAmt;
+    tx.change = method === 'Tunai' ? Math.max(cash - payAmt, 0) : 0;
+    if (tx.payments.length > 1) {
+      tx.splits = tx.payments.map(function (p) { return { method: p.method, amount: p.amount }; });
+    }
     KDB.save();
     this._payTagId = null;
     UI.closeSheet();
     UI.toast(T('Tagihan #') + K.pad(tx.no, 4) + T(' lunas'));
     App.rerender();
+  },
+
+  /* ---------- pindah meja, gabung bon & pisah tagihan (Bon Meja F&B) ---------- */
+  moveTableSheet: function (id) {
+    var tx = this.txById(id);
+    if (!tx || !this.isUnpaid(tx)) return;
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('table', 18) + T('Pindah Meja') + ' #' + K.pad(tx.no, 4) + '</h3>' +
+      '<div class="k-fld"><label>' + T('Nomor meja baru') + '</label><input class="k-in" id="mvTbl" value="' + K.esc(tx.table || '') + '" placeholder="cth: 5"></div>' +
+      '<div class="k-fld"><label>' + T('Nama pelanggan (opsional)') + '</label><input class="k-in" id="mvCust" value="' + K.esc(tx.customer || '') + '"></div>' +
+      '<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">' + T('Batal') + '</button>' +
+      '<button class="k-btn k-pri" onclick="Kasir.moveTableSave(\'' + K.escQ(tx.id) + '\')">' + T('Simpan') + '</button></div>';
+    UI.openSheet(h);
+  },
+  moveTableSave: function (id) {
+    var tx = this.txById(id);
+    if (!tx || !this.isUnpaid(tx)) return;
+    var t = (document.getElementById('mvTbl').value || '').trim();
+    var c = (document.getElementById('mvCust').value || '').trim();
+    if (!t && !c) { UI.toast(T('Isi nomor meja atau nama pelanggan')); return; }
+    tx.table = t; tx.customer = c; tx.updatedAt = Date.now();
+    KDB.save(); UI.closeSheet(); UI.toast(T('Meja diperbarui')); App.rerender();
+  },
+
+  mergeBillsSheet: function (srcId) {
+    var src = this.txById(srcId);
+    if (!src || !this.isUnpaid(src)) return;
+    var others = this.billList('kunjungan').filter(function (x) { return x.id !== srcId; });
+    if (!others.length) { UI.toast(T('Tidak ada bon meja lain untuk digabung')); return; }
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('merge', 18) + T('Gabung Bon') + ' #' + K.pad(src.no, 4) + '</h3>' +
+      '<div class="k-small k-muted" style="margin-bottom:10px">' + T('Pilih bon tujuan — seluruh item dari ') + K.esc(this.billLabel(src)) + T(' akan dipindahkan ke bon tujuan:') + '</div>';
+    for (var i = 0; i < others.length; i++) {
+      var o = others[i];
+      h += '<button class="k-btn k-sec" style="margin-bottom:8px;justify-content:space-between" onclick="Kasir.doMergeBills(\'' + K.escQ(src.id) + '\',\'' + K.escQ(o.id) + '\')">' +
+        '<span><b>' + K.esc(this.billLabel(o)) + '</b> (#' + K.pad(o.no, 4) + ')</span><span class="k-money">' + K.rp(o.total) + '</span></button>';
+    }
+    h += '<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">' + T('Batal') + '</button></div>';
+    UI.openSheet(h);
+  },
+  doMergeBills: function (srcId, dstId) {
+    var src = this.txById(srcId), dst = this.txById(dstId);
+    if (!src || !dst || !this.isUnpaid(src) || !this.isUnpaid(dst) || src.id === dst.id) return;
+    for (var i = 0; i < src.items.length; i++) dst.items.push(src.items[i]);
+    dst.sub = (dst.sub || 0) + (src.sub || 0);
+    dst.disc = (dst.disc || 0) + (src.disc || 0);
+    dst.total = Math.max(0, dst.sub - dst.disc + (dst.service || 0) + (dst.tax || 0) + (dst.shipping || 0));
+    dst.paidSoFar = (dst.paidSoFar || 0) + (src.paidSoFar || 0);
+    dst.updatedAt = Date.now();
+    src.voided = true; src.mergedInto = dst.id; src.updatedAt = Date.now();
+    KDB.save(); UI.closeSheet(); UI.toast(T('Bon berhasil digabung ke ') + this.billLabel(dst)); App.rerender();
+  },
+
+  splitBillSheet: function (id) {
+    var tx = this.txById(id);
+    if (!tx || !this.isUnpaid(tx) || !tx.items || tx.items.length < 2) return;
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('split', 18) + T('Pisah Tagihan') + ' #' + K.pad(tx.no, 4) + '</h3>' +
+      '<div class="k-small k-muted" style="margin-bottom:8px">' + T('Centang item yang ingin dipindahkan ke bon baru:') + '</div>';
+    for (var i = 0; i < tx.items.length; i++) {
+      var it = tx.items[i];
+      h += '<label class="k-check" style="margin-bottom:6px"><input type="checkbox" class="k-sp-chk" value="' + i + '"> ' +
+        K.esc(it.qty + 'x ' + it.name) + ' (' + K.rp(it.price * it.qty) + ')</label>';
+    }
+    h += '<div class="k-fld" style="margin-top:8px"><label>' + T('Nama / meja untuk bon baru') + '</label>' +
+      '<input class="k-in" id="spCust" placeholder="' + T('cth: Teman Meja 3') + '" value="' + K.esc((tx.customer || tx.table || '') + ' (2)') + '"></div>' +
+      '<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">' + T('Batal') + '</button>' +
+      '<button class="k-btn k-pri" onclick="Kasir.doSplitBill(\'' + K.escQ(tx.id) + '\')">' + KIcon.i('split', 15) + T('Pisahkan') + '</button></div>';
+    UI.openSheet(h);
+  },
+  doSplitBill: function (id) {
+    var tx = this.txById(id);
+    if (!tx || !this.isUnpaid(tx)) return;
+    var chks = document.querySelectorAll('.k-sp-chk:checked');
+    var idxs = [];
+    for (var i = 0; i < chks.length; i++) idxs.push(parseInt(chks[i].value, 10));
+    if (!idxs.length || idxs.length >= tx.items.length) { UI.toast(T('Pilih minimal 1 item dan sisakan minimal 1 item')); return; }
+    var moved = [], kept = [], subM = 0, subK = 0;
+    for (var j = 0; j < tx.items.length; j++) {
+      var it = tx.items[j];
+      if (idxs.indexOf(j) >= 0) { moved.push(it); subM += Math.round(it.price * it.qty); }
+      else { kept.push(it); subK += Math.round(it.price * it.qty); }
+    }
+    tx.items = kept; tx.sub = subK; tx.total = Math.max(0, subK - (tx.disc || 0)); tx.updatedAt = Date.now();
+    var newCust = (document.getElementById('spCust').value || '').trim();
+    var newTx = {
+      id: K.uid(), no: KDB.data.nextNo++, at: Date.now(), updatedAt: Date.now(), items: moved,
+      cashierId: tx.cashierId || '', cashierName: tx.cashierName || '', cashierRole: tx.cashierRole || '',
+      sub: subM, disc: 0, total: subM, pay: 'Belum Dibayar', cash: 0, change: 0,
+      note: tx.note || '', customer: newCust || tx.customer || '', billType: tx.billType || 'kunjungan',
+      table: tx.table || '', mode: tx.mode || '', status: 'unpaid', paidSoFar: 0, payments: [], voided: false
+    };
+    KDB.data.txs.unshift(newTx);
+    KDB.save(); UI.closeSheet(); UI.toast(T('Tagihan dipisah menjadi #') + K.pad(newTx.no, 4)); App.rerender();
   },
 
   /* Ringkasan isi tx utk daftar: item satuan non-pcs ditampilkan dgn qty + satuannya
@@ -1695,13 +2097,83 @@ var Kasir = {
     }
     h += T('<div class="k-total-row"><span>Subtotal</span><span>') + K.rp(tx.sub) + '</span></div>';
     if (tx.disc > 0) h += T('<div class="k-total-row"><span>Diskon</span><span>-') + K.rp(tx.disc) + '</span></div>';
+    if (tx.service > 0) h += '<div class="k-total-row"><span>' + T('Service') + '</span><span>' + K.rp(tx.service) + '</span></div>';
+    if (tx.tax > 0) h += '<div class="k-total-row"><span>' + T('Pajak') + '</span><span>' + K.rp(tx.tax) + '</span></div>';
+    if (tx.shipping > 0) h += '<div class="k-total-row"><span>' + T('Ongkir') + '</span><span>' + K.rp(tx.shipping) + '</span></div>';
     h += T('<div class="k-total-row k-grand"><span>Total</span><span class="k-money">') + K.rp(tx.total) + '</span></div>';
+    if (Array.isArray(tx.payments) && tx.payments.length) {
+      h += '<div class="k-small k-muted" style="margin-top:8px"><b>' + T('Riwayat cicilan') + ':</b><br>' +
+        tx.payments.map(function (p) { return K.fmtDateTime(p.at) + ' • ' + K.esc(I18N.payName(p.method)) + ' ' + K.rp(p.amount); }).join('<br>') + '</div>';
+    }
+    if (Array.isArray(tx.returns) && tx.returns.length) {
+      h += '<div class="k-small" style="margin-top:8px;color:var(--red)"><b>' + T('Retur parsial') + ':</b> ' +
+        tx.returns.map(function (r) { return K.rp(r.amount) + ' (' + r.items.map(function (it) { return it.qty + 'x ' + K.esc(it.name); }).join(', ') + ')'; }).join(' • ') + '</div>';
+    }
+    var curBiz = (typeof BizMode !== 'undefined') ? BizMode.id() : 'campuran';
     h += T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">Tutup</button>') +
       (unpaid ? '' : '<button class="k-btn k-sec" onclick="Kasir.shareOne(\'' + K.escQ(tx.id) + '\')">' + KIcon.i('share', 15) + T('Struk') + '</button>') +
       '<button class="k-btn k-sec" onclick="Printer.printStruk(Kasir.txById(\'' + K.escQ(tx.id) + '\'))">' + KIcon.i('printer', 15) + T('Cetak') + '</button>' +
-      (unpaid ? '<button class="k-btn k-pri" onclick="Kasir.bayarTagihan(\'' + K.escQ(tx.id) + '\')">' + KIcon.i('banknote', 15) + T('Bayar') + '</button>' : '') +
+      (curBiz === 'bangunan' ? '<button class="k-btn k-sec" onclick="Kasir.printSuratJalan(\'' + K.escQ(tx.id) + '\')">' + KIcon.i('truck', 15) + T('Surat Jalan') + '</button>' : '') +
+      (unpaid ? '<button class="k-btn k-pri" onclick="Kasir.bayarTagihan(\'' + K.escQ(tx.id) + '\')">' + KIcon.i('banknote', 15) + T('Bayar') + '</button>' : '') + '</div>' +
+      '<div class="k-btn-row">' +
+      (!unpaid && !tx.orderId ? '<button class="k-btn k-sec" onclick="Kasir.returnSheet(\'' + K.escQ(tx.id) + '\')">' + KIcon.i('rotate', 15) + T('Retur Item') + '</button>' : '') +
       T('<button class="k-btn k-danger" onclick="Kasir.voidTx(\'') + K.escQ(tx.id) + T('\')">Batalkan</button></div>');
     UI.openSheet(h);
+  },
+
+  /* ---------- retur barang parsial (Ritel / Bangunan / Umum) ---------- */
+  returnSheet: function (id) {
+    if (typeof Perm !== 'undefined' && !Perm.guard('dashboard')) return;
+    var tx = this.txById(id);
+    if (!tx || tx.voided || tx.status === 'unpaid' || tx.orderId) return;
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('rotate', 18) + T('Retur Item') + ' #' + K.pad(tx.no, 4) + '</h3>' +
+      '<div class="k-small k-muted" style="margin-bottom:10px">' + T('Isi jumlah yang dikembalikan — stok otomatis masuk kembali & total transaksi disesuaikan.') + '</div>';
+    for (var i = 0; i < tx.items.length; i++) {
+      var it = tx.items[i];
+      if (!(it.qty > 0)) continue;
+      h += '<div class="k-li"><div class="k-tx"><div class="k-t1">' + K.esc(it.name) + '</div>' +
+        '<div class="k-t2">' + T('Dibeli ') + it.qty + ' × ' + K.rp(it.price) + '</div></div>' +
+        '<input class="k-in k-ret-qty" data-idx="' + i + '" type="number" inputmode="decimal" min="0" max="' + it.qty + '" value="0" style="max-width:78px;text-align:center"></div>';
+    }
+    h += '<div class="k-btn-row" style="margin-top:12px"><button class="k-btn k-ghost" onclick="UI.closeSheet()">' + T('Batal') + '</button>' +
+      '<button class="k-btn k-pri" onclick="Kasir.doReturn(\'' + K.escQ(tx.id) + '\')">' + KIcon.i('check', 16) + T('Proses Retur') + '</button></div>';
+    UI.openSheet(h);
+  },
+  doReturn: function (id) {
+    if (typeof Perm !== 'undefined' && !Perm.guard('dashboard')) return;
+    var tx = this.txById(id);
+    if (!tx || tx.voided || tx.status === 'unpaid') return;
+    var inps = document.querySelectorAll('.k-ret-qty');
+    var retItems = [], refund = 0;
+    for (var i = 0; i < inps.length; i++) {
+      var idx = parseInt(inps[i].getAttribute('data-idx'), 10);
+      var rq = Math.max(0, K.numDec(inps[i].value));
+      var it = tx.items[idx];
+      if (!it || !(rq > 0)) continue;
+      rq = Math.min(rq, it.qty);
+      var ratio = it.qty > 0 ? rq / it.qty : 1;
+      var retBase = Math.round(((it.baseQty != null ? it.baseQty : it.qty) * ratio) * 1000) / 1000;
+      var amt = Math.round(it.price * rq);
+      retItems.push({ id: it.id, name: it.name, qty: rq, baseQty: retBase, amount: amt });
+      refund += amt;
+      it.qty = Math.round((it.qty - rq) * 1000) / 1000;
+      if (it.baseQty != null) it.baseQty = Math.round((it.baseQty - retBase) * 1000) / 1000;
+      var m = KDB.menuById(it.id);
+      if (m && m.track) {
+        m.stock = Math.round((m.stock + retBase) * 1000) / 1000;
+        KDB.addStockLog(m.id, m.name, 'in', retBase, m.stock, T('Retur #') + K.pad(tx.no, 4));
+      }
+    }
+    if (!retItems.length) { UI.toast(T('Isi minimal 1 item untuk diretur')); return; }
+    if (!Array.isArray(tx.returns)) tx.returns = [];
+    tx.returns.push({ at: Date.now(), items: retItems, amount: refund, method: tx.pay || 'Tunai' });
+    tx.sub = Math.max(0, (tx.sub || 0) - refund);
+    tx.total = Math.max(0, (tx.total || 0) - refund);
+    tx.updatedAt = Date.now();
+    KDB.save();
+    UI.closeSheet();
+    UI.toast(T('Retur berhasil — pengembalian ') + K.rp(refund));
+    App.rerender();
   },
   shareOne: function (id) {
     var txs = KDB.data.txs;

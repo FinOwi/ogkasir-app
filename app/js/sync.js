@@ -28,7 +28,8 @@
 var Sync = {
   MKEY: 'kasirku_sync_v1',
   SETTINGS_KEYS: ['shop', 'addr', 'foot', 'logo', 'theme', 'accent', 'menuView',
-    'lang', 'userName', 'userEmoji', 'notePresets', 'phone', 'shopType', 'bizMode', 'bizSub'],
+    'lang', 'userName', 'userEmoji', 'notePresets', 'phone', 'shopType', 'bizMode', 'bizSub',
+    'taxPct', 'servicePct', 'printerCols'],
   MASTER: { menus: 1, cats: 1, employees: 1, feedback: 1 },
   DEL_KEEP_MS: 90 * 864e5,
   /* R-04 (audit putaran 2, 7 Nov 2026): koleksi kecil (menus/employees)
@@ -163,16 +164,17 @@ var Sync = {
   _takeShadow: function () {
     var D = KDB.data;
     if (!D) { this._shadow = null; return; }
-    var sh = { menus: {}, employees: {}, feedback: {}, cats: {}, settings: '', orders: {}, txs: {}, stockLog: {} };
+    var sh = { menus: {}, employees: {}, feedback: {}, cats: {}, settings: '', orders: {}, txs: {}, stockLog: {}, expenses: {}, shifts: {}, customers: {} };
     (D.menus || []).forEach(function (m) { if (m && m.id) sh.menus[m.id] = Sync._stripJson(m); });
     (D.employees || []).forEach(function (e) { if (e && e.id) sh.employees[e.id] = Sync._stripJson(e); });
     (D.feedback || []).forEach(function (f) { if (f && f.id) sh.feedback[f.id] = Sync._stripJson(f); });
-    /* D-01: koleksi shard (orders/txs/stockLog) ikut dibayangi supaya
-       differ bisa mencap updatedAt mutasinya — orders dulu terlewat,
-       jadi status order tidak pernah punya stempel yang naik. */
+    /* D-01: koleksi shard (orders/txs/stockLog/expenses/shifts/customers) ikut dibayangi */
     (D.orders || []).forEach(function (o) { if (o && o.id) sh.orders[o.id] = Sync._stripJson(o); });
     (D.txs || []).forEach(function (t) { if (t && t.id) sh.txs[t.id] = Sync._stripJson(t); });
     (D.stockLog || []).forEach(function (t) { if (t && t.id) sh.stockLog[t.id] = Sync._stripJson(t); });
+    (D.expenses || []).forEach(function (t) { if (t && t.id) sh.expenses[t.id] = Sync._stripJson(t); });
+    (D.shifts || []).forEach(function (t) { if (t && t.id) sh.shifts[t.id] = Sync._stripJson(t); });
+    (D.customers || []).forEach(function (t) { if (t && t.id) sh.customers[t.id] = Sync._stripJson(t); });
     (D.cats || []).forEach(function (c) { sh.cats[c] = 1; });
     sh.settings = JSON.stringify(this._settingsSubset());
     this._shadow = sh;
@@ -225,7 +227,7 @@ var Sync = {
        stockLog). Tanpa tombstone — shard bersifat append/merge by id;
        penghapusan fisik tidak terjadi di koleksi ini (void = mutasi
        flag, yang tercap lewat jalur yang sama). */
-    var shardTypes = ['orders', 'txs', 'stockLog'];
+    var shardTypes = ['orders', 'txs', 'stockLog', 'expenses', 'shifts', 'customers'];
     for (var si = 0; si < shardTypes.length; si++) {
       (function (type) {
         var items = D[type] || [], smap = sh[type] || (sh[type] = {}), i, it, s;
@@ -327,6 +329,23 @@ var Sync = {
       (ordShards[k] = ordShards[k] || []).push(t);
     }
     for (k in ordShards) docs[k] = { type: 'orders', key: k.slice(7), data: ordShards[k] };
+    var expShards = {};
+    for (i = 0; i < (D.expenses || []).length; i++) {
+      t = D.expenses[i];
+      k = 'expenses|' + this.monthKey(t.at);
+      (expShards[k] = expShards[k] || []).push(t);
+    }
+    for (k in expShards) docs[k] = { type: 'expenses', key: k.slice(9), data: expShards[k] };
+    var shShards = {};
+    for (i = 0; i < (D.shifts || []).length; i++) {
+      t = D.shifts[i];
+      k = 'shifts|' + this.monthKey(t.openedAt || t.at || Date.now());
+      (shShards[k] = shShards[k] || []).push(t);
+    }
+    for (k in shShards) docs[k] = { type: 'shifts', key: k.slice(7), data: shShards[k] };
+    if (Array.isArray(D.customers) && D.customers.length) {
+      docs['customers|'] = { type: 'customers', key: '', data: D.customers };
+    }
     return docs;
   },
 
@@ -576,7 +595,7 @@ var Sync = {
           this.meta.hashes[k] = this.fingerprint({ type: type, key: '', data: sp });
         }
         this.meta.versions[k] = row.version;
-      } else if (type === 'txs' || type === 'stock_log' || type === 'orders') {
+      } else if (type === 'txs' || type === 'stock_log' || type === 'orders' || type === 'expenses' || type === 'shifts' || type === 'customers') {
         this.applyDoc(type, key, row.data);
         this.meta.versions[k] = row.version;
         changed = true;
@@ -674,6 +693,18 @@ var Sync = {
       var sOthers = (D.stockLog || []).filter(function (t) { return Sync.monthKey(t.at) !== key; });
       D.stockLog = this.mergeById(sShard, data).concat(sOthers)
         .sort(function (a, b) { return b.at - a.at; });
+    } else if (type === 'expenses') {
+      var eShard = (D.expenses || []).filter(function (e) { return Sync.monthKey(e.at) === key; });
+      var eOthers = (D.expenses || []).filter(function (e) { return Sync.monthKey(e.at) !== key; });
+      D.expenses = this.mergeById(eShard, data).concat(eOthers)
+        .sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    } else if (type === 'shifts') {
+      var shShard = (D.shifts || []).filter(function (s) { return Sync.monthKey(s.openedAt || s.at || 0) === key; });
+      var shOthers = (D.shifts || []).filter(function (s) { return Sync.monthKey(s.openedAt || s.at || 0) !== key; });
+      D.shifts = this.mergeById(shShard, data).concat(shOthers)
+        .sort(function (a, b) { return (b.openedAt || 0) - (a.openedAt || 0); });
+    } else if (type === 'customers') {
+      D.customers = this.mergeById(D.customers || [], data);
     } else if (type === 'orders') {
       var oShard = (D.orders || []).filter(function (o) { return Sync.monthKey(o.at) === key; });
       var oOthers = (D.orders || []).filter(function (o) { return Sync.monthKey(o.at) !== key; });
@@ -729,7 +760,10 @@ var Sync = {
           var k = row.doc_type + '|' + row.doc_key;
           if (row.version === (self.meta.versions[k] || 0)) return;
           if (!self.MASTER[row.doc_type] && row.doc_type !== 'settings_public' &&
-              row.doc_type !== 'txs' && row.doc_type !== 'stock_log' && row.doc_type !== 'orders') return;
+              row.doc_type !== 'txs' && row.doc_type !== 'stock_log' && row.doc_type !== 'orders' &&
+              row.doc_type !== 'expenses' && row.doc_type !== 'shifts' && row.doc_type !== 'customers') return;
+          /* rev _2 (adopsi 4 Des 2026): expenses/shifts/customers lolos filter
+             pull di sini — MASTER sengaja TIDAK diubah (dipakai mergeMaster). */
           if (self._applyServerRow(row)) changed = true;
         });
         if (changed) {
