@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplikasi Kasir Bengkel: Servis & Sparepart Rapi | OGKasir</title>
+<meta name="description" content="Aplikasi kasir bengkel membantu mencatat servis, sparepart, dan DP pelanggan dalam satu order berkode. Motor selesai kapan pun, bonnya tetap ketemu.">
+<meta name="keywords" content="aplikasi kasir bengkel, kasir bengkel motor, aplikasi kasir jasa, order servis bengkel, DP bengkel">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ogkasir.my.id/artikel-aplikasi-kasir-bengkel.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Aplikasi Kasir Bengkel: Servis & Sparepart Rapi">
+<meta property="og:description" content="Servis dicatat sekali, statusnya bisa dilacak sampai motor diambil. Begini cara aplikasi kasir bengkel merapikan order, DP, dan stok sparepart.">
+<meta property="og:url" content="https://ogkasir.my.id/artikel-aplikasi-kasir-bengkel.html">
+<meta property="og:image" content="https://ogkasir.my.id/img/artikel-aplikasi-kasir-bengkel.jpg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article",
+"headline":"Aplikasi Kasir Bengkel: Servis & Sparepart Rapi",
+"description":"Panduan memilih aplikasi kasir bengkel: order berkode, DP, status servis, dan stok sparepart dalam satu aplikasi.",
+"image":"https://ogkasir.my.id/img/artikel-aplikasi-kasir-bengkel.jpg",
+"author":{"@type":"Person","name":"Nadia","jobTitle":"Penulis Artikel","worksFor":{"@type":"Organization","name":"Tim OGKasir"}},
+"publisher":{"@type":"Organization","name":"OGKasir"},
+"datePublished":"2026-12-04","dateModified":"2026-12-04",
+"mainEntityOfPage":"https://ogkasir.my.id/artikel-aplikasi-kasir-bengkel.html"}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0B1B2B; --navy-2: #132E49;
+    --gold: #D4A017; --gold-hi: #E3B52E; --gold-dark: #9A7408; --gold-soft: #FBF3DF; --gold-line: #EBD9A8;
+    --ink: #23272F; --muted: #68707D; --line: #E8E4D8; --bg: #FAFAF7; --card: #FFFFFF;
+    --link: #2563EB;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 18px; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(212,160,23,.28); }
+  a { color: var(--link); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* Bilah progres baca */
+  #read-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--gold); z-index: 100; }
+
+  /* Header */
+  nav { position: sticky; top: 0; z-index: 50; background: var(--navy); border-bottom: 2px solid var(--gold); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 11px; padding-bottom: 11px; max-width: 1080px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; color: #fff; letter-spacing: .2px; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .btn { display: inline-block; background: var(--gold); color: var(--navy); font-weight: 800; padding: 12px 26px; border-radius: 12px; text-decoration: none; border: none; cursor: pointer; font-size: 16px; transition: background .15s ease; }
+  .btn:hover { background: var(--gold-hi); }
+  .btn.wa { background: #25D366; color: #053B1E; }
+  .btn.wa:hover { background: #3BD975; }
+
+  /* Kolom baca */
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+  /* Breadcrumb */
+  .crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); padding: 22px 0 4px; }
+  .crumb a { color: var(--muted); text-decoration: none; }
+  .crumb a:hover { color: var(--gold-dark); text-decoration: underline; }
+  .crumb .sep { color: #C9C2AE; }
+  .crumb .cur { color: var(--ink); font-weight: 600; }
+
+  /* Gambar sampul */
+  .hero { margin: 18px 0 6px; }
+  .hero img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
+
+  article { padding: 26px 0 10px; }
+  article h1 { font-size: clamp(30px, 5.4vw, 41px); line-height: 1.25; letter-spacing: -.01em; color: var(--navy); font-weight: 800; margin-bottom: 18px; }
+  article h1 span { background-image: linear-gradient(transparent 64%, rgba(212,160,23,.38) 64%); }
+
+  /* Baris meta penulis */
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 14.5px; color: var(--muted); padding-bottom: 18px; margin-bottom: 30px; border-bottom: 2px solid var(--gold); }
+  .meta::before { content: "N"; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 5px; border-radius: 50%; background: var(--navy); color: var(--gold); font-weight: 800; font-size: 15px; flex: none; }
+  .meta strong { color: var(--navy); }
+
+  article h2 { font-size: clamp(22px, 3.6vw, 27px); line-height: 1.35; color: var(--navy); font-weight: 800; margin: 46px 0 14px; padding-left: 14px; border-left: 4px solid var(--gold); }
+  article h3 { font-size: 20px; line-height: 1.4; color: var(--navy); font-weight: 700; margin: 30px 0 10px; }
+  article p { margin-bottom: 22px; }
+  article ul, article ol { margin: 0 0 22px 24px; }
+  article li { margin-bottom: 9px; }
+  article li::marker { color: var(--gold-dark); font-weight: 700; }
+  article strong { color: var(--ink); font-weight: 700; }
+  article img { max-width: 100%; height: auto; border-radius: 12px; }
+  article a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(37,99,235,.4); }
+  article a:hover { text-decoration-color: var(--link); }
+
+  /* Kotak sorotan (rumus / contoh angka) */
+  .sorot { background: var(--gold-soft); border: 1px solid var(--gold-line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 20px 24px 4px; margin: 30px 0; }
+  .sorot p { margin-bottom: 16px; }
+
+  /* Tabel bersih */
+  .tbl-wrap { overflow-x: auto; margin: 26px 0 30px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  article table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.55; }
+  article th { background: var(--navy); color: #fff; text-align: left; font-weight: 700; padding: 11px 16px; white-space: nowrap; }
+  article td { padding: 11px 16px; border-top: 1px solid #EFEAD9; vertical-align: top; }
+  article tbody tr:nth-child(even) td { background: #FBF8EF; }
+  article th.num, article td.num { text-align: right; }
+  article td.num { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Baca juga */
+  .related { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px 12px; margin: 44px 0; box-shadow: 0 1px 3px rgba(11,27,43,.05); }
+  .related h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-dark); margin: 0 0 8px; }
+  .related ul { margin: 0; list-style: none; }
+  .related li { margin: 0; border-top: 1px solid #F0EBDB; }
+  .related li:first-child { border-top: none; }
+  .related li::marker { content: none; }
+  .related a { display: block; padding: 11px 2px; color: var(--navy); font-weight: 600; text-decoration: none; line-height: 1.5; }
+  .related a::before { content: "›"; color: var(--gold); font-weight: 800; margin-right: 9px; }
+  .related a:hover { color: var(--gold-dark); }
+
+  /* CTA */
+  .cta-box { background: linear-gradient(160deg, var(--navy-2), var(--navy)); color: #fff; border-radius: 18px; padding: 36px 30px; text-align: center; margin: 44px 0; }
+  .cta-box h3 { font-size: 24px; color: #fff; margin: 0 0 10px; }
+  .cta-box p { color: rgba(255,255,255,.84); margin-bottom: 24px; }
+  .cta-box .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .cta-box a { text-decoration: none; }
+
+  .back { display: inline-block; margin-top: 30px; font-size: 15px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--gold-dark); }
+
+  footer { border-top: 1px solid var(--line); background: #fff; padding: 28px 0; text-align: center; font-size: 14px; color: var(--muted); margin-top: 54px; }
+  footer .wrap { max-width: 1080px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .cta-box { padding: 30px 22px; }
+    .related { padding: 20px 20px 8px; }
+    .sorot { padding: 16px 18px 2px; }
+  }
+</style>
+</head>
+<body>
+<div id="read-progress"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="https://ogkasir.my.id/"><img src="https://ogkasir.my.id/logo.png" alt="OGKasir"> OGKasir</a>
+    <a class="btn" href="https://ogkasir.my.id/#download" style="padding:10px 20px;font-size:14px">Download</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<div class="crumb"><a href="https://ogkasir.my.id/">Beranda</a><span class="sep">›</span><a href="https://ogkasir.my.id/blog.html">Blog</a><span class="sep">›</span><span class="cur">Aplikasi Kasir Bengkel: Servis & Sparepart Rapi</span></div>
+<figure class="hero"><img src="https://ogkasir.my.id/img/artikel-aplikasi-kasir-bengkel.jpg" alt="Aplikasi Kasir Bengkel: Servis & Sparepart Rapi"></figure>
+<article>
+<h1>Aplikasi Kasir <span>Bengkel</span>: Servis &amp; Sparepart Rapi</h1>
+<div class="meta">Oleh <strong>Nadia</strong> · Tim OGKasir · 4 Desember 2026 · 5 menit baca</div>
+<p>Motor masuk pagi, servis selesai sore, pelanggan baru datang mengambil besok lusa. Di antara itu ada uang muka yang sudah dibayar, sparepart yang sudah dipasang, dan janji yang diucapkan sambil lalu. Kalau semua itu cuma tercatat di kepala dan di secarik kertas, cepat atau lambat ada yang hilang: bonnya, ingatannya, atau kepercayaan pelanggannya.</p>
+<p>Di sinilah aplikasi kasir bengkel bekerja. Bukan sekadar mesin hitung harga, tapi pencatat order servis dari motor masuk sampai motor diambil — lengkap dengan DP, sparepart, dan status pengerjaan yang bisa dilacak.</p>
+<h2>Kenapa Bon Bengkel Paling Gampang Hilang</h2>
+<p>Bengkel berbeda dengan warung atau toko. Pelanggan tidak langsung membayar lalu pergi. Ada jeda: motor ditinggal, diperiksa, diservis, baru diambil. Selama jeda itu, bon servis adalah satu-satunya bukti kesepakatan antara bengkel dan pelanggan.</p>
+<p>Masalahnya, bon kertas itu rapuh. Tertinggal di meja, kena oli, ketumpuk bon lain, atau ikut terbuang saat bersih-bersih. Begitu bon hilang, mulailah drama: pelanggan lupa berapa DP yang sudah dibayar, mekanik lupa sparepart apa yang sudah diganti, dan pemilik bengkel tidak punya pegangan saat ada yang komplain.</p>
+<p>Bon yang hilang bukan cuma soal kertas. Ia membuat bengkel tidak bisa menjawab tiga pertanyaan paling dasar: motor siapa ini, sudah dibayar berapa, dan kapan selesainya.</p>
+<h2>Order Berkode: Satu Motor, Satu Jejak</h2>
+<p>Cara paling sederhana merapikan bengkel adalah memberi setiap order servis kode sendiri. Misalnya ORD-241, ORD-242, dan seterusnya. Kode ini menempel di semua yang berhubungan dengan motor itu: rincian servis, daftar sparepart, DP, sampai status pengerjaan.</p>
+<p>Dengan order berkode, percakapan dengan pelanggan jadi jauh lebih singkat. Pelanggan bertanya, "Motor saya sudah selesai belum?" — jawabannya tinggal dicari dari kodenya, bukan dari tumpukan kertas atau ingatan mekanik yang sedang sibuk.</p>
+<p>Kode order juga membuat bengkel bisa melayani banyak motor sekaligus tanpa tertukar. Motor A ganti kampas rem, motor B servis besar, motor C cuma ganti oli — ketiganya punya jejak sendiri-sendiri, dan tidak ada lagi sparepart motor A yang tertagih ke pemilik motor B.</p>
+<h2>DP Dulu, Pelunasan Belakangan — Tanpa Drama</h2>
+<p>Servis besar hampir selalu butuh DP. Sparepart harus dibeli dulu, kadang inden, dan bengkel tidak mungkin menalangi semuanya. Tapi DP yang dicatat asal-asalan adalah sumber sengketa: pelanggan merasa sudah bayar sekian, bengkel mencatat sekian.</p>
+<p>Aplikasi kasir bengkel mencatat DP sebagai bagian dari order yang sama, bukan sebagai pemasukan terpisah yang tidak nyambung. Saat motor diambil, sisa yang harus dibayar tinggal total servis dikurangi DP yang sudah tercatat. Tidak ada hitung-hitungan ulang dari nol, tidak ada adu ingatan.</p>
+<p>Status pengerjaan juga membantu mengelola harapan pelanggan. Alurnya sederhana: <strong>Diterima → Diproses → Selesai → Diambil</strong>, dengan status bayar yang jelas: DP atau Lunas. Pelanggan yang menelepon tinggal diberi kabar sesuai statusnya, dan bengkel tidak perlu janji-janji yang akhirnya meleset.</p>
+<h2>Stok Sparepart Ikut Tercatat, Bukan Cuma Diingat</h2>
+<p>Servis tanpa sparepart yang tercatat adalah servis yang bocor pelan-pelan. Oli, kampas rem, busi, filter — barang-barang kecil yang sering dipasang tanpa dicatat karena "nanti saja". Padahal kalau ditotal sebulan, nilainya bisa besar.</p>
+<p>Saat sparepart dicatat sebagai bagian dari order servis, dua hal jadi jelas: berapa biaya sebenarnya dari satu pekerjaan, dan kapan stok di rak mulai menipis. Bengkel jadi tahu sparepart mana yang paling sering keluar, dan kapan waktunya pesan ulang sebelum kehabisan di tengah antrean servis.</p>
+<p>Ini juga melindungi mekanik. Kalau ada pelanggan yang mempertanyakan kenapa biayanya sekian, bengkel bisa menunjukkan rinciannya: jasa servis sekian, sparepart sekian, semua tercatat saat pekerjaan dilakukan — bukan diingat-ingat belakangan.</p>
+<h2>Kenapa Banyak Bengkel Pilih OGKasir</h2>
+<p>OGKasir punya Mode Jasa dengan sub-preset khusus Bengkel. Artinya, begitu mode ini dipilih, alur yang muncul memang alur bengkel: order berkode, DP, status Diterima sampai Diambil dan Lunas, plus pencatatan sparepart sebagai bagian dari servis.</p>
+<p>Karena aplikasinya berjalan offline, pencatatan tetap jalan walau internet bengkel sedang bermasalah — situasi yang cukup sering terjadi di bengkel pinggir jalan. Struk bisa dicetak ke printer thermal Bluetooth, laporan omzet bisa dilihat harian, dan datanya bisa di-backup supaya tidak hilang kalau HP rusak atau berganti.</p>
+<p>Untuk bengkel yang baru pertama kali memakai aplikasi kasir, kuncinya adalah memulai dari yang paling sering bikin pusing: order dan DP. Setelah dua minggu, biasanya pemilik bengkel sudah bisa melihat sendiri pola yang dulu tidak terlihat: servis apa yang paling laku, sparepart apa yang paling cepat habis, dan pelanggan mana yang sering menunggak pelunasan.</p>
+<h2>Kesimpulan</h2>
+<p>Bengkel yang rapi bukan bengkel yang paling besar, tapi bengkel yang catatannya bisa dipertanggungjawabkan. Order berkode, DP yang tercatat, status servis yang jelas, dan stok sparepart yang terpantau — empat hal itu saja sudah cukup untuk menghilangkan sebagian besar drama bon hilang dan sengketa pembayaran.</p>
+<p>Kalau bengkelmu masih mengandalkan kertas dan ingatan, coba mulai dari satu hal: catat setiap servis yang masuk sebagai order, bukan sebagai janji lisan. Sisanya akan mengikuti.</p>
+<div class="related"><h3>Baca juga</h3><ul><li><a href="https://ogkasir.my.id/artikel-aplikasi-kasir-usaha-jasa.html">Aplikasi Kasir Jasa: Laundry, Bengkel &amp; Salon</a></li><li><a href="https://ogkasir.my.id/artikel-aplikasi-kasir-usaha-campuran.html">Aplikasi Kasir Usaha Campuran: Jualan + Jasa</a></li><li><a href="https://ogkasir.my.id/artikel-bon-meja-vs-bon-tempo.html">Bon Meja vs Bon Tempo: Mana yang Cocok?</a></li><li><a href="https://ogkasir.my.id/aplikasi-kasir-umkm.html">OGKasir — Aplikasi Kasir UMKM Offline</a></li></ul></div>
+<div class="cta-box">
+  <h3>Coba 7 Hari, Buktikan Sendiri</h3>
+  <p>Pakai OGKasir 7 hari penuh untuk mencatat servis bengkel dan memantau omzet usahamu. Aplikasi kasir offline buat bengkel dan UMKM: order berkode, DP, status servis, struk thermal Bluetooth, laporan omzet + ekspor Excel.</p>
+  <div class="row">
+    <a class="btn" href="/#download">Download OGKasir</a>
+    <a class="btn wa" href="https://wa.me/6288279406268">Chat WhatsApp</a>
+  </div>
+</div>
+</article>
+</div>
+
+<footer>
+  <div class="wrap">
+    © 2026 OGKasir · Aplikasi Kasir UMKM · <a href="https://ogkasir.my.id/" style="color:inherit">ogkasir.my.id</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var bar = document.getElementById('read-progress');
+  if (!bar) return;
+  function upd() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var y = h.scrollTop || document.body.scrollTop || 0;
+    bar.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+  }
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+
+</body>
+</html>
