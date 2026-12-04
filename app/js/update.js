@@ -46,14 +46,25 @@ var Upd = {
       return;
     }
     var notes = K.esc(r.notes || T('Perbaikan & fitur baru.')).slice(0, 600).replace(/\n/g, '<br>');
+    this._latest = {
+      url: String(r.url || ''),
+      vname: r.versionName || r.versionCode || 'update',
+      digest: String(r.digest || '')
+    };
+    /* A2-01 (audit putaran 2): digest SHA-256 aset rilis (bila
+       disediakan GitHub) diteruskan ke native untuk diverifikasi
+       SEBELUM installer dibuka. */
     this.setBox(T('<div style="font-size:28px">🎉</div><b>Versi baru tersedia!</b>') +
       '<div style="font-size:20px;font-weight:800;margin:4px 0">' + K.esc(r.versionName || '') + '</div>' +
       '<div class="k-small k-muted" style="text-align:left;background:var(--bg);border-radius:10px;padding:10px;max-height:150px;overflow:auto">' + notes + '</div>' +
-      /* A2-01 (audit putaran 2): digest SHA-256 aset rilis (bila
-         disediakan GitHub) diteruskan ke native untuk diverifikasi
-         SEBELUM installer dibuka. */
-      '<button class="k-btn k-pri" style="margin-top:10px" id="updGo" onclick=\'Upd.download(' + JSON.stringify(r.url) + ',' + JSON.stringify(r.versionName || r.versionCode) + ',' + JSON.stringify(r.digest || '') + T(')\'>⬇️ Update Sekarang</button>') +
+      '<button class="k-btn k-pri" style="margin-top:10px" id="updGo" onclick="Upd.downloadLatest()">' + T('⬇️ Update Sekarang') + '</button>' +
       '<div id="updProg" style="margin-top:10px"></div>');
+  },
+
+  _latest: null,
+  downloadLatest: function () {
+    if (!this._latest) return;
+    this.download(this._latest.url, this._latest.vname, this._latest.digest);
   },
 
   download: function (url, vname, sha256hex) {

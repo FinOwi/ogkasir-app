@@ -462,8 +462,8 @@ var Dashboard = {
       for (var ci = 0; ci < sum.conflicts.length; ci++) {
         var cf = sum.conflicts[ci];
         h += '<div class="k-btn-row" style="margin-top:6px"><span class="k-small">' + K.esc(cf.k.replace('|', ' • ')) + '</span>' +
-          '<button class="k-btn k-sec" onclick="Sync.resolveUseCloud(\'' + cf.k + '\')">' + T('Pakai Cloud') + '</button>' +
-          '<button class="k-btn k-sec" onclick="Sync.resolveUseLocal(\'' + cf.k + '\')">' + T('Pakai Perangkat Ini') + '</button></div>';
+          '<button class="k-btn k-sec" onclick="Sync.resolveUseCloud(\'' + K.escQ(cf.k) + '\')">' + T('Pakai Cloud') + '</button>' +
+          '<button class="k-btn k-sec" onclick="Sync.resolveUseLocal(\'' + K.escQ(cf.k) + '\')">' + T('Pakai Perangkat Ini') + '</button></div>';
       }
       h += '</div>';
     }
@@ -611,6 +611,7 @@ var Dashboard = {
   },
 
   employeeSave: function (id) {
+    if (typeof Perm !== 'undefined' && !Perm.guard('dashboard')) return;
     var name = (document.getElementById('empName').value || '').trim();
     if (!name) { UI.toast(T('Nama karyawan wajib diisi')); return; }
     var pin = (document.getElementById('empPin').value || '').trim();
@@ -687,6 +688,7 @@ var Dashboard = {
   },
 
   toggleEmployee: function (id) {
+    if (typeof Perm !== 'undefined' && !Perm.guard('dashboard')) return;
     var e = KDB.employeeById(id);
     if (!e || e.isOwner) return;
     if (e.active && KDB.data.settings.activeEmployeeId === id) {
@@ -699,6 +701,7 @@ var Dashboard = {
   },
 
   deleteEmployee: function (id) {
+    if (typeof Perm !== 'undefined' && !Perm.guard('dashboard')) return;
     var e = KDB.employeeById(id);
     if (!e || e.isOwner) return;
     UI.confirm(T('Hapus karyawan ') + e.name + T('? Riwayat transaksi tetap tersimpan.'), T('Hapus'), function () {
@@ -911,6 +914,7 @@ var AppSet = {
   },
 
   saveProfile: function () {
+    if (typeof Perm !== 'undefined' && !Perm.guard('dashboard')) return;
     var s = KDB.data.settings;
     s.shop = document.getElementById('sShop').value.trim() || 'Warkop Saya';
     s.addr = document.getElementById('sAddr').value.trim();
@@ -922,7 +926,7 @@ var AppSet = {
     KDB.save();
     // selaraskan juga ke profil akun bila sedang masuk
     if (window.Account && Account.signedIn && Account.signedIn() && Account.userId && Account.userId()) {
-      Account.authed('/rest/v1/account_profiles?user_id=eq.' + Account.userId(), {
+      Account.authed('/rest/v1/account_profiles?user_id=eq.' + encodeURIComponent(Account.userId()), {
         method: 'PATCH', headers: { 'Prefer': 'return=minimal' },
         body: { shop_name: s.shop, shop_address: s.addr, phone: s.phone || null, shop_type: s.shopType || null }
       }).catch(function () {});
@@ -950,6 +954,7 @@ var AppSet = {
         KDB.data.settings.logo = cv.toDataURL('image/png');
         KDB.save();
         UI.toast(T('Logo tersimpan'));
+        App.renderHeader();
         App.rerender();
       };
       img.onerror = function () { UI.toast(T('File bukan gambar')); };
@@ -962,6 +967,7 @@ var AppSet = {
     KDB.data.settings.logo = '';
     KDB.save();
     UI.toast(T('Logo dihapus'));
+    App.renderHeader();
     App.rerender();
   },
 
@@ -1061,6 +1067,13 @@ var AppSet = {
     UI.confirm(T('Hapus SEMUA data (menu, transaksi, stok)? Tindakan ini tidak bisa dibatalkan.'), T('Hapus Semua'), function () {
       KDB.wipe();
       Kasir.cart = {};
+      Kasir.cartUnit = {};
+      Kasir.cartNote = {};
+      Kasir.cartPrice = {};
+      Kasir._editOrphans = [];
+      Kasir._editingTagId = null;
+      Kasir.lastTx = null;
+      Kasir.mode = 'kasir';
       UI.toast(T('Semua data dihapus'));
       App.applyTheme();
       App.renderHeader();
@@ -1098,6 +1111,7 @@ var AppSet = {
     return true;
   },
   pinSave: function () {
+    if (typeof Perm !== 'undefined' && !Perm.guard('dashboard')) return;
     var a = document.getElementById('kPin1').value, b = document.getElementById('kPin2').value;
     if (KDB.data.settings.pin && !this._checkOldPin('appset')) return;
     if (!/^[0-9]{6}$/.test(a)) { UI.toast(T('PIN harus 6 digit angka')); return; }
@@ -1116,6 +1130,7 @@ var AppSet = {
       T('<button class="k-btn k-danger" onclick="AppSet.pinOffConfirm()">Matikan PIN</button></div>'));
   },
   pinOffConfirm: function () {
+    if (typeof Perm !== 'undefined' && !Perm.guard('dashboard')) return;
     if (!this._checkOldPin('appset')) return;
     KDB.data.settings.pin = '';
     KDB.save();

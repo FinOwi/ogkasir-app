@@ -136,17 +136,20 @@ var Order = {
   },
 
   create: function () {
+    if (typeof Perm !== 'undefined' && !Perm.guard('kasir')) return;
     var ids = Object.keys(Kasir.cart);
     if (!ids.length) return;
     var g = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
     var name = g('oCustName');
     if (!name) { UI.toast(T('Nama pelanggan wajib diisi')); return; }
     var sub = (typeof BizMode !== 'undefined') ? BizMode.subId() : 'lainnya';
-    // cek stok item yang dilacak (sparepart bengkel dsb.)
+    // cek stok item yang dilacak (sparepart bengkel dsb.) + validasi qty > 0
     var kurang = [];
     for (var i = 0; i < ids.length; i++) {
       var mm = KDB.menuById(ids[i]);
-      if (mm && mm.track && Kasir.cart[ids[i]] > mm.stock) kurang.push(mm.name + ' (sisa ' + mm.stock + ')');
+      var qChk = Kasir.cart[ids[i]];
+      if (!(qChk > 0)) { UI.toast(T('Jumlah item tidak valid — order dibatalkan')); return; }
+      if (mm && mm.track && qChk > mm.stock) kurang.push(mm.name + ' (sisa ' + mm.stock + ')');
     }
     if (kurang.length) { UI.toast(T('Stok kurang: ') + kurang.join(', ')); return; }
     var items = [], total = 0;
@@ -156,15 +159,16 @@ var Order = {
       var q = Kasir.cart[ids[j]];
       var kg = K.isKg(m);
       if (kg) q = Math.round(q * 1000) / 1000;
-      var price = Kasir.unitPrice(m, q);
-      items.push({ id: m.id, name: m.name, price: price, cost: m.cost || 0, qty: q,
+      var price = Math.max(0, Kasir.unitPrice(m, q));
+      items.push({ id: m.id, name: m.name, price: price, cost: m.cost || 0, qty: q, baseQty: q,
         unit: kg ? 'kg' : (m.unit && m.unit !== 'pcs' ? m.unit : 'pcs'),
         commission: m.commission || 0, note: (Kasir.cartNote[ids[j]] || '').trim() });
-      total += price * q;
+      total += Math.round(price * q);
       if (m.track) {
         m.stock = Math.round((m.stock - q) * 1000) / 1000;
       }
     }
+    if (!items.length) return;
     var D = KDB.data;
     if (!Array.isArray(D.orders)) D.orders = [];
     if (!D.nextOrderNo) D.nextOrderNo = 1;
@@ -196,7 +200,11 @@ var Order = {
     Kasir.cart = {};
     Kasir.cartUnit = {};
     Kasir.cartNote = {};
+    Kasir.cartPrice = {};
+    Kasir._editOrphans = [];
+    Kasir._editingTagId = null;
     Kasir.renderCartBar();
+    Kasir.syncPanel();
     UI.closeSheet();
     UI.toast(T('Order ') + this.code(o) + T(' dibuat'));
     App.go('order');
@@ -241,8 +249,9 @@ var Order = {
     var sum = first ? (K.isKg(first) || first.unit === 'kg' ? K.fmtQty(first.qty, 'kg') + ' kg ' : first.qty + ' ') + K.esc(first.name) +
       (o.items.length > 1 ? ' +' + (o.items.length - 1) : '') : '';
     var adv = o.status === 'diterima' ? T('Proses') : (o.status === 'diproses' ? T('Selesai') : (o.status === 'selesai' ? T('Ambil & Lunasi') : ''));
+    var oidQ = K.escQ(o.id);
     var h = '<div class="k-card" style="margin-bottom:8px"><div class="k-row" style="align-items:flex-start">' +
-      '<div style="flex:1;cursor:pointer" onclick="Order.detail(\'' + o.id + '\')">' +
+      '<div style="flex:1;cursor:pointer" onclick="Order.detail(\'' + oidQ + '\')">' +
       '<b>' + this.code(o) + '</b> ' +
       (o.sub === 'salon' && o.status !== 'batal' ? '<span class="k-tag">' + T('Antrean') + ' #' + this.queueNo(o) + '</span> ' : '') +
       '<span class="k-tag" style="border:1px solid ' + col + ';color:' + col + '">' + this.statusLabel(o.status) + '</span>' +
@@ -252,7 +261,7 @@ var Order = {
       '<div style="text-align:right"><div class="k-money">' + K.rp(this.grandTotal(o)) + '</div>' +
       (o.status !== 'diambil' && o.status !== 'batal'
         ? '<div class="k-small k-muted">' + T('DP ') + K.rp(o.dp || 0) + ' • ' + T('sisa ') + K.rp(sisa) + '</div>' : '') +
-      (adv ? '<button class="k-btn k-pri" style="margin-top:6px;padding:8px 14px;font-size:14px" onclick="event.stopPropagation();Order.advance(\'' + o.id + '\')">' + adv + '</button>' : '') +
+      (adv ? '<button class="k-btn k-pri" style="margin-top:6px;padding:8px 14px;font-size:14px" onclick="event.stopPropagation();Order.advance(\'' + oidQ + '\')">' + adv + '</button>' : '') +
       '</div></div></div>';
     return h;
   },
@@ -302,16 +311,17 @@ var Order = {
       h += '<div class="k-small" style="margin-top:8px"><b>' + T('Komisi karyawan') + ':</b> ' +
         o.commissions.map(function (cm) { return K.esc(cm.name) + ' ' + K.rp(cm.amount); }).join(' • ') + '</div>';
     }
+    var oidQ = K.escQ(o.id);
     h += '<div class="k-btn-row" style="margin-top:12px">' +
       '<button class="k-btn k-ghost" onclick="UI.closeSheet()">' + T('Tutup') + '</button>' +
-      '<button class="k-btn k-sec" onclick="Order.shareNota(\'' + o.id + '\')">📤 ' + T('Nota') + '</button>' +
-      '<button class="k-btn k-sec" onclick="Order.printNota(\'' + o.id + '\')">🖨️ ' + T('Cetak') + '</button></div>';
+      '<button class="k-btn k-sec" onclick="Order.shareNota(\'' + oidQ + '\')">📤 ' + T('Nota') + '</button>' +
+      '<button class="k-btn k-sec" onclick="Order.printNota(\'' + oidQ + '\')">🖨️ ' + T('Cetak') + '</button></div>';
     if (o.status === 'diterima' || o.status === 'diproses') {
-      h += '<div class="k-btn-row"><button class="k-btn k-pri" onclick="Order.advance(\'' + o.id + '\')">' +
+      h += '<div class="k-btn-row"><button class="k-btn k-pri" onclick="Order.advance(\'' + oidQ + '\')">' +
         (o.status === 'diterima' ? T('Mulai Proses') : T('Tandai Selesai')) + '</button>' +
-        '<button class="k-btn k-danger" onclick="Order.cancel(\'' + o.id + '\')">' + T('Batalkan Order') + '</button></div>';
+        '<button class="k-btn k-danger" onclick="Order.cancel(\'' + oidQ + '\')">' + T('Batalkan Order') + '</button></div>';
     } else if (o.status === 'selesai') {
-      h += '<div class="k-btn-row"><button class="k-btn k-pri" onclick="Order.settleSheet(\'' + o.id + '\')">' + T('Ambil & Lunasi') + '</button></div>';
+      h += '<div class="k-btn-row"><button class="k-btn k-pri" onclick="Order.settleSheet(\'' + oidQ + '\')">' + T('Ambil & Lunasi') + '</button></div>';
     }
     UI.openSheet(h);
   },
@@ -438,12 +448,14 @@ var Order = {
   },
 
   cancel: function (id) {
+    if (typeof Perm !== 'undefined' && !Perm.guard('kasir')) return;
     var o = this.byId(id);
     if (!o || o.status === 'diambil' || o.status === 'batal') return;
     var self = this;
     UI.confirm(T('Batalkan order ') + this.code(o) + T('? Stok item yang dilacak dikembalikan.') +
       (o.dp > 0 ? T(' DP ') + K.rp(o.dp) + T(' perlu dikembalikan ke pelanggan secara manual.') : ''),
       T('Batalkan Order'), function () {
+        if (o.status === 'diambil' || o.status === 'batal') return; // cegah eksekusi ganda
         for (var i = 0; i < o.items.length; i++) {
           var m = KDB.menuById(o.items[i].id);
           if (m && m.track) {
@@ -478,14 +490,35 @@ var Order = {
       this.settleBtn('Transfer', '🏦') + this.settleBtn('E-Wallet', '👛') + '</div></div>';
     h += '<div id="oSettleCashBox" style="display:' + (this._settleMethod === 'Tunai' ? 'block' : 'none') + '">' +
       '<div class="k-fld"><label>' + T('Uang diterima') + '</label>' +
-      '<input class="k-in" id="oSettleCash" type="number" inputmode="numeric" placeholder="' + sisa + '"></div></div>';
-    h += '<div class="k-total-row k-grand"><span>' + T('Sisa bayar') + '</span><span class="k-money" id="oSettleSisa">' + K.rp(sisa) + '</span></div>';
+      '<input class="k-in" id="oSettleCash" type="number" inputmode="numeric" placeholder="' + sisa + '">' +
+      '<div class="k-cashgrid">' +
+      '<button type="button" class="k-cash k-cash-exact" onclick="Order.setSettleCashExact()">' + T('Uang pas') + '</button>' +
+      '<button type="button" class="k-cash" onclick="Order.setSettleCash(20000)">20rb</button>' +
+      '<button type="button" class="k-cash" onclick="Order.setSettleCash(50000)">50rb</button>' +
+      '<button type="button" class="k-cash" onclick="Order.setSettleCash(100000)">100rb</button>' +
+      '<button type="button" class="k-cash" onclick="Order.setSettleCash(150000)">150rb</button>' +
+      '<button type="button" class="k-cash" onclick="Order.setSettleCash(200000)">200rb</button></div></div></div>';
+    h += '<div class="k-sumbox"><div class="k-total-row k-grand"><span>' + T('Sisa bayar') + '</span><span class="k-money" id="oSettleSisa">' + K.rp(sisa) + '</span></div>' +
+      '<div class="k-total-row" id="oSettleChangeRow" style="display:none"><span>' + T('Kembalian') + '</span><span class="k-money" id="oSettleChangeView" style="color:var(--green)">Rp0</span></div></div>';
     h += T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">Batal</button>') +
       T('<button class="k-btn k-pri" onclick="Order.settle()">✅ Lunasi & Ambil</button></div>');
     UI.openSheet(h);
     var self = this;
     var feeEl = document.getElementById('oFee');
     if (feeEl) feeEl.oninput = function () { self.settleRecalc(); };
+    var cashEl = document.getElementById('oSettleCash');
+    if (cashEl) cashEl.oninput = function () { self.settleRecalc(); };
+  },
+  setSettleCash: function (v) {
+    var el = document.getElementById('oSettleCash');
+    if (el) { el.value = v; this.settleRecalc(); }
+  },
+  setSettleCashExact: function () {
+    var o = this.byId(this._settleId);
+    if (!o) return;
+    var fee = document.getElementById('oFee') ? Math.max(0, K.num(document.getElementById('oFee').value)) : (o.fee || 0);
+    var sisa = Math.max(0, (o.total || 0) + fee - (o.paidTotal != null ? o.paidTotal : (o.dp || 0)));
+    this.setSettleCash(sisa);
   },
   settleBtn: function (name, emoji) {
     return '<button class="k-pay' + (this._settleMethod === name ? ' k-on' : '') +
@@ -511,9 +544,20 @@ var Order = {
     var el = document.getElementById('oSettleSisa');
     if (!o || !el) return;
     var fee = document.getElementById('oFee') ? Math.max(0, K.num(document.getElementById('oFee').value)) : (o.fee || 0);
-    el.textContent = K.rp(Math.max(0, (o.total || 0) + fee - (o.paidTotal || o.dp || 0)));
+    var sisa = Math.max(0, (o.total || 0) + fee - (o.paidTotal != null ? o.paidTotal : (o.dp || 0)));
+    el.textContent = K.rp(sisa);
+    var cr = document.getElementById('oSettleChangeRow');
+    var cv = document.getElementById('oSettleChangeView');
+    if (cr && cv) {
+      var cash = Math.max(0, K.num(document.getElementById('oSettleCash') ? document.getElementById('oSettleCash').value : 0));
+      if (this._settleMethod === 'Tunai' && cash > 0) {
+        cr.style.display = 'flex';
+        cv.textContent = K.rp(Math.max(cash - sisa, 0));
+      } else cr.style.display = 'none';
+    }
   },
   settle: function () {
+    if (typeof Perm !== 'undefined' && !Perm.guard('kasir')) return;
     var o = this.byId(this._settleId);
     if (!o || o.status !== 'selesai') return;
     var feeEl = document.getElementById('oFee');

@@ -118,33 +118,41 @@ var Lap = {
            (id 'fee') TIDAK ikut Menu Terlaris — tetap terhitung di
            omzet & laba kartu atas, hanya dilewati agregasi ini. */
         if (it2.id === 'fee') continue;
-        if (!agg[it2.id]) agg[it2.id] = { name: it2.name, qty: 0, omzet: 0, unit: it2.unit || 'pcs' };
-        agg[it2.id].qty += it2.qty;
-        agg[it2.id].omzet += it2.price * it2.qty * fDisc;
+        var uKey = it2.unit || 'pcs';
+        var aggKey = it2.id + '|' + uKey;
+        if (!agg[aggKey]) agg[aggKey] = { name: it2.name, qty: 0, omzet: 0, unit: uKey };
+        agg[aggKey].qty += it2.qty;
+        agg[aggKey].omzet += it2.price * it2.qty * fDisc;
       }
     }
     var arr = [];
     for (var k in agg) arr.push(agg[k]);
-    arr.sort(function (x, y) { return y.qty - x.qty; });
+    arr.sort(function (x, y) { return y.omzet - x.omzet || y.qty - x.qty; });
     h += T('<div class="k-card"><h3>🏆 Menu Terlaris</h3>');
     if (!arr.length) h += T('<div class="k-small k-muted">Belum ada penjualan di periode ini.</div>');
+    var topMax = arr.length ? Math.max(1, arr[0].omzet) : 1;
     for (var tI = 0; tI < Math.min(arr.length, 5); tI++) {
       var medal = ['🥇', '🥈', '🥉', '4.', '5.'][tI];
-      h += '<div class="k-li"><div class="k-tx"><div class="k-t1" style="font-weight:600">' + medal + ' ' + K.esc(arr[tI].name) + '</div>' +
-        '<div class="k-t2">' + K.fmtQty(arr[tI].qty, arr[tI].unit) + (arr[tI].unit === 'kg' ? ' kg' : '') + T(' terjual') + '</div></div>' +
+      var pctTop = Math.max(6, Math.round((arr[tI].omzet / topMax) * 100));
+      var uDisp = arr[tI].unit === 'kg' ? ' kg' : (arr[tI].unit && arr[tI].unit !== 'pcs' ? ' ' + K.esc(arr[tI].unit) : '');
+      h += '<div class="k-li k-rank-row"><div class="k-tx"><div class="k-t1" style="font-weight:700">' + medal + ' ' + K.esc(arr[tI].name) + '</div>' +
+        '<div class="k-t2">' + K.fmtQty(arr[tI].qty, arr[tI].unit) + uDisp + T(' terjual') + '</div>' +
+        '<div class="k-bar-track"><div class="k-bar-fill" style="width:' + pctTop + '%"></div></div></div>' +
         '<div class="k-rt k-money">' + K.rp(arr[tI].omzet) + '</div></div>';
     }
-    if (arr.length) h += '<div class="k-small k-muted" style="margin-top:6px">' + T('Nilai sudah termasuk potongan diskon.') + '</div>';
+    if (arr.length) h += '<div class="k-small k-muted" style="margin-top:8px">' + T('Nilai sudah termasuk potongan diskon.') + '</div>';
     h += '</div>';
     var pays = {};
     for (var p = 0; p < txs.length; p++) {
       pays[txs[p].pay] = (pays[txs[p].pay] || 0) + txs[p].total;
     }
     h += T('<div class="k-card"><h3>💳 Metode Pembayaran</h3>');
-    var pk = Object.keys(pays);
+    var pk = Object.keys(pays).sort(function (a, b) { return pays[b] - pays[a]; });
     if (!pk.length) h += T('<div class="k-small k-muted">Belum ada data.</div>');
     for (var q = 0; q < pk.length; q++) {
-      h += T('<div class="k-total-row"><span>') + K.esc(I18N.payName(pk[q])) + '</span><span class="k-money">' + K.rp(pays[pk[q]]) + '</span></div>';
+      var pPct = omzet > 0 ? Math.round((pays[pk[q]] / omzet) * 100) : 0;
+      h += '<div class="k-pay-stat"><div class="k-total-row"><span><b>' + K.esc(I18N.payName(pk[q])) + '</b> <span class="k-small k-muted">(' + pPct + '%)</span></span><span class="k-money">' + K.rp(pays[pk[q]]) + '</span></div>' +
+        '<div class="k-bar-track"><div class="k-bar-fill k-bar-grn" style="width:' + Math.max(4, pPct) + '%"></div></div></div>';
     }
     h += '</div>';
     h += T('<div class="k-btn-row" style="margin-top:0"><button class="k-btn k-sec" onclick="Lap.exportCsv()">⬇️ CSV Mentah</button>') +
@@ -165,6 +173,7 @@ var Lap = {
     if (!cv) return;
     var dpr = window.devicePixelRatio || 1;
     var W = cv.clientWidth, H = cv.clientHeight;
+    if (!(W > 0 && H > 0)) return;
     cv.width = W * dpr; cv.height = H * dpr;
     var c = cv.getContext('2d');
     c.scale(dpr, dpr);
@@ -249,7 +258,11 @@ var Lap = {
     var r = this.range();
     var txs = this.txsIn(r);
     var rows = [['No', T('Tanggal'), T('Jam'), T('Menu'), 'Qty', T('Harga'), 'Subtotal', T('Diskon'), T('Total'), T('Bayar'), T('Kembalian')]];
-    function q(s) { return '"' + String(s).replace(/"/g, '""') + '"'; }
+    function q(s) {
+      var str = String(s == null ? '' : s);
+      if (/^[=+\-@\t\r]/.test(str)) str = "'" + str; // cegah CSV Formula Injection di Excel
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
     for (var i = 0; i < txs.length; i++) {
       var t = txs[i];
       /* D-09 (audit putaran 2): kolom Tanggal/Jam memakai waktu EFEKTIF

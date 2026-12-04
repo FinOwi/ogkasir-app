@@ -17,7 +17,9 @@ var XLSX = (function () {
   }
   function utf8(s) { return unescape(encodeURIComponent(s)); }
   function esc(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return String(s == null ? '' : s)
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   /* ---------- ZIP (stored, tanpa kompresi) ---------- */
@@ -150,7 +152,7 @@ var XLSX = (function () {
         if (!cell) continue;
         var ref = colRef(c) + (r + 1);
         var st = cell.s != null ? ' s="' + cell.s + '"' : '';
-        if (typeof cell.v === 'number') {
+        if (typeof cell.v === 'number' && isFinite(cell.v)) {
           x += '<c r="' + ref + '"' + st + '><v>' + cell.v + '</v></c>';
         } else {
           x += '<c r="' + ref + '" t="inlineStr"' + st + '><is><t>' + esc(cell.v == null ? '' : cell.v) + '</t></is></c>';

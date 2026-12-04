@@ -95,12 +95,15 @@ var App = {
 
   renderHeader: function () {
     var s = KDB.data.settings;
-    var logo = K.safeImg(s.logo)
-      ? '<img src="' + K.safeImg(s.logo) + '" alt="" style="width:32px;height:32px;border-radius:9px;object-fit:contain;vertical-align:-8px;background:rgba(255,255,255,.08)">'
-      : '\u26a1';
+    var safeLogo = K.safeImg(s.logo);
+    var logo = safeLogo
+      ? '<span class="k-head-logo"><img src="' + safeLogo + '" alt=""></span>'
+      : '<span class="k-head-logo k-head-logo-def">\u26a1</span>';
+    var modeBadge = (typeof BizMode !== 'undefined') ? '<span class="k-head-mode">' + K.esc(BizMode.label()) + '</span>' : '';
     document.getElementById('kHeader').innerHTML =
-      T('<div class="k-head-row"><div class="k-shop">') + logo + ' ' + K.esc(s.shop) +
-      T('<small>Aplikasi Kasir UMKM</small></div>') +
+      '<div class="k-head-row"><div class="k-head-brand">' + logo +
+      '<div class="k-shop"><span class="k-shop-name">' + K.esc(s.shop) + '</span>' +
+      '<small>' + T('Aplikasi Kasir UMKM') + (modeBadge ? ' ' + modeBadge : '') + '</small></div></div>' +
       '<div class="k-date" id="kClock">' + this.clockHtml() + '</div></div>';
   },
 
@@ -131,7 +134,7 @@ var App = {
         ['laporan', 'chart', T('Laporan')],
         ['set', 'dash', T('Dashboard')]
       ];
-    var h = '', hr = '';
+    var h = '', hr = '<div class="k-rail-brand" title="OGKasir"><img src="img/logo.png" alt="OG"></div>';
     for (var i = 0; i < items.length; i++) {
       /* S4: tombol navigasi tanpa hak akses disembunyikan */
       var npk = this.pagePerm(items[i][0]);
@@ -324,7 +327,9 @@ var App = {
     var railEl = document.getElementById('kRail');
     if (railEl) railEl.style.display = 'none';
   },
+  _pinChecking: false,
   pinKey: function (k) {
+    if (this._pinChecking) return;
     /* S3: kunci sementara sesudah 5x salah (PinGuard) — tombol diabaikan */
     if (PinGuard.lockedMs('app') > 0) {
       UI.toast(T('Terlalu banyak percobaan — tunggu ') + Math.ceil(PinGuard.lockedMs('app') / 1000) + T(' dtk'));
@@ -337,7 +342,9 @@ var App = {
     for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('k-f', i < this.pinBuf.length);
     if (this.pinBuf.length === 6) {
       var self = this;
+      this._pinChecking = true;
       setTimeout(function () {
+        self._pinChecking = false;
         var vr = PinHash.verify(KDB.data.settings.pin, self.pinBuf);
         if (vr.ok) {
           PinGuard.reset('app');
@@ -363,6 +370,37 @@ var App = {
   }
 };
 
+/* Penanganan tombol Back Android (SPA): tutup modal -> sheet -> subview -> kembali ke kasir */
+window.ogkasirHandleBack = function () {
+  try {
+    var mw = document.getElementById('kModalWrap');
+    if (mw && !mw.classList.contains('k-hidden')) {
+      if (typeof Scan !== 'undefined' && Scan._stream) Scan.close();
+      else UI.closeModal();
+      return true;
+    }
+    var sw = document.getElementById('kSheetWrap');
+    if (sw && !sw.classList.contains('k-hidden')) {
+      UI.closeSheet();
+      return true;
+    }
+    if (App.page === 'set' && typeof Dashboard !== 'undefined' && Dashboard.view && Dashboard.view !== 'home') {
+      Dashboard.back();
+      return true;
+    }
+    if (App.page === 'kasir' && typeof Kasir !== 'undefined' && Kasir.mode !== 'kasir') {
+      if (Kasir.mode === 'struk') Kasir.baru();
+      else Kasir.setMode('kasir');
+      return true;
+    }
+    if (App.page !== 'kasir' && (typeof Perm === 'undefined' || Perm.can('kasir'))) {
+      App.go('kasir');
+      return true;
+    }
+  } catch (e) {}
+  return false;
+};
+
 window.onerror = function (msg) {
   try { UI.toast('Galat: ' + String(msg).slice(0, 80)); } catch (e) {}
 };
@@ -374,10 +412,10 @@ var Splash = {
   t0: 0,
   show: function () { this.t0 = Date.now(); },
   hide: function () {
-    var wait = Math.max(0, 1800 - (Date.now() - this.t0));
+    var wait = Math.max(0, 450 - (Date.now() - this.t0));
     setTimeout(function () {
       var el = document.getElementById('kSplash');
-      if (el) { el.classList.add('done'); setTimeout(function () { el.remove(); }, 600); }
+      if (el) { el.classList.add('done'); setTimeout(function () { el.remove(); }, 450); }
     }, wait);
   }
 };

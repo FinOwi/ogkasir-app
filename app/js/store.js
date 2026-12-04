@@ -33,10 +33,12 @@ var KDB = {
      mentah). Mengasumsikan this.data.menus sudah berupa array. */
   migrate: function () {
     // migrasi ringan: pastikan field baru ada
+    if (!this.data.settings || typeof this.data.settings !== 'object') {
+      this.data.settings = this.seed().settings;
+    }
     var s = this.data.settings;
-    if (!s) { this.data.settings = this.seed().settings; }
     var dflt = this.seed().settings;
-    for (var k in dflt) { if (typeof this.data.settings[k] === 'undefined') this.data.settings[k] = dflt[k]; }
+    for (var k in dflt) { if (typeof s[k] === 'undefined') s[k] = dflt[k]; }
     // migrasi v1.49: identitas warna baru — pemakai tema bawaan lama (light/Klasik)
     // beralih ke Biru Fresh, sekali saja. Pilihan tema eksplisit lain tidak disentuh;
     // yang memilih Klasik lagi sesudah migrasi tetap dihormati.
@@ -103,6 +105,15 @@ var KDB = {
     for (var k in sd.settings) { if (typeof d.settings[k] === 'undefined') d.settings[k] = sd.settings[k]; }
     if (!(d.nextNo > 0)) d.nextNo = 1;
     if (!(d.nextOrderNo > 0)) d.nextOrderNo = 1;
+    var maxTxNo = 0, maxOrdNo = 0;
+    for (var ti = 0; ti < d.txs.length; ti++) {
+      if (d.txs[ti] && d.txs[ti].no > maxTxNo) maxTxNo = d.txs[ti].no;
+    }
+    if (d.nextNo <= maxTxNo) d.nextNo = maxTxNo + 1;
+    for (var oi = 0; oi < d.orders.length; oi++) {
+      if (d.orders[oi] && d.orders[oi].no > maxOrdNo) maxOrdNo = d.orders[oi].no;
+    }
+    if (d.nextOrderNo <= maxOrdNo) d.nextOrderNo = maxOrdNo + 1;
     d.settings.logo = K.safeImg(d.settings.logo);
     for (var i = 0; i < d.menus.length; i++) { if (d.menus[i]) d.menus[i].photo = K.safeImg(d.menus[i].photo); }
     return d;

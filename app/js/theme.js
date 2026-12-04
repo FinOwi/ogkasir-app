@@ -46,13 +46,26 @@ var Theme = {
     var root = document.documentElement;
     root.setAttribute('data-theme', theme);
     var st = root.style;
-    st.removeProperty('--brand'); st.removeProperty('--brand-d'); st.removeProperty('--brand-soft');
+    var props = ['--brand', '--brand-d', '--brand-soft', '--brand-rgb', '--brand-d-rgb', '--brand-grad', '--brand-glow', '--price', '--on-brand', '--brand-ink'];
+    for (var pi = 0; pi < props.length; pi++) st.removeProperty(props[pi]);
     var acc = (s.accent || '').trim();
     if (/^#[0-9a-fA-F]{6}$/.test(acc)) {
       var dark = !!this.DARK[theme];
+      var accD = this.shade(acc, -20);
+      var accL = this.shade(acc, 14);
+      var rgb = this._rgb(acc);
+      var rgbD = this._rgb(accD);
+      var lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
       st.setProperty('--brand', acc);
-      st.setProperty('--brand-d', this.shade(acc, -22));
-      st.setProperty('--brand-soft', this.mix(acc, dark ? '#3a2a17' : '#e8eef7', 0.28));
+      st.setProperty('--brand-d', accD);
+      st.setProperty('--brand-soft', this.mix(acc, dark ? '#1f2937' : '#f1f5f9', dark ? 0.24 : 0.14));
+      st.setProperty('--brand-rgb', rgb[0] + ',' + rgb[1] + ',' + rgb[2]);
+      st.setProperty('--brand-d-rgb', rgbD[0] + ',' + rgbD[1] + ',' + rgbD[2]);
+      st.setProperty('--brand-grad', 'linear-gradient(180deg, ' + accL + ', ' + accD + ')');
+      st.setProperty('--brand-glow', '0 6px 18px rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',.34)');
+      st.setProperty('--price', dark ? accL : accD);
+      st.setProperty('--brand-ink', dark ? accL : accD);
+      st.setProperty('--on-brand', lum > 0.62 ? '#111827' : '#ffffff');
     }
     /* Samakan status bar native dgn warna header (--card), biar tak terlihat "webview" */
     try {

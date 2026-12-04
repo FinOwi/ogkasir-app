@@ -163,6 +163,20 @@ var UI = {
       UI.toast(T('Gagal buat Excel: ') + String((e && e.message) || e).slice(0, 90));
       return;
     }
+    try {
+      if (typeof atob === 'function' && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+        var bin = atob(b64data), bytes = new Uint8Array(bin.length);
+        for (var bi = 0; bi < bin.length; bi++) bytes[bi] = bin.charCodeAt(bi);
+        var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        var a = document.createElement('a');
+        var url = URL.createObjectURL(blob);
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 500);
+        UI.toast(T('File Excel diunduh: ') + name);
+        return;
+      }
+    } catch (e2) {}
     UI.toast(T('Export Excel hanya bisa di aplikasi Android'));
   },
 

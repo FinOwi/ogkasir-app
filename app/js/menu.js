@@ -53,10 +53,10 @@ var Menu = {
     var D = KDB.data;
     var m = id ? KDB.menuById(id) : { id: K.uid(), name: '', cat: D.cats[0] || '', price: 0, cost: 0, stock: 0, min: 5, track: true, active: true, emoji: '🍽️', photo: '', sample: false };
     if (!id && presetCode) m.code = presetCode;
-    this._photo = m.photo || '';
+    this._photo = K.safeImg(m.photo || '');
     var h = '<h3 class="k-sheet-t">' + (id ? T('✏️ Ubah Menu') : T('＋ Tambah Menu')) + '</h3>';
     h += T('<div class="k-fld"><label>Foto menu (bisa di-crop biar pas)</label>') +
-      '<div class="k-photopick" id="mPhotoPrev">' + (this._photo ? '<img src="' + this._photo + '">' : T('📷 Belum ada foto')) + '</div>' +
+      '<div class="k-photopick" id="mPhotoPrev">' + (this._photo ? '<img src="' + K.safeImg(this._photo) + '">' : T('📷 Belum ada foto')) + '</div>' +
       T('<div class="k-btn-row" style="margin-top:8px"><button class="k-btn k-sec" onclick="Menu.pickPhoto()">📷 Pilih Foto</button>') +
       T('<button class="k-btn k-ghost" onclick="Menu.clearPhoto()">Hapus Foto</button></div>') +
       T('<input type="file" id="mPhotoPick" accept="image/*" class="k-hidden" onchange="Menu.onPhoto(this)"></div>');
@@ -289,9 +289,9 @@ var Menu = {
   cropOk: function () {
     var cv = document.getElementById('kCropCv');
     try {
-      this._photo = cv.toDataURL('image/jpeg', 0.82);
+      this._photo = K.safeImg(cv.toDataURL('image/jpeg', 0.82));
       var pv = document.getElementById('mPhotoPrev');
-      if (pv) pv.innerHTML = '<img src="' + this._photo + '">';
+      if (pv) pv.innerHTML = '<img src="' + K.safeImg(this._photo) + '">';
       UI.toast(T('Foto dipotong ✓'));
     } catch (e) { UI.toast(T('Gagal memotong foto')); }
     this.cropSt = null; this.cropImg = null;
@@ -354,6 +354,7 @@ var Menu = {
   },
 
   save: function (id, isEdit) {
+    if (typeof Perm !== 'undefined' && !Perm.guard('menu')) return;
     var name = document.getElementById('mName').value.trim();
     if (!name) { UI.toast(T('Nama menu wajib diisi')); return; }
     /* X3 (audit 30 Okt 2026): nama satuan bebas (dasar & turunan) tidak
@@ -366,23 +367,26 @@ var Menu = {
     }
     var price = Math.max(0, K.num(document.getElementById('mPrice').value));
     var unit = this.unitVal();
-    var kg = unit === 'kg';
     var D = KDB.data;
     if (isEdit) {
       var m = KDB.menuById(id);
       if (!m) return;
       var oldStock = m.stock, oldTrack = m.track;
       m.name = name;
-      m.photo = this._photo || '';
+      m.photo = K.safeImg(this._photo || '');
       m.emoji = document.getElementById('mEmoji').value.trim() || '🍽️';
       m.cat = document.getElementById('mCat').value;
       m.price = price;
-      m.unit = unit;
+      /* Pertahankan satuan custom Bangunan (mis. sak/batang) bila diedit di mode lain tanpa mBaseUnit */
+      if (unit === 'kg' || buEl || !m.unit || m.unit === 'pcs' || m.unit === 'kg') {
+        m.unit = unit;
+      }
       m.code = document.getElementById('mCode').value.trim();
       /* M3 (audit 30 Okt 2026): cost & stok/minimum TIDAK boleh negatif
          (cost negatif menggelembungkan laba) — clamp konsisten. */
       m.cost = Math.max(0, K.num(document.getElementById('mCost').value));
       m.track = document.getElementById('mTrack').checked;
+      this._readTrade(m);
       if (m.track) {
         var decE = this._isDec(m);
         m.stock = decE ? Math.max(0, Math.round(K.numDec(document.getElementById('mStock').value) * 1000) / 1000)
@@ -394,12 +398,11 @@ var Menu = {
         }
       }
       m.active = document.getElementById('mActive').checked;
-      this._readTrade(m);
       m.sample = false;
     } else {
       var nm = {
         id: id, name: name,
-        photo: this._photo || '',
+        photo: K.safeImg(this._photo || ''),
         emoji: document.getElementById('mEmoji').value.trim() || '🍽️',
         cat: document.getElementById('mCat').value,
         price: price, cost: Math.max(0, K.num(document.getElementById('mCost').value)), // M3
@@ -408,6 +411,7 @@ var Menu = {
         track: document.getElementById('mTrack').checked,
         stock: 0, min: 5, active: document.getElementById('mActive').checked, sample: false
       };
+      this._readTrade(nm);
       if (nm.track) {
         var decN = this._isDec(nm);
         nm.stock = decN ? Math.max(0, Math.round(K.numDec(document.getElementById('mStock').value) * 1000) / 1000)
@@ -416,7 +420,6 @@ var Menu = {
                     : Math.max(0, K.num(document.getElementById('mMin').value));
         KDB.addStockLog(nm.id, nm.name, 'adjust', nm.stock, nm.stock, T('Stok awal'));
       }
-      this._readTrade(nm);
       D.menus.push(nm);
     }
     KDB.save();
@@ -426,6 +429,7 @@ var Menu = {
   },
 
   del: function (id) {
+    if (typeof Perm !== 'undefined' && !Perm.guard('menu')) return;
     var m = KDB.menuById(id);
     if (!m) return;
     UI.confirm(T('Hapus menu "') + m.name + T('"? Riwayat transaksi tetap tersimpan.'), T('Hapus'), function () {
@@ -438,6 +442,7 @@ var Menu = {
   },
 
   clearSample: function () {
+    if (typeof Perm !== 'undefined' && !Perm.guard('menu')) return;
     UI.confirm(T('Hapus semua menu contoh?'), T('Hapus'), function () {
       KDB.removeSamples();
       UI.toast(T('Menu contoh dihapus'));
@@ -464,6 +469,7 @@ var Menu = {
     UI.openSheet(h);
   },
   catAdd: function () {
+    if (typeof Perm !== 'undefined' && !Perm.guard('menu')) return;
     var v = document.getElementById('kNewCat').value.trim();
     if (!v) return;
     if (KDB.data.cats.indexOf(v) >= 0) { UI.toast(T('Kategori sudah ada')); return; }
@@ -493,6 +499,7 @@ var Menu = {
     };
   },
   catDel: function (c) {
+    if (typeof Perm !== 'undefined' && !Perm.guard('menu')) return;
     var n = KDB.data.menus.filter(function (m) { return m.cat === c; }).length;
     if (n > 0) { UI.toast(T('Kategori dipakai ') + n + T(' menu — pindahkan dulu')); return; }
     var self = this;

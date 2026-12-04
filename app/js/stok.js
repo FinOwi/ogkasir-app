@@ -3,8 +3,12 @@ var Stok = {
   render: function () {
     var D = KDB.data;
     var tracked = D.menus.filter(function (m) { return m.track; });
+    var outCnt = tracked.filter(function (m) { return m.active && m.stock <= 0; }).length;
     var low = tracked.filter(function (m) { return m.active && m.stock <= m.min; });
-    var h = '';
+    var h = '<div class="k-stok-summary">' +
+      '<div class="k-ss-item"><span>' + T('Dilacak') + '</span><b>' + tracked.length + '</b></div>' +
+      '<div class="k-ss-item k-ss-warn"><span>' + T('Menipis') + '</span><b>' + Math.max(0, low.length - outCnt) + '</b></div>' +
+      '<div class="k-ss-item k-ss-bad"><span>' + T('Habis') + '</span><b>' + outCnt + '</b></div></div>';
     if (low.length) {
       h += T('<div class="k-alert">⚠️ <b>') + low.length + T(' menu stok menipis:</b> ') +
         low.map(function (m) { return K.esc(m.name) + ' (' + K.fmtQty(m.stock, m.unit) + (K.isKg(m) ? ' kg' : ((m.unit && m.unit !== 'pcs') ? ' ' + K.esc(m.unit) : '')) + ')'; }).join(', ') + '</div>';
@@ -16,14 +20,17 @@ var Stok = {
       for (var i = 0; i < tracked.length; i++) {
         var m = tracked[i];
         var tag = m.stock <= 0 ? T('<span class="k-tag k-red">HABIS</span>')
-          : (m.stock <= m.min ? '<span class="k-tag k-red">MENIPIS</span>' : T('<span class="k-tag k-grn">AMAN</span>'));
+          : (m.stock <= m.min ? '<span class="k-tag k-amber">MENIPIS</span>' : T('<span class="k-tag k-grn">AMAN</span>'));
         var svis = K.safeImg(m.photo) ? '<img class="k-thumb" src="' + K.safeImg(m.photo) + '">' : '<div class="k-emo">' + K.esc(m.emoji || '🍽️') + '</div>';
         var uLbl = K.isKg(m) ? ' kg' : ((m.unit && m.unit !== 'pcs') ? ' ' + K.esc(m.unit) : '');
         var uSum = '';
         if (typeof Kasir !== 'undefined' && Kasir.hasUnits(m)) {
-          uSum = ' • ≈ ' + m.units.map(function (u) {
-            return Kasir.fmtQtyAny(m.stock / u.factor, u.name) + ' ' + K.esc(u.name);
-          }).join(' • ');
+          var uParts = [];
+          for (var ui = 0; ui < m.units.length; ui++) {
+            var u = m.units[ui];
+            if (u && u.factor > 0) uParts.push(Kasir.fmtQtyAny(m.stock / u.factor, u.name) + ' ' + K.esc(u.name));
+          }
+          if (uParts.length) uSum = ' • ≈ ' + uParts.join(' • ');
         }
         h += '<div class="k-li">' + svis +
           '<div class="k-tx"><div class="k-t1">' + K.esc(m.name) + '</div>' +
@@ -83,6 +90,7 @@ var Stok = {
     btn.classList.add('k-on');
   },
   adjSave: function (id) {
+    if (typeof Perm !== 'undefined' && !Perm.guard('stok')) return;
     var m = KDB.menuById(id);
     if (!m) return;
     var kg = K.isKg(m) || (typeof Kasir !== 'undefined' && Kasir.hasUnits(m)) ||

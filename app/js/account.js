@@ -168,7 +168,7 @@ var Account = {
     if (!nm || !this.profile || !this.userId()) return Promise.resolve(false);
     if ((this.profile.display_name || '') === nm) return Promise.resolve(false);
     this.profile.display_name = nm;
-    return this.authed('/rest/v1/account_profiles?user_id=eq.' + this.userId(), {
+    return this.authed('/rest/v1/account_profiles?user_id=eq.' + encodeURIComponent(this.userId()), {
       method: 'PATCH', headers: { 'Prefer': 'return=minimal' },
       body: { display_name: nm }
     }).then(function () { return true; }).catch(function () { return false; });
@@ -180,6 +180,14 @@ var Account = {
       self.session = null; self.profile = null; self.license = null; self.devInfo = null;
       self.saveSession();
       try { localStorage.removeItem(self.LKEY); } catch (e) {}
+      if (typeof Sync !== 'undefined') {
+        if (Sync._timer) { clearTimeout(Sync._timer); Sync._timer = null; }
+        if (Sync.meta) {
+          Sync.meta.versions = {}; Sync.meta.hashes = {}; Sync.meta.conflicts = [];
+          Sync.meta.lastSyncTs = 0; Sync.meta.lastError = '';
+          Sync.saveMeta();
+        }
+      }
     };
     if (!this.session) { done(); return Promise.resolve(true); }
     return this._req('/auth/v1/logout', { method: 'POST' }).then(function () { done(); return true; })
@@ -233,7 +241,7 @@ var Account = {
         // email profil mengikuti email login (setelah ganti email terkonfirmasi)
         if (self.profile.email && self.email() && self.profile.email !== self.email()) {
           self.profile.email = self.email();
-          self.authed('/rest/v1/account_profiles?user_id=eq.' + self.userId(), {
+          self.authed('/rest/v1/account_profiles?user_id=eq.' + encodeURIComponent(self.userId()), {
             method: 'PATCH', headers: { 'Prefer': 'return=minimal' },
             body: { email: self.email() }
           }).catch(function () {});
@@ -747,7 +755,7 @@ var Gate = {
     var self = this;
     var next = function () { self.showMode(); };
     if (Account.userId && Account.userId()) {
-      Account.authed('/rest/v1/account_profiles?user_id=eq.' + Account.userId(), {
+      Account.authed('/rest/v1/account_profiles?user_id=eq.' + encodeURIComponent(Account.userId()), {
         method: 'PATCH', headers: { 'Prefer': 'return=minimal' },
         body: { display_name: name, shop_name: shop, phone: phone, shop_address: addr, shop_type: type }
       }).then(function () {
