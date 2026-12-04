@@ -532,8 +532,8 @@ var AccountPage = (function () {
         '<div class="m">Platform: ' + esc(d.platform || '-') + ' · Pertama: ' + fmtDateTime(Date.parse(d.first_seen_at)) +
         ' · Terakhir: ' + fmtDateTime(Date.parse(d.last_seen_at)) + '</div>' +
         '<div class="acts">' +
-        (d.revoked ? '' : '<button class="chip" onclick="AccountPage.revokeDev(\'' + d.id + '\')">Cabut</button>') +
-        '<button class="chip red" onclick="AccountPage.deleteDev(\'' + d.id + '\')">Hapus</button></div></div>';
+        (d.revoked ? '' : '<button class="chip" onclick="AccountPage.revokeDev(\'' + esc(String(d.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")) + '\')">Cabut</button>') +
+        '<button class="chip red" onclick="AccountPage.deleteDev(\'' + esc(String(d.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")) + '\')">Hapus</button></div></div>';
     });
     el.innerHTML = h;
   }
@@ -702,13 +702,13 @@ var AccountPage = (function () {
   }
   function revokeDev(id) {
     if (!confirm('Cabut perangkat ini? Perangkat itu harus masuk ulang untuk memakai akun.')) return;
-    authed('/rest/v1/account_devices?id=eq.' + id, {
+    authed('/rest/v1/account_devices?id=eq.' + encodeURIComponent(id), {
       method: 'PATCH', headers: { 'Prefer': 'return=minimal' }, body: { revoked: true }
     }).then(loadAccount).catch(function (e) { alert(errMsg(e)); });
   }
   function deleteDev(id) {
     if (!confirm('Hapus perangkat ini dari akun? Slot-nya langsung bebas.')) return;
-    authed('/rest/v1/account_devices?id=eq.' + id, { method: 'DELETE' })
+    authed('/rest/v1/account_devices?id=eq.' + encodeURIComponent(id), { method: 'DELETE' })
       .then(loadAccount).catch(function (e) { alert(errMsg(e)); });
   }
 
