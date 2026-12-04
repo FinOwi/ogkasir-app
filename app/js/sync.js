@@ -901,7 +901,7 @@ var Sync = {
             ? T('Sync selesai — ada ') + self.meta.conflicts.length + T(' konflik perlu pilihanmu di Dashboard.')
             : (failed.length
               ? T('Sebagian data belum tersinkron — akan dicoba lagi')
-              : T('Sinkronisasi selesai ✅')));
+              : T('Sinkronisasi selesai')));
         }
         self._running = false;
         if (App._booted && App.page === 'set') App.rerender();

@@ -98,14 +98,14 @@ var Lap = {
       this.chip('30d', T('30 Hari')) + this.chip('month', T('Bulan ini')) + '</div>';
     var pt = this.piutang();
     h += '<div class="k-stats">' +
-      T('<div class="k-stat k-hi"><div class="k-l">💰 Omzet (') + r.label + ')</div><div class="k-v">' + K.rp(omzet) + '</div></div>' +
-      T('<div class="k-stat k-grn"><div class="k-l">📈 Laba kotor</div><div class="k-v">') + K.rp(laba) + '</div></div>' +
-      T('<div class="k-stat"><div class="k-l">🧾 Transaksi</div><div class="k-v">') + txs.length + '</div></div>' +
-      T('<div class="k-stat"><div class="k-l">⏳ Belum Bayar</div><div class="k-v">') + K.rp(pt.total) + '</div></div>' +
-      T('<div class="k-stat"><div class="k-l">🧮 Rata-rata / trx</div><div class="k-v">') + K.rp(txs.length ? Math.round(omzet / txs.length) : 0) + '</div></div></div>';
-    h += T('<div class="k-small k-muted" style="margin:-8px 0 16px">💡 Omzet & laba hanya menghitung transaksi <b>lunas</b>. Tagihan belum dibayar (') + pt.count + T(') tercatat sebagai Belum Bayar di atas.</div>');
+      '<div class="k-stat k-hi"><div class="k-l">' + KIcon.i('banknote', 14) + T('Omzet') + ' (' + r.label + ')</div><div class="k-v">' + K.rp(omzet) + '</div></div>' +
+      '<div class="k-stat k-grn"><div class="k-l">' + KIcon.i('trend', 14) + T('Laba kotor') + '</div><div class="k-v">' + K.rp(laba) + '</div></div>' +
+      '<div class="k-stat"><div class="k-l">' + KIcon.i('receipt', 14) + T('Transaksi') + '</div><div class="k-v">' + txs.length + '</div></div>' +
+      '<div class="k-stat"><div class="k-l">' + KIcon.i('hourglass', 14) + T('Belum Bayar') + '</div><div class="k-v">' + K.rp(pt.total) + '</div></div>' +
+      '<div class="k-stat"><div class="k-l">' + KIcon.i('calc', 14) + T('Rata-rata / trx') + '</div><div class="k-v">' + K.rp(txs.length ? Math.round(omzet / txs.length) : 0) + '</div></div></div>';
+    h += '<div class="k-small k-muted k-info-hint" style="margin:-6px 0 14px">' + KIcon.i('info', 14) + '<span>' + T('Omzet & laba hanya menghitung transaksi ') + '<b>' + T('lunas') + '</b>. ' + T('Tagihan belum dibayar (') + pt.count + T(') tercatat sebagai Belum Bayar di atas.') + '</span></div>';
     var chartLabel = r.label.replace(T('Hari ini'), T('Hari Ini')).replace(T('Bulan ini'), T('Bulan Ini'));
-    h += T('<div class="k-card"><h3>📊 Omzet ') + chartLabel + '</h3><canvas class="k-chart" id="kChart"></canvas></div>';
+    h += '<div class="k-card"><h3>' + KIcon.i('chart', 17) + T('Omzet') + ' ' + chartLabel + '</h3><canvas class="k-chart" id="kChart"></canvas></div>';
     var agg = {};
     for (var a = 0; a < txs.length; a++) {
       /* A-03 (audit 30 Okt 2026): omzet Terlaris diskalakan faktor
@@ -128,14 +128,14 @@ var Lap = {
     var arr = [];
     for (var k in agg) arr.push(agg[k]);
     arr.sort(function (x, y) { return y.omzet - x.omzet || y.qty - x.qty; });
-    h += T('<div class="k-card"><h3>🏆 Menu Terlaris</h3>');
+    h += '<div class="k-card"><h3>' + KIcon.i('trophy', 17) + T('Menu Terlaris') + '</h3>';
     if (!arr.length) h += T('<div class="k-small k-muted">Belum ada penjualan di periode ini.</div>');
     var topMax = arr.length ? Math.max(1, arr[0].omzet) : 1;
     for (var tI = 0; tI < Math.min(arr.length, 5); tI++) {
-      var medal = ['🥇', '🥈', '🥉', '4.', '5.'][tI];
+      var rankCls = tI < 3 ? ' k-rank-' + (tI + 1) : '';
       var pctTop = Math.max(6, Math.round((arr[tI].omzet / topMax) * 100));
       var uDisp = arr[tI].unit === 'kg' ? ' kg' : (arr[tI].unit && arr[tI].unit !== 'pcs' ? ' ' + K.esc(arr[tI].unit) : '');
-      h += '<div class="k-li k-rank-row"><div class="k-tx"><div class="k-t1" style="font-weight:700">' + medal + ' ' + K.esc(arr[tI].name) + '</div>' +
+      h += '<div class="k-li k-rank-row"><span class="k-rank' + rankCls + '">' + (tI + 1) + '</span><div class="k-tx"><div class="k-t1" style="font-weight:700">' + K.esc(arr[tI].name) + '</div>' +
         '<div class="k-t2">' + K.fmtQty(arr[tI].qty, arr[tI].unit) + uDisp + T(' terjual') + '</div>' +
         '<div class="k-bar-track"><div class="k-bar-fill" style="width:' + pctTop + '%"></div></div></div>' +
         '<div class="k-rt k-money">' + K.rp(arr[tI].omzet) + '</div></div>';
@@ -146,7 +146,7 @@ var Lap = {
     for (var p = 0; p < txs.length; p++) {
       pays[txs[p].pay] = (pays[txs[p].pay] || 0) + txs[p].total;
     }
-    h += T('<div class="k-card"><h3>💳 Metode Pembayaran</h3>');
+    h += '<div class="k-card"><h3>' + KIcon.i('card', 17) + T('Metode Pembayaran') + '</h3>';
     var pk = Object.keys(pays).sort(function (a, b) { return pays[b] - pays[a]; });
     if (!pk.length) h += T('<div class="k-small k-muted">Belum ada data.</div>');
     for (var q = 0; q < pk.length; q++) {
@@ -155,8 +155,8 @@ var Lap = {
         '<div class="k-bar-track"><div class="k-bar-fill k-bar-grn" style="width:' + Math.max(4, pPct) + '%"></div></div></div>';
     }
     h += '</div>';
-    h += T('<div class="k-btn-row" style="margin-top:0"><button class="k-btn k-sec" onclick="Lap.exportCsv()">⬇️ CSV Mentah</button>') +
-      T('<button class="k-btn k-pri" onclick="kasirkuExportExcel()">📊 Excel Rapi</button></div>') +
+    h += '<div class="k-btn-row" style="margin-top:0"><button class="k-btn k-sec" onclick="Lap.exportCsv()">' + KIcon.i('download', 16) + T('CSV Mentah') + '</button>' +
+      '<button class="k-btn k-pri" onclick="kasirkuExportExcel()">' + KIcon.i('spreadsheet', 16) + T('Excel Rapi') + '</button></div>' +
       T('<div class="k-small k-muted" style="margin-top:8px"><b>Excel Rapi</b>: berwarna & berformat — kop laporan, ringkasan, header coklat, angka Rp, baris TOTAL (') + r.label + T(').<br><b>CSV Mentah</b>: data polos tanpa format.</div>');
     var self = this;
     setTimeout(function () { self.drawChart(r); }, 30);

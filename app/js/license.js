@@ -108,14 +108,14 @@ var Lic = {
     document.getElementById('kNav').style.display = 'none';
     document.getElementById('kCartBar').innerHTML = '';
     document.getElementById('kPage').innerHTML =
-      T('<div class="k-pinwrap"><div style="font-size:52px">☕</div>') +
+      '<div class="k-pinwrap"><div class="k-pin-ico">' + KIcon.get('lock', 30) + '</div>' +
       '<h3 style="margin:10px 0 4px">OGKasir</h3>' +
       T('<div class="k-small k-muted" style="margin-bottom:14px;text-align:center">Masa trial 7 hari telah berakhir.<br>Data kamu aman — masuk dengan akun untuk lanjut.</div>') +
       '<div class="k-card" style="width:100%;max-width:360px">' +
       T('<div class="k-small" style="margin-bottom:8px"><b>Lisensi OGKasir sekarang mengikuti akun.</b><br>Masuk untuk memakai lisensi akunmu di perangkat ini — data tokomu ikut tersinkron.</div>') +
-      T('<button class="k-btn k-pri" onclick="Account.signInModal(true)">👤 Masuk dengan Akun</button></div>') +
+      '<button class="k-btn k-pri" onclick="Account.signInModal(true)">' + KIcon.i('user', 16) + T('Masuk dengan Akun') + '</button></div>' +
       T('<div class="k-small k-muted" style="margin-top:12px;text-align:center">Belum punya akun atau mau perpanjang lisensi?<br>Hubungi FinOwi — aktivasinya langsung dari daftar akun, tanpa kode.</div>') +
-      T('<button class="k-btn k-sec" style="margin-top:8px;width:100%;max-width:360px" onclick="UI.openLink(\'https://wa.me/6288279406268?text=Halo%20FinOwi,%20saya%20mau%20aktivasi%20lisensi%20akun%20OGKasir.\')">💬 Chat FinOwi</button>') +
+      '<button class="k-btn k-sec" style="margin-top:8px;width:100%;max-width:360px" onclick="UI.openLink(\'https://wa.me/6288279406268?text=Halo%20FinOwi,%20saya%20mau%20aktivasi%20lisensi%20akun%20OGKasir.\')">' + KIcon.i('chat', 16) + T('Chat FinOwi') + '</button>' +
       '</div>';
     window.scrollTo(0, 0);
   },
@@ -137,7 +137,7 @@ var Lic = {
       viaTxt = T('<div class="k-row"><div class="k-small k-muted">Sumber lisensi</div><div class="k-small"><b>Perangkat (lisensi lama)</b></div></div>') +
         T('<p class="k-small k-muted" style="margin-top:8px">Lisensi lama dari kode aktivasi — tetap berlaku sampai masa berakhirnya. Perpanjangan berikutnya lewat lisensi akun.</p>');
     }
-    return T('<div class="k-card"><h3>🔑 Lisensi</h3>') +
+    return '<div class="k-card"><h3>' + KIcon.i('key', 17) + T('Lisensi') + '</h3>' +
       '<div class="k-row" style="margin-bottom:6px"><div><b>Status</b></div>' + badge + '</div>' + viaTxt +
       '</div>';
   }

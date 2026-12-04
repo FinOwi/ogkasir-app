@@ -357,7 +357,7 @@ var Dashboard = {
     if (typeof Order === 'undefined') return '';
     var sum = Order.commissionSummary();
     if (!sum.length) return '';
-    var h = '<div class="k-card" style="margin-top:12px"><h3>💇 ' + T('Komisi Karyawan (dari Order Selesai)') + '</h3>';
+    var h = '<div class="k-card" style="margin-top:12px"><h3>' + KIcon.i('scissors', 17) + T('Komisi Karyawan (dari Order Selesai)') + '</h3>';
     for (var i = 0; i < sum.length; i++) {
       h += '<div class="k-total-row"><span>' + K.esc(sum[i].name) +
         ' <span class="k-small k-muted">(' + sum[i].count + ' ' + T('order') + ')</span></span>' +
@@ -401,7 +401,7 @@ var Dashboard = {
       (lic.state === 'trial' ? T('Trial ') + lic.daysLeft + T(' hari') : T('Lisensi kedaluwarsa'));
     /* hero biru — dipertahankan persis seperti versi lama (keputusan zgg: Dashboard tetap, yang berubah Pengaturan + sub-bagiannya) */
     var h = '<div class="k-dash-hero"><div class="k-dash-hero-row">' +
-      '<div class="k-dash-avatar">' + (K.safeImg(s.logo) ? '<img src="' + K.safeImg(s.logo) + '" alt="">' : '☕') + '</div>' +
+      '<div class="k-dash-avatar">' + (K.safeImg(s.logo) ? '<img src="' + K.safeImg(s.logo) + '" alt="">' : KIcon.get('store', 26)) + '</div>' +
       '<div class="k-dash-hero-main"><div class="k-dash-eyebrow">' + T('DASHBOARD OGKASIR') + '</div>' +
       '<div class="k-dash-shop">' + K.esc(s.shop || 'Warkop Saya') + '</div>' +
       '<div class="k-dash-meta">' + T('Kasir aktif: ') + K.esc(emp ? emp.name : (s.userName || 'Pemilik')) +
@@ -529,8 +529,9 @@ var Dashboard = {
       '<p class="k-small k-muted" style="margin-top:0">' + T('Kelola tim, peran, hak akses, dan kasir yang sedang bertugas. Transaksi baru akan tercatat atas nama kasir aktif.') + '</p>';
     for (var i = 0; i < es.length; i++) {
       var e = es[i], st = this.employeeStats(e), isActive = e.id === activeId;
+      var eAva = (e.emoji && e.emoji !== '👤') ? K.esc(e.emoji) : KIcon.get('user', 20);
       h += '<div class="k-emp">' +
-        '<div class="k-emp-head"><div class="k-emp-avatar">' + K.esc(e.emoji || '👤') + '</div>' +
+        '<div class="k-emp-head"><div class="k-emp-avatar">' + eAva + '</div>' +
         '<div class="k-emp-main"><div class="k-row"><b>' + K.esc(e.name) + '</b>' +
         (isActive ? '<span class="k-tag k-grn">' + T('Sedang bertugas') + '</span>' :
           (e.active ? '<span class="k-tag">' + T('Aktif') + '</span>' : '<span class="k-tag k-red">' + T('Nonaktif') + '</span>')) +
@@ -804,7 +805,7 @@ var AppSet = {
       '<div class="k-fld"><label>' + T('Jenis usaha') + '</label><select class="k-sel" id="sShopType">' + AppSet.shopTypeOpts(s.shopType) + '</select></div>' +
       '<div class="k-fld"><label>' + T('Foto Toko / Warung') + '</label>' +
       '<div class="k-photo-row">' +
-      (K.safeImg(s.logo) ? '<img src="' + K.safeImg(s.logo) + '" alt="">' : '<div class="k-photo-ph">\u26a1</div>') +
+      (K.safeImg(s.logo) ? '<img src="' + K.safeImg(s.logo) + '" alt="">' : '<div class="k-photo-ph">' + KIcon.get('store', 24) + '</div>') +
       '<div class="k-photo-main"><b>' + T('Logo / foto toko') + '</b><div class="k-small k-muted">' + T('Tampil di Dashboard, header & struk — otomatis diperkecil.') + '</div></div>' +
       '<button class="k-chip k-chip-pri" onclick="AppSet.pickLogo()">' + T('Ganti Foto') + '</button>' +
       (K.safeImg(s.logo) ? '<button class="k-chip" onclick="AppSet.clearLogo()">' + T('Hapus') + '</button>' : '') +
@@ -813,14 +814,15 @@ var AppSet = {
       T('<button class="k-btn k-pri" onclick="AppSet.saveProfile()">Simpan Profil</button></div>');
 
     /* ---- Profil Pengguna ---- */
-    var av = (s.userEmoji || '').trim() || '👤';
+    var avRaw = (s.userEmoji || '').trim();
+    var avHtml = (avRaw && avRaw !== '👤') ? K.esc(avRaw) : KIcon.get('user', 22);
     sec.user = T('<div class="k-card" id="dash-profil"><h3>Profil Pengguna</h3>') +
-      '<div class="k-row" style="align-items:center;margin-bottom:10px"><div style="width:48px;height:48px;border-radius:50%;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 auto">' + K.esc(av) + '</div>' +
+      '<div class="k-row" style="align-items:center;margin-bottom:10px"><div class="k-emp-avatar" style="width:48px;height:48px;border-radius:50%">' + avHtml + '</div>' +
       '<div><b>' + K.esc(s.userName || T('Pengguna')) + '</b><div class="k-small k-muted">' + T('Kasir aplikasi ini') + '</div></div></div>' +
       '<div class="k-frow"><div class="k-fld"><label>' + T('Nama pengguna') + '</label>' +
       '<input class="k-in" id="sUserName" value="' + K.esc(s.userName || '') + '" placeholder="' + T('cth: Budi') + '"></div>' +
-      '<div class="k-fld" style="max-width:88px"><label>Avatar</label>' +
-      '<input class="k-in" id="sUserEmoji" value="' + K.esc(s.userEmoji || '') + '" placeholder="😎" maxlength="4" style="text-align:center"></div></div>' +
+      '<div class="k-fld" style="max-width:88px"><label>' + T('Inisial') + '</label>' +
+      '<input class="k-in" id="sUserEmoji" value="' + K.esc(s.userEmoji || '') + '" placeholder="BS" maxlength="4" style="text-align:center"></div></div>' +
       '<div class="k-small k-muted" style="margin-bottom:10px">' + T('Nama tampil di struk sebagai kasir.') + '</div>' +
       '<button class="k-btn k-pri" onclick="AppSet.saveProfileUser()">' + T('Simpan Profil') + '</button></div>';
 
@@ -1083,7 +1085,7 @@ var AppSet = {
 
   pinForm: function () {
     var has = !!KDB.data.settings.pin;
-    UI.openModal(T('<h3 class="k-sheet-t">  ') + (has ? T('Ubah') : 'Aktifkan') + T(' PIN</h3>') +
+    UI.openModal('<h3 class="k-sheet-t">' + KIcon.i('lock', 18) + (has ? T('Ubah') : T('Aktifkan')) + ' PIN</h3>' +
       /* S3: mengubah PIN wajib membuktikan PIN lama */
       (has ? T('<div class="k-fld"><label>PIN lama</label><input class="k-in" id="kPin0" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"></div>') : '') +
       T('<div class="k-fld"><label>PIN 6 digit</label><input class="k-in" id="kPin1" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"></div>') +
@@ -1158,8 +1160,8 @@ var AppSet = {
     }
     h += '</div></div>';
     h += '<div class="k-fld"><label>' + T('Tampilan menu') + '</label><div class="k-seg">' +
-      '<button class="' + (view === 'grid' ? 'k-on' : '') + '" onclick="AppSet.menuView(\'grid\')">' + T('\u229e Grid') + '</button>' +
-      '<button class="' + (view === 'list' ? 'k-on' : '') + '" onclick="AppSet.menuView(\'list\')">' + T('\u2630 Baris') + '</button></div></div>';
+      '<button class="' + (view === 'grid' ? 'k-on' : '') + '" onclick="AppSet.menuView(\'grid\')">' + KIcon.i('grid', 15) + T('Grid') + '</button>' +
+      '<button class="' + (view === 'list' ? 'k-on' : '') + '" onclick="AppSet.menuView(\'list\')">' + KIcon.i('list', 15) + T('Baris') + '</button></div></div>';
     var sw = '';
     for (var i = 0; i < Theme.PRESETS.length; i++) {
       var c = Theme.PRESETS[i][0];
@@ -1171,8 +1173,8 @@ var AppSet = {
     h += '<div class="k-fld"><label>' + T('Warna aksen') + '</label><div class="k-swatches">' + sw + '</div>' +
       (acc ? '<button class="k-chip" onclick="AppSet.accentReset()">' + T('Kembalikan bawaan') + '</button>' : '') + '</div>';
     h += '<div class="k-fld"><label>' + T('Bahasa') + '</label><div class="k-seg">' +
-      '<button class="' + (lang === 'id' ? 'k-on' : '') + '" onclick="AppSet.lang(\'id\')">🇮🇩 Indonesia</button>' +
-      '<button class="' + (lang === 'en' ? 'k-on' : '') + '" onclick="AppSet.lang(\'en\')">🇬🇧 English</button></div></div>';
+      '<button class="' + (lang === 'id' ? 'k-on' : '') + '" onclick="AppSet.lang(\'id\')"><span class="k-lang-tag">ID</span> Indonesia</button>' +
+      '<button class="' + (lang === 'en' ? 'k-on' : '') + '" onclick="AppSet.lang(\'en\')"><span class="k-lang-tag">EN</span> English</button></div></div>';
     return h + '</div>';
   },
 

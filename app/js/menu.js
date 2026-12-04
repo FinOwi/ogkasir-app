@@ -3,15 +3,15 @@ var Menu = {
   render: function () {
     var D = KDB.data;
     var catTitle = (typeof BizMode !== 'undefined') ? BizMode.term('catalogTitle') : 'Daftar Menu';
-    var h = '<div class="k-row" style="margin-bottom:10px"><h3 style="margin:0">🍽️ ' + catTitle + '</h3>' +
-      T('<button class="k-chip" onclick="Menu.catMgr()">⚙️ Kategori</button></div>');
+    var h = '<div class="k-row" style="margin-bottom:10px"><h3 class="k-page-h" style="margin:0">' + KIcon.i('utensils', 18) + catTitle + '</h3>' +
+      '<button class="k-chip" onclick="Menu.catMgr()">' + KIcon.i('gear', 14) + T('Kategori') + '</button></div>';
     var hasSample = D.menus.some(function (m) { return m.sample; });
     if (hasSample) {
       h += T('<div class="k-card" style="border-style:dashed"><div class="k-row"><div class="k-small k-muted">Menu contoh untuk coba-coba. Hapus kalau sudah isi menu sendiri.</div></div>') +
-        T('<button class="k-btn k-sec" style="margin-top:8px" onclick="Menu.clearSample()">🗑️ Hapus Menu Contoh</button></div>');
+        '<button class="k-btn k-sec" style="margin-top:8px" onclick="Menu.clearSample()">' + KIcon.i('trash', 16) + T('Hapus Menu Contoh') + '</button></div>';
     }
     if (!D.menus.length) {
-      h += UI.empty('🍽️', T('Belum ada menu'), T('Ketuk tombol + untuk tambah menu jualanmu.'), '');
+      h += UI.empty('utensils', T('Belum ada menu'), T('Ketuk tombol + untuk tambah menu jualanmu.'), '');
     } else {
       var cats = D.cats.slice();
       // kategori yang tak terdaftar ikut ditampilkan
@@ -38,7 +38,7 @@ var Menu = {
             (m.packUnit && m.packQty > 1 ? '<br><span style="color:var(--muted)">1 ' + K.esc(m.packUnit) + ' = ' + m.packQty + ' pcs</span>' : '') +
             (m.units && m.units.length ? '<br><span style="color:var(--muted)">' + m.units.map(function (u) { return '1 ' + K.esc(u.name) + ' = ' + Kasir.fmtQtyAny(u.factor, m.unit) + ' ' + K.esc((m.unit && m.unit !== 'pcs') ? m.unit : 'pcs'); }).join(' • ') + '</span>' : '') +
             (m.commission > 0 ? '<br><span style="color:var(--muted)">' + T('Komisi karyawan') + ' ' + m.commission + '%</span>' : '') + '</div></div>' +
-            T('<button class="k-ico-btn" onclick="Menu.form(\'') + K.escQ(m.id) + T('\')">✏️</button></div>');
+            '<button class="k-ico-btn" onclick="Menu.form(\'' + K.escQ(m.id) + '\')" aria-label="Ubah">' + KIcon.get('edit', 17) + '</button></div>';
         }
         h += '</div>';
       }
@@ -54,11 +54,11 @@ var Menu = {
     var m = id ? KDB.menuById(id) : { id: K.uid(), name: '', cat: D.cats[0] || '', price: 0, cost: 0, stock: 0, min: 5, track: true, active: true, emoji: '🍽️', photo: '', sample: false };
     if (!id && presetCode) m.code = presetCode;
     this._photo = K.safeImg(m.photo || '');
-    var h = '<h3 class="k-sheet-t">' + (id ? T('✏️ Ubah Menu') : T('＋ Tambah Menu')) + '</h3>';
+    var h = '<h3 class="k-sheet-t">' + (id ? KIcon.i('edit', 18) + T('Ubah Menu') : KIcon.i('plus', 18) + T('Tambah Menu')) + '</h3>';
     h += T('<div class="k-fld"><label>Foto menu (bisa di-crop biar pas)</label>') +
-      '<div class="k-photopick" id="mPhotoPrev">' + (this._photo ? '<img src="' + K.safeImg(this._photo) + '">' : T('📷 Belum ada foto')) + '</div>' +
-      T('<div class="k-btn-row" style="margin-top:8px"><button class="k-btn k-sec" onclick="Menu.pickPhoto()">📷 Pilih Foto</button>') +
-      T('<button class="k-btn k-ghost" onclick="Menu.clearPhoto()">Hapus Foto</button></div>') +
+      '<div class="k-photopick" id="mPhotoPrev">' + (this._photo ? '<img src="' + K.safeImg(this._photo) + '">' : KIcon.i('camera', 18) + T('Belum ada foto')) + '</div>' +
+      '<div class="k-btn-row" style="margin-top:8px"><button class="k-btn k-sec" onclick="Menu.pickPhoto()">' + KIcon.i('camera', 16) + T('Pilih Foto') + '</button>' +
+      '<button class="k-btn k-ghost" onclick="Menu.clearPhoto()">' + T('Hapus Foto') + '</button></div>' +
       T('<input type="file" id="mPhotoPick" accept="image/*" class="k-hidden" onchange="Menu.onPhoto(this)"></div>');
     h += '<div class="k-fld"><label>Nama menu</label><input class="k-in" id="mName" value="' + K.esc(m.name) + '" placeholder="cth: Es Kopi Susu"></div>';
     h += '<div class="k-fld"><label>' + T('Kode / Barcode (opsional)') + '</label><div style="display:flex;gap:8px">' +
@@ -75,7 +75,7 @@ var Menu = {
       '<div class="k-fld"><label id="mCostLbl">' + (K.isKg(m) ? T('Modal per kg (Rp)') : T('Modal / HPP (Rp)')) + '</label><input class="k-in" id="mCost" type="number" inputmode="numeric" value="' + (m.cost || 0) + '"></div></div>';
     h += T('<div class="k-fld"><label>Satuan jual</label><div class="k-seg" id="mUnitSeg">') +
       '<button type="button" data-u="pcs" class="' + (K.isKg(m) ? '' : 'k-on') + '" onclick="Menu.unitTab(this)">Pcs</button>' +
-      '<button type="button" data-u="kg" class="' + (K.isKg(m) ? 'k-on' : '') + '" onclick="Menu.unitTab(this)">⚖️ Kg</button></div>' +
+      '<button type="button" data-u="kg" class="' + (K.isKg(m) ? 'k-on' : '') + '" onclick="Menu.unitTab(this)">' + KIcon.i('scale', 15) + 'Kg</button></div>' +
       T('<div class="k-small k-muted">Pilih <b>Kg</b> untuk produk timbangan — buah, sayur, daging, dll.</div></div>');
     h += '<div class="k-check"><input type="checkbox" id="mTrack"' + (m.track ? ' checked' : '') + ' onchange="document.getElementById(\'mStockBox\').style.display=this.checked?\'block\':\'none\'"><label for="mTrack">' + T('Lacak stok menu ini') + '</label></div>';
     var decForm = K.isKg(m) || (typeof Kasir !== 'undefined' && Kasir.hasUnits(m));
@@ -168,7 +168,7 @@ var Menu = {
   clearPhoto: function () {
     this._photo = '';
     var pv = document.getElementById('mPhotoPrev');
-    if (pv) pv.innerHTML = '📷 Belum ada foto';
+    if (pv) pv.innerHTML = KIcon.i('camera', 18) + T('Belum ada foto');
   },
   onPhoto: function (input) {
     var f = input.files && input.files[0];
@@ -208,7 +208,7 @@ var Menu = {
   cropSt: null, // {scale, cover, tx, ty} dalam piksel canvas 480
   openCrop: function (img) {
     this.cropImg = img;
-    var h = T('<h3 class="k-sheet-t">✂️ Atur Foto</h3>') +
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('scissors', 18) + T('Atur Foto') + '</h3>' +
       T('<div class="k-small k-muted" style="margin-bottom:10px">Geser & cubit fotonya biar pas, lalu ketuk <b>Potong</b>.</div>') +
       '<div style="display:flex;justify-content:center"><canvas id="kCropCv" width="480" height="480" ' +
       'style="width:min(76vw,330px);height:min(76vw,330px);border-radius:14px;background:#111;touch-action:none"></canvas></div>' +
@@ -216,7 +216,7 @@ var Menu = {
       T('<button class="k-btn k-ghost" onclick="Menu.cropCancel()">Batal</button>') +
       T('<button class="k-btn k-sec" onclick="Menu.cropZoom(0.8)" style="flex:0 0 52px">－</button>') +
       T('<button class="k-btn k-sec" onclick="Menu.cropZoom(1.25)" style="flex:0 0 52px">＋</button>') +
-      T('<button class="k-btn k-pri" onclick="Menu.cropOk()">✓ Potong</button></div>');
+      '<button class="k-btn k-pri" onclick="Menu.cropOk()">' + KIcon.i('check', 16) + T('Potong') + '</button></div>';
     UI.openModal(h);
     var cover = Math.max(480 / img.width, 480 / img.height);
     this.cropSt = { scale: cover, cover: cover,
@@ -453,14 +453,14 @@ var Menu = {
   /* ---------- kelola kategori ---------- */
   catMgr: function () {
     var D = KDB.data;
-    var h = T('<h3 class="k-sheet-t">⚙️ Kelola Kategori</h3>');
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('gear', 18) + T('Kelola Kategori') + '</h3>';
     for (var i = 0; i < D.cats.length; i++) {
       var c = D.cats[i];
       var n = D.menus.filter(function (m) { return m.cat === c; }).length;
       h += '<div class="k-li"><div class="k-tx"><div class="k-t1">' + K.esc(c) + '</div>' +
         '<div class="k-t2">' + n + T(' menu</div></div>') +
-        T('<button class="k-ico-btn" onclick="Menu.catRename(\'') + K.escQ(c) + T('\')">✏️</button> ') +
-        T('<button class="k-ico-btn" onclick="Menu.catDel(\'') + K.escQ(c) + T('\')">🗑️</button></div>');
+        '<button class="k-ico-btn" onclick="Menu.catRename(\'' + K.escQ(c) + '\')" aria-label="Ubah">' + KIcon.get('edit', 16) + '</button> ' +
+        '<button class="k-ico-btn" onclick="Menu.catDel(\'' + K.escQ(c) + '\')" aria-label="Hapus">' + KIcon.get('trash', 16) + '</button></div>';
     }
     h += T('<div class="k-fld" style="margin-top:12px"><label>Kategori baru</label>') +
       '<div class="k-frow"><input class="k-in" id="kNewCat" placeholder="cth: Dessert">' +

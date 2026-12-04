@@ -98,7 +98,7 @@ var App = {
     var safeLogo = K.safeImg(s.logo);
     var logo = safeLogo
       ? '<span class="k-head-logo"><img src="' + safeLogo + '" alt=""></span>'
-      : '<span class="k-head-logo k-head-logo-def">\u26a1</span>';
+      : '<span class="k-head-logo k-head-logo-def">' + KIcon.get('bolt', 20) + '</span>';
     var modeBadge = (typeof BizMode !== 'undefined') ? '<span class="k-head-mode">' + K.esc(BizMode.label()) + '</span>' : '';
     document.getElementById('kHeader').innerHTML =
       '<div class="k-head-row"><div class="k-head-brand">' + logo +
@@ -201,9 +201,9 @@ var App = {
       else if (this.page === 'set') html = AppSet.render();
       el.innerHTML = html;
     } catch (e) {
-      el.innerHTML = T('<div class="k-card"><h3>⚠️ Ups, ada galat</h3>') +
+      el.innerHTML = '<div class="k-card"><h3>' + KIcon.i('alert', 17) + T('Ups, ada galat') + '</h3>' +
         '<p class="k-small k-muted">' + K.esc(e.message) + '</p>' +
-        T('<button class="k-btn k-sec" onclick="App.rerender()">Coba lagi</button></div>');
+        '<button class="k-btn k-sec" onclick="App.rerender()">' + T('Coba lagi') + '</button></div>';
     }
     Kasir.renderCartBar();
     Kasir.bindPanel();
@@ -228,7 +228,8 @@ var App = {
     if (!es.length) h += '<p class="k-small k-muted">' + T('Belum ada karyawan aktif') + '</p>';
     for (var i = 0; i < es.length; i++) {
       var e = es[i], current = e.id === activeId;
-      var inner = '<span class="k-srow2-ico">' + K.esc(e.emoji || '👤') + '</span>' +
+      var avaHtml = (!e.emoji || e.emoji === '👤') ? KIcon.get('user', 20) : K.esc(e.emoji);
+      var inner = '<span class="k-srow2-ico">' + avaHtml + '</span>' +
         '<span class="k-srow2-main"><span class="k-srow2-t">' + K.esc(e.name) + '</span>' +
         '<span class="k-srow2-sub">' + K.esc(e.role || '') + '</span></span>' +
         (current ? '<span class="k-tag k-grn">' + T('Sedang bertugas') + '</span>' : '<span class="k-srow2-chev">›</span>');
@@ -313,8 +314,8 @@ var App = {
     this.pinBuf = '';
     var self = this;
     document.getElementById('kPage').innerHTML =
-      T('<div class="k-pinwrap"><div style="font-size:52px">☕</div>') +
-      T('<h3 style="margin:10px 0 0">OGKasir Terkunci</h3>') +
+      '<div class="k-pinwrap"><div class="k-pin-ico">' + KIcon.get('lock', 30) + '</div>' +
+      '<h3 style="margin:10px 0 0">' + T('OGKasir Terkunci') + '</h3>' +
       T('<div class="k-small k-muted">Masukkan PIN 6 digit</div>') +
       T('<div class="k-pin-dots" id="kPinDots"><span></span><span></span><span></span><span></span><span></span><span></span></div>') +
       '<div class="k-pinpad">' +

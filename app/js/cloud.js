@@ -352,7 +352,7 @@ var Cloud = {
   /* sheet pulihkan: isi device id + kode, cek -> dekripsi -> tampilkan info -> pulihkan */
   restoreSheet: function () {
     var dev = KDB.data.settings.cloudDevId || '';
-    var h = T('<h3 class="k-sheet-t">⬇️ Pulihkan dari Cloud</h3>') +
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('download', 18) + T('Pulihkan dari Cloud') + '</h3>' +
       '<div class="k-fld"><label>Device ID</label>' +
       '<input class="k-in" id="cDev" value="' + K.esc(dev) + '"></div>';
     h += '<div class="k-fld"><label>' + T('Kode pemulihan') + '</label>' +
@@ -441,9 +441,9 @@ var Cloud = {
     }
     var data = unwrapped.text;
     var dt = new Date(ts);
-    info.innerHTML = '<div class="k-okbox">' + T('Backup ditemukan') + (unwrapped.encrypted ? ' 🔒' : '') + '<br><span class="k-small">' +
+    info.innerHTML = '<div class="k-okbox"><span class="k-page-h">' + T('Backup ditemukan') + (unwrapped.encrypted ? ' ' + KIcon.i('lock', 14) : '') + '</span><br><span class="k-small">' +
       dt.toLocaleString('id-ID') + ' • ' + Math.round(data.length / 1024) + ' KB</span></div>' +
-      T('<button class="k-btn k-pri" id="cGo">⬇️ Pulihkan Sekarang</button>');
+      '<button class="k-btn k-pri" id="cGo">' + KIcon.i('download', 16) + T('Pulihkan Sekarang') + '</button>';
     document.getElementById('cGo').onclick = function () {
       UI.closeSheet();
       KDB.data.settings.cloudDevId = dev;

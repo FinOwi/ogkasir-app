@@ -10,12 +10,12 @@ var Stok = {
       '<div class="k-ss-item k-ss-warn"><span>' + T('Menipis') + '</span><b>' + Math.max(0, low.length - outCnt) + '</b></div>' +
       '<div class="k-ss-item k-ss-bad"><span>' + T('Habis') + '</span><b>' + outCnt + '</b></div></div>';
     if (low.length) {
-      h += T('<div class="k-alert">⚠️ <b>') + low.length + T(' menu stok menipis:</b> ') +
+      h += '<div class="k-alert">' + KIcon.i('alert', 16) + ' <b>' + low.length + T(' menu stok menipis:</b> ') +
         low.map(function (m) { return K.esc(m.name) + ' (' + K.fmtQty(m.stock, m.unit) + (K.isKg(m) ? ' kg' : ((m.unit && m.unit !== 'pcs') ? ' ' + K.esc(m.unit) : '')) + ')'; }).join(', ') + '</div>';
     }
-    h += T('<div class="k-card"><h3>📦 Stok Menu</h3>');
+    h += '<div class="k-card"><h3>' + KIcon.i('package', 17) + T('Stok Menu') + '</h3>';
     if (!tracked.length) {
-      h += UI.empty('📦', T('Belum ada stok dilacak'), T('Aktifkan "Lacak stok" saat tambah/ubah menu.'), '');
+      h += UI.empty('package', T('Belum ada stok dilacak'), T('Aktifkan "Lacak stok" saat tambah/ubah menu.'), '');
     } else {
       for (var i = 0; i < tracked.length; i++) {
         var m = tracked[i];
@@ -42,7 +42,7 @@ var Stok = {
     }
     h += '</div>';
     // riwayat stok
-    h += T('<div class="k-card"><h3>🕘 Riwayat Stok</h3>');
+    h += '<div class="k-card"><h3>' + KIcon.i('clock', 17) + T('Riwayat Stok') + '</h3>';
     var log = D.stockLog.slice(0, 30);
     if (!log.length) h += T('<div class="k-small k-muted">Belum ada perubahan stok.</div>');
     for (var j = 0; j < log.length; j++) {
@@ -69,7 +69,7 @@ var Stok = {
     var kg = K.isKg(m) || (typeof Kasir !== 'undefined' && Kasir.hasUnits(m)) ||
       (!!m.unit && m.unit !== 'pcs' && m.unit !== 'kg');
     var uLbl = K.isKg(m) ? ' kg' : ((m.unit && m.unit !== 'pcs') ? ' ' + K.esc(m.unit) : '');
-    var h = T('<h3 class="k-sheet-t">📦 ') + K.esc(m.name) + '</h3>' +
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('package', 18) + K.esc(m.name) + '</h3>' +
       T('<div class="k-small k-muted" style="margin-bottom:10px">Stok saat ini: <b>') + K.fmtQty(m.stock, m.unit) + uLbl + '</b>' +
       (Kasir.hasUnits(m) ? ' (' + T('satuan dasar') + ')' : '') + '</div>' +
       '<div class="k-seg" id="kAdjSeg">' +

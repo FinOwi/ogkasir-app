@@ -49,8 +49,8 @@ var Printer = {
     } catch (e) {}
     if (!this.hasBridge()) return T('<span class="k-muted">Tidak tersedia di perangkat ini</span>');
     if (this.connected && this.name)
-      return T('🟢 Terhubung: <b>') + K.esc(this.name) + '</b>';
-    return T('⚪ Belum terhubung');
+      return '<span class="k-dot k-dot-on"></span>' + T('Terhubung: ') + '<b>' + K.esc(this.name) + '</b>';
+    return '<span class="k-dot"></span>' + T('Belum terhubung');
   },
 
   ensurePerm: function (cb) {
@@ -82,16 +82,16 @@ var Printer = {
   showPicker: function () {
     var list = [];
     try { list = JSON.parse(OGKasirPrinter.listPrinters() || '[]'); } catch (e) {}
-    var h = T('<h3 class="k-sheet-t">🖨️ Pilih Printer</h3>');
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('printer', 18) + T('Pilih Printer') + '</h3>';
     if (!list.length) {
       h += T('<p class="k-muted" style="font-size:14px;line-height:1.7">Belum ada perangkat ter-pairing.<br>') +
         T('Pairing dulu printer thermal-mu di <b>Pengaturan Bluetooth HP</b>, lalu buka lagi menu ini.</p>') +
-        T('<div class="k-btn-row"><button class="k-btn k-sec" onclick="try{OGKasirPrinter.openBtSettings()}catch(e){}">⚙️ Buka Bluetooth HP</button></div>');
+        '<div class="k-btn-row"><button class="k-btn k-sec" onclick="try{OGKasirPrinter.openBtSettings()}catch(e){}">' + KIcon.i('sliders', 16) + T('Buka Bluetooth HP') + '</button></div>';
     } else {
       for (var i = 0; i < list.length; i++) {
-        h += '<button class="k-btn k-sec" style="margin-bottom:8px;text-align:left" onclick="Printer.connect(\'' +
-          K.escQ(list[i].mac) + T('\')">🖨️ <b>') + K.esc(list[i].name) + '</b>' +
-          '<br><span class="k-small k-muted">' + K.esc(list[i].mac) + '</span></button>';
+        h += '<button class="k-btn k-sec" style="margin-bottom:8px;text-align:left;justify-content:flex-start" onclick="Printer.connect(\'' +
+          K.escQ(list[i].mac) + '\')">' + KIcon.i('printer', 17) + '<span><b>' + K.esc(list[i].name) + '</b>' +
+          '<br><span class="k-small k-muted">' + K.esc(list[i].mac) + '</span></span></button>';
       }
     }
     h += T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">Tutup</button></div>');
@@ -115,11 +115,11 @@ var Printer = {
     try { s = KDB.data.settings || {}; } catch (e) {}
     var ip = s.printerWifiIp || '';
     var port = s.printerWifiPort || 9100;
-    var h = T('<h3 class="k-sheet-t">🛜 Printer WiFi</h3>') +
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('wifi', 18) + T('Printer WiFi') + '</h3>' +
       T('<p class="k-muted" style="font-size:14px;line-height:1.7">Pastikan printer & HP terhubung ke <b>WiFi yang sama</b>. Cek IP di struk konfigurasi printer (biasanya 192.168.x.x).</p>') +
       T('<div class="k-fld"><label>IP Printer</label><input class="k-in" id="wIp" inputmode="decimal" placeholder="192.168.1.50" value="') + K.esc(ip) + '"></div>' +
       T('<div class="k-fld"><label>Port</label><input class="k-in" id="wPort" inputmode="numeric" placeholder="9100" value="') + K.esc(String(port)) + '"></div>' +
-      T('<div class="k-btn-row"><button class="k-btn k-pri" onclick="Printer.connectWifi()">🔌 Hubungkan</button>') +
+      '<div class="k-btn-row"><button class="k-btn k-pri" onclick="Printer.connectWifi()">' + KIcon.i('plug', 16) + T('Hubungkan') + '</button>' +
       T('<button class="k-btn k-ghost" onclick="UI.closeSheet()">Batal</button></div>');
     UI.openSheet(h);
   },
@@ -163,14 +163,14 @@ var Printer = {
         KDB.save();
       } catch (e) {}
       if (!this._silent) {
-        UI.toast(T('✅ Terhubung: ') + this.name);
+        UI.toast(T('Terhubung: ') + this.name);
         UI.closeSheet();
       }
     } else {
       this.name = '';
       this.mac = '';
       this.type = '';
-      if (!this._silent) UI.toast(T('❌ Gagal terhubung ke printer'));
+      if (!this._silent) UI.toast(T('Gagal terhubung ke printer'));
     }
     this._silent = false;
     this._pendingMac = '';
@@ -275,13 +275,13 @@ var Printer = {
   printStruk: function (tx) {
     if (!tx) return;
     if (!this.hasBridge()) { UI.toast(T('Printer tidak didukung di perangkat ini')); return; }
-    if (!this.connected) { UI.toast(T('Hubungkan printer dulu di Pengaturan → Printer 🖨️')); return; }
+    if (!this.connected) { UI.toast(T('Hubungkan printer dulu di Pengaturan → Printer')); return; }
     var self = this;
     var done = function (ok) {
-      if (ok) UI.toast(T('🖨️ Struk dikirim ke printer'));
+      if (ok) UI.toast(T('Struk dikirim ke printer'));
       else {
         self.connected = false;
-        UI.toast(T('❌ Gagal mencetak — cek printer lalu hubungkan ulang'));
+        UI.toast(T('Gagal mencetak — cek printer lalu hubungkan ulang'));
         try { if (App.page === 'set') App.rerender(); } catch (e) {}
       }
     };
@@ -290,24 +290,24 @@ var Printer = {
       this.logoB64(function (b64) {
         var ok = false;
         try { ok = b64 ? OGKasirPrinter.printWithLogo(b64, text) : OGKasirPrinter.printText(text); }
-        catch (e) { UI.toast(T('❌ Gagal mencetak')); return; }
+        catch (e) { UI.toast(T('Gagal mencetak')); return; }
         done(ok);
       });
     } else {
       var ok2 = false;
-      try { ok2 = OGKasirPrinter.printText(text); } catch (e) { UI.toast(T('❌ Gagal mencetak')); return; }
+      try { ok2 = OGKasirPrinter.printText(text); } catch (e) { UI.toast(T('Gagal mencetak')); return; }
       done(ok2);
     }
   },
 
   testPrint: function () {
     if (!this.hasBridge()) { UI.toast(T('Printer tidak didukung di perangkat ini')); return; }
-    if (!this.connected) { UI.toast(T('Hubungkan printer dulu, bro 🖨️')); return; }
+    if (!this.connected) { UI.toast(T('Hubungkan printer dulu, bro')); return; }
     try {
       var ok = OGKasirPrinter.printTest();
-      UI.toast(ok ? T('🖨️ Test print dikirim') : T('❌ Gagal — cek printer'));
+      UI.toast(ok ? T('Test print dikirim') : T('Gagal — cek printer'));
       if (!ok) this.connected = false;
-    } catch (e) { UI.toast(T('❌ Gagal test print')); }
+    } catch (e) { UI.toast(T('Gagal test print')); }
   },
 
   /* pratinjau teks persis seperti yang dikirim ke printer — tanpa butuh printer fisik */
@@ -323,7 +323,7 @@ var Printer = {
         '<div class="k-small k-muted" style="margin-top:6px">' + T('Logo toko — dicetak hitam-putih seperti ini, di bagian atas struk.') + '</div></div>';
     }
     UI.openModal(
-      T('<h3 class="k-sheet-t">👁️ Pratinjau Struk Printer</h3>') +
+      '<h3 class="k-sheet-t">' + KIcon.i('eye', 18) + T('Pratinjau Struk Printer') + '</h3>' +
       logoHtml +
       '<pre style="background:#141414;color:#f5f5f5;padding:12px;border-radius:10px;font-size:12px;line-height:1.5;white-space:pre-wrap;font-family:monospace">' +
       K.esc(txt) + '</pre>' +

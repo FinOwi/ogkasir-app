@@ -113,8 +113,9 @@ var Kasir = {
   activeCashierChipHtml: function () {
     var e = (typeof KDB !== 'undefined' && KDB.activeEmployee) ? KDB.activeEmployee() : null;
     if (!e) return '';
+    var ava = (e.emoji && e.emoji !== '👤') ? K.esc(e.emoji) : KIcon.get('user', 18);
     return '<button class="k-cashier-chip" onclick="App.switchCashierSheet()" aria-label="' + T('Ganti Kasir') + '">' +
-      '<span class="k-cashier-ava">' + K.esc(e.emoji || '👤') + '</span>' +
+      '<span class="k-cashier-ava">' + ava + '</span>' +
       '<span class="k-cashier-main"><b>' + K.esc(e.name) + '</b><small>' +
       K.esc(e.role || '') + (e.role ? ' • ' : '') + T('Sedang bertugas') + '</small></span>' +
       '<span class="k-cashier-act">' + T('Ganti Kasir') + '</span></button>';
@@ -148,7 +149,7 @@ var Kasir = {
   panelHtml: function () {
     var h = this.cartHtml('panel');
     if (h !== null) return h;
-    return T('<h3 class="k-sheet-t">🛒 Keranjang</h3>') + UI.empty('🛒', T('Keranjang masih kosong'), '', '');
+    return '<h3 class="k-sheet-t">' + KIcon.i('cart', 18) + T('Keranjang') + '</h3>' + UI.empty('cart', T('Keranjang masih kosong'), '', '');
   },
   renderPanel: function () {
     /* D-02 (audit putaran 2, 7 Nov 2026): tangkap input panel SEBELUM
@@ -204,9 +205,9 @@ var Kasir = {
     var cats = ['Semua'].concat(D.cats); // kanonis
     var nTag = this.unpaidList().length;
     var h = this.activeCashierChipHtml() + '<div class="k-seg" style="margin-bottom:10px">' +
-      '<button class="' + (this.mode === 'kasir' ? 'k-on' : '') + T('" onclick="Kasir.setMode(\'kasir\')">🧾 Kasir</button>') +
-      '<button class="' + (this.mode === 'riwayat' ? 'k-on' : '') + T('" onclick="Kasir.setMode(\'riwayat\')">🕘 Riwayat</button>') +
-      '<button class="' + (this.mode === 'tagihan' ? 'k-on' : '') + T('" onclick="Kasir.setMode(\'tagihan\')">⏳ Tagihan') + (nTag ? ' (' + nTag + ')' : '') + '</button></div>';
+      '<button class="' + (this.mode === 'kasir' ? 'k-on' : '') + '" onclick="Kasir.setMode(\'kasir\')">' + KIcon.i('register', 15) + T('Kasir') + '</button>' +
+      '<button class="' + (this.mode === 'riwayat' ? 'k-on' : '') + '" onclick="Kasir.setMode(\'riwayat\')">' + KIcon.i('clock', 15) + T('Riwayat') + '</button>' +
+      '<button class="' + (this.mode === 'tagihan' ? 'k-on' : '') + '" onclick="Kasir.setMode(\'tagihan\')">' + KIcon.i('hourglass', 15) + T('Tagihan') + (nTag ? ' (' + nTag + ')' : '') + '</button></div>';
     if (this.mode === 'riwayat') { h += this.riwayatHtml(); return h; }
     if (this.mode === 'tagihan') { h += this.tagihanHtml(); return h; }
     var splitAt = h.length; // titik pisah chip+seg dari isi mode kasir (untuk panel tablet)
@@ -228,7 +229,7 @@ var Kasir = {
     }
     var list = this.filteredMenus();
     if (!list.length) {
-      h += '</div>' + UI.empty('🍽️', this.q ? T('Produk tidak ditemukan') : T('Belum ada menu'),
+      h += '</div>' + UI.empty('utensils', this.q ? T('Produk tidak ditemukan') : T('Belum ada menu'),
         this.q ? T('Coba kata kunci lain atau hapus pencarian.') : T('Tambah menu dulu di tab Menu, bro.'), '');
       return this._kasirWrap(h, splitAt);
     }
@@ -366,7 +367,7 @@ var Kasir = {
       var u = m.units[i];
       opts.push({ name: u.name, factor: u.factor, price: u.price > 0 ? u.price : Math.round(m.price * u.factor), label: u.name });
     }
-    var h = T('<h3 class="k-sheet-t">📐 ') + K.esc(m.name) + '</h3>';
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('ruler', 18) + K.esc(m.name) + '</h3>';
     h += '<div class="k-small k-muted" style="margin-bottom:10px">' + T('Stok tercatat dalam satuan dasar') +
       ': <b>' + this.fmtQtyAny(m.stock, m.unit) + ' ' + K.esc(base) + '</b> — ' + T('pilih satuan jualnya') + '</div>';
     h += '<div class="k-unitlist">';
@@ -383,7 +384,7 @@ var Kasir = {
       '<input class="k-in" id="kUnitQty" type="text" inputmode="decimal" value="' + this.fmtQtyAny(curQ, 'kg') + '"></div>';
     h += T('<div class="k-total-row k-grand"><span>Total</span><span class="k-money" id="kUnitTotal">') + K.rp(0) + '</span></div>';
     h += T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="Kasir.unitCancel()">Batal</button>') +
-      T('<button class="k-btn k-pri" onclick="Kasir.unitOk()">✓ Masuk Keranjang</button></div>');
+      '<button class="k-btn k-pri" onclick="Kasir.unitOk()">' + KIcon.i('check', 16) + T('Masuk Keranjang') + '</button></div>';
     UI.openSheet(h);
     var self = this;
     document.getElementById('kUnitQty').oninput = function () { self.unitRecalc(); };
@@ -604,7 +605,7 @@ var Kasir = {
     this._wId = id;
     this._wFrom = fromCart ? 'cart' : 'grid';
     var cur = this.cart[id] || 0;
-    var h = T('<h3 class="k-sheet-t">⚖️ ') + K.esc(m.name) + '</h3>';
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('scale', 18) + K.esc(m.name) + '</h3>';
     h += '<div class="k-small k-muted" style="margin-bottom:10px">' + K.rp(m.price) + '/kg' +
       (m.track ? ' • ' + T('Stok: ') + K.fmtQty(m.stock, 'kg') + ' kg' : '') + '</div>';
     h += T('<div class="k-fld"><label>Berat (kg)</label>') +
@@ -615,7 +616,7 @@ var Kasir = {
       }).join('') + '</div>';
     h += T('<div class="k-total-row k-grand"><span>Total</span><span class="k-money" id="kWeightTotal">') + K.rp(0) + '</span></div>';
     h += T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="Kasir.weightCancel()">Batal</button>') +
-      T('<button class="k-btn k-pri" onclick="Kasir.weightOk(\'') + K.escQ(id) + T('\')">✓ Masuk Keranjang</button></div>');
+      '<button class="k-btn k-pri" onclick="Kasir.weightOk(\'' + K.escQ(id) + '\')">' + KIcon.i('check', 16) + T('Masuk Keranjang') + '</button></div>';
     UI.openSheet(h);
     var self = this;
     document.getElementById('kWeight').oninput = function () { self.weightRecalc(); };
@@ -680,12 +681,12 @@ var Kasir = {
     var nTxt = String(Math.round(n * 100) / 100).replace('.', ',');
     /* Mode Jasa: keranjang kasir BUKAN transaksi tunai — jadi Order (DP & pelunasan di Order) */
     if (!this._editingTagId && typeof BizMode !== 'undefined' && BizMode.id() === 'jasa' && typeof Order !== 'undefined') {
-      w.innerHTML = '<button class="k-cartbar" onclick="Order.openCheckout()"><span>🧾 ' + T('Buat Order') +
-        '</span><span>' + K.rp(this.cartTotal()) + T(' →</span></button>');
+      w.innerHTML = '<button class="k-cartbar" onclick="Order.openCheckout()"><span>' + KIcon.i('receipt', 18) + T('Buat Order') +
+        '</span><span>' + K.rp(this.cartTotal()) + ' →</span></button>';
       return;
     }
-    w.innerHTML = T('<button class="k-cartbar" onclick="Kasir.cartBarTap()">') +
-      (this._editingTagId ? T('<span>✏️ ') : T('<span>🛒 ')) + nTxt + ' item</span><span>' + K.rp(this.cartTotal()) + T(' →</span></button>');
+    w.innerHTML = '<button class="k-cartbar" onclick="Kasir.cartBarTap()"><span>' +
+      (this._editingTagId ? KIcon.i('edit', 18) : KIcon.i('cart', 18)) + nTxt + ' item</span><span>' + K.rp(this.cartTotal()) + ' →</span></button>';
   },
 
   chQty: function (id, d) {
@@ -747,8 +748,8 @@ var Kasir = {
     var cntN = this.cartCount();
     var cntTxt = String(Math.round(cntN * 100) / 100).replace('.', ',');
     var h = '<div class="k-cart-head">' +
-      (editing ? T('<h3 class="k-sheet-t">✏️ Tambah Pesanan #') + K.pad(etx.no, 4) + '</h3>'
-               : T('<h3 class="k-sheet-t">🛒 Keranjang') + ' <span class="k-cart-cnt">' + cntTxt + '</span></h3>') +
+      (editing ? '<h3 class="k-sheet-t">' + KIcon.i('edit', 18) + T('Tambah Pesanan #') + K.pad(etx.no, 4) + '</h3>'
+               : '<h3 class="k-sheet-t">' + KIcon.i('cart', 18) + T('Keranjang') + ' <span class="k-cart-cnt">' + cntTxt + '</span></h3>') +
       (!editing ? '<button type="button" class="k-cart-clr" onclick="Kasir.clearCart()">' + T('Kosongkan') + '</button>' : '') +
       '</div><div class="k-cart-items">';
     for (var i = 0; i < ids.length; i++) {
@@ -775,14 +776,14 @@ var Kasir = {
         '<div class="k-t2">' + K.rp(up) + (udef ? '/' + K.esc(un) + ' × ' : (kg ? '/kg × ' : ' × ')) + qTxt + packAnno + ' = <b class="k-money">' + K.rp(up * qDisp) + '</b>' +
         (ws ? ' <span style="color:var(--green)">' + (bang ? T('Harga proyek aktif') : T('Harga grosir aktif')) + '</span>' : '') +
         (udef ? ' <a style="color:var(--brand);cursor:pointer" onclick="Kasir.unitSheet(\'' + K.escQ(m.id) + '\',1)">' + T('ganti satuan') + '</a>' : '') + '</div>' +
-        '<button type="button" class="k-note-tog" onclick="Kasir.toggleNote(\'' + K.escQ(m.id) + '\')">📝 ' +
+        '<button type="button" class="k-note-tog" onclick="Kasir.toggleNote(\'' + K.escQ(m.id) + '\')">' + KIcon.i('note', 13) +
         (noteVal ? K.esc(noteVal.slice(0, 28)) + (noteVal.length > 28 ? '…' : '') : T('Catatan')) + '</button></div>' +
         (udef
           ? T('<div class="k-step"><button onclick="Kasir.chQty(\'') + K.escQ(m.id) + T('\',-1)">−</button>') +
             '<span class="k-q">' + this.fmtQtyAny(qDisp, un) + '</span>' +
             T('<button onclick="Kasir.chQty(\'') + K.escQ(m.id) + '\',1)">+</button></div>'
           : (kg
-            ? '<div class="k-step"><button style="min-width:70px" onclick="Kasir.weightModal(\'' + K.escQ(m.id) + '\',1)">⚖️ ' + T('Ubah') + '</button></div>'
+            ? '<div class="k-step"><button style="min-width:74px" onclick="Kasir.weightModal(\'' + K.escQ(m.id) + '\',1)">' + KIcon.i('scale', 14) + T('Ubah') + '</button></div>'
             : T('<div class="k-step"><button onclick="Kasir.chQty(\'') + K.escQ(m.id) + T('\',-1)">−</button>') +
               '<span class="k-q">' + q + '</span>' +
               T('<button onclick="Kasir.chQty(\'') + K.escQ(m.id) + '\',1)">+</button></div>')) +
@@ -799,7 +800,7 @@ var Kasir = {
       for (var oi = 0; oi < this._editOrphans.length; oi++) {
         var oit = this._editOrphans[oi];
         orphSub += (oit.price || 0) * (oit.qty || 0);
-        h += '<div class="k-li"><div class="k-emo">⚠️</div>' +
+        h += '<div class="k-li"><div class="k-emo">' + KIcon.get('alert', 20) + '</div>' +
           '<div class="k-tx"><div class="k-t1">' + K.esc(oit.name) + '</div>' +
           '<div class="k-t2">' + K.rp(oit.price) + ' × ' + oit.qty + ' = <b>' + K.rp((oit.price || 0) * (oit.qty || 0)) + '</b></div>' +
           '<div class="k-t2" style="color:var(--gold)">' + T('Menu sudah dihapus — item tetap dihitung di tagihan ini') + '</div></div></div>';
@@ -820,17 +821,17 @@ var Kasir = {
         T('<input class="k-in" id="kCust" placeholder="cth: Meja 3, Bang Joko" value="') + K.esc(etx.customer || '') + '"></div></div>';
     } else if (!jasaPanel) {
       h += T('<div class="k-fld"><label>Metode pembayaran</label><div class="k-paygrid k-paygrid-5">') +
-        this.payBtn('Tunai', '💵') + this.payBtn('QRIS', '📱') +
-        this.payBtn('Transfer', '🏦') + this.payBtn('E-Wallet', '👛') +
-        this.payBtn('Belum Dibayar', '📝') + '</div></div>';
+        this.payBtn('Tunai', 'banknote') + this.payBtn('QRIS', 'qr') +
+        this.payBtn('Transfer', 'bank') + this.payBtn('E-Wallet', 'wallet') +
+        this.payBtn('Belum Dibayar', 'note') + '</div></div>';
       var isTag = this.payMethod === 'Belum Dibayar';
       if (!this._billType) this._billType = this.billDefaultType();
       var bt = this._billType;
       if (isTag) {
         /* pemilih dua versi bon: Bon Meja (kunjungan) vs Piutang Bertempo */
         h += '<div class="k-fld"><label>' + T('Jenis bon') + '</label><div class="k-seg">' +
-          '<button class="' + (bt === 'kunjungan' ? 'k-on' : '') + '" onclick="Kasir.setBillType(\'kunjungan\')">🪑 ' + T('Bon Meja') + '</button>' +
-          '<button class="' + (bt === 'tempo' ? 'k-on' : '') + '" onclick="Kasir.setBillType(\'tempo\')">⏳ ' + T('Piutang Bertempo') + '</button></div></div>';
+          '<button class="' + (bt === 'kunjungan' ? 'k-on' : '') + '" onclick="Kasir.setBillType(\'kunjungan\')">' + KIcon.i('table', 15) + T('Bon Meja') + '</button>' +
+          '<button class="' + (bt === 'tempo' ? 'k-on' : '') + '" onclick="Kasir.setBillType(\'tempo\')">' + KIcon.i('hourglass', 15) + T('Piutang Bertempo') + '</button></div></div>';
       }
       if (isTag && bt === 'kunjungan') {
         /* Bon Meja: identitas fleksibel — nomor meja ATAU nama (salah satu cukup), tanpa tempo/proyek */
@@ -869,18 +870,18 @@ var Kasir = {
       /* Panel permanen tidak butuh tombol Tutup (tidak ada yang ditutup);
          tombol utama & handler-nya fragmen yang sama persis dgn sheet. */
       h += '<div class="k-btn-row">' + (editing
-        ? T('<button class="k-btn k-pri" onclick="Kasir.saveEdit()">💾 Simpan Perubahan</button></div></div>')
+        ? '<button class="k-btn k-pri" onclick="Kasir.saveEdit()">' + KIcon.i('save', 16) + T('Simpan Perubahan') + '</button></div></div>'
         : (jasaPanel
           /* D-03: mode Jasa di panel = Buat Order, BUKAN Bayar tunai */
-          ? T('<button class="k-btn k-pri" onclick="Order.openCheckout()">🧾 Buat Order</button></div></div>')
-          : '<button class="k-btn k-pri" id="kPayBtn" onclick="Kasir.pay()">' + (this.payMethod === 'Belum Dibayar' ? T('📝 Simpan Tagihan') : T('💰 Bayar') + ' ' + K.rp(sub)) + '</button></div></div>'));
+          ? '<button class="k-btn k-pri" onclick="Order.openCheckout()">' + KIcon.i('receipt', 16) + T('Buat Order') + '</button></div></div>'
+          : '<button class="k-btn k-pri" id="kPayBtn" onclick="Kasir.pay()">' + (this.payMethod === 'Belum Dibayar' ? KIcon.i('note', 16) + T('Simpan Tagihan') : KIcon.i('banknote', 16) + T('Bayar') + ' ' + K.rp(sub)) + '</button></div></div>'));
       return h;
     }
     h += editing
       ? T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">Tutup</button>') +
-        T('<button class="k-btn k-pri" onclick="Kasir.saveEdit()">💾 Simpan Perubahan</button></div></div>')
+        '<button class="k-btn k-pri" onclick="Kasir.saveEdit()">' + KIcon.i('save', 16) + T('Simpan Perubahan') + '</button></div></div>'
       : T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">Tutup</button>') +
-        '<button class="k-btn k-pri" id="kPayBtn" onclick="Kasir.pay()">' + (this.payMethod === 'Belum Dibayar' ? T('📝 Simpan Tagihan') : T('💰 Bayar') + ' ' + K.rp(sub)) + '</button></div></div>';
+        '<button class="k-btn k-pri" id="kPayBtn" onclick="Kasir.pay()">' + (this.payMethod === 'Belum Dibayar' ? KIcon.i('note', 16) + T('Simpan Tagihan') : KIcon.i('banknote', 16) + T('Bayar') + ' ' + K.rp(sub)) + '</button></div></div>';
     return h;
   },
 
@@ -920,9 +921,9 @@ var Kasir = {
     this.openCart();
   },
 
-  payBtn: function (name, emoji) {
+  payBtn: function (name, icon) {
     return '<button class="k-pay' + (this.payMethod === name ? ' k-on' : '') +
-      T('" onclick="Kasir.setPay(\'') + name + '\')"><span class="k-pe">' + emoji + '</span>' + I18N.payName(name) + '</button>';
+      '" onclick="Kasir.setPay(\'' + name + '\')"><span class="k-pe">' + KIcon.get(icon, 20) + '</span>' + I18N.payName(name) + '</button>';
   },
   setPay: function (name) {
     this.payMethod = name;
@@ -977,7 +978,7 @@ var Kasir = {
     var gv = document.getElementById('kGrandView');
     if (gv) gv.textContent = K.rp(c.total);
     var pb = document.getElementById('kPayBtn');
-    if (pb && this.payMethod !== 'Belum Dibayar') pb.textContent = T('💰 Bayar') + ' ' + K.rp(c.total);
+    if (pb && this.payMethod !== 'Belum Dibayar') pb.innerHTML = KIcon.i('banknote', 16) + T('Bayar') + ' ' + K.rp(c.total);
     var cr = document.getElementById('kChangeRow');
     var cl = document.getElementById('kChangeLbl');
     var cv = document.getElementById('kChangeView');
@@ -1157,7 +1158,7 @@ var Kasir = {
     var s = KDB.data.settings;
     var unpaid = this.isUnpaid(tx);
     var h = '<div class="k-struk-banner ' + (unpaid ? 'k-sb-warn' : 'k-sb-ok') + '">' +
-      '<div class="k-sb-title">' + (unpaid ? T('⏳ Tagihan Tersimpan') : T('✅ Pembayaran Berhasil')) + '</div>' +
+      '<div class="k-sb-title">' + (unpaid ? KIcon.i('hourglass', 18) + T('Tagihan Tersimpan') : KIcon.i('check', 18) + T('Pembayaran Berhasil')) + '</div>' +
       '<div class="k-sb-total k-money">' + K.rp(tx.total) + '</div>' +
       (!unpaid && tx.pay === 'Tunai' ? '<div class="k-sb-change">' + T('Kembalian') + ': <b class="k-money">' + K.rp(tx.change) + '</b></div>' : '') +
       '</div><div class="k-card k-struk-card">';
@@ -1179,7 +1180,7 @@ var Kasir = {
       var hunit = !hkg && it.unit && it.unit !== 'pcs';
       h += '<div>' + (hkg ? K.fmtQty(it.qty, 'kg') + ' kg x ' : (hunit ? this.fmtQtyAny(it.qty, it.unit) + ' ' + K.esc(it.unit) + ' x ' : it.qty + 'x ')) + K.esc(it.name) + (it.ws ? ' <span class="k-tag k-grn">' + (tx.mode === 'bangunan' ? T('PROYEK') : T('GROSIR')) + '</span>' : '') + '</div>' +
         '<div class="k-srow"><span>&nbsp;&nbsp;@' + K.rp(it.price) + (hkg ? '/kg' : (hunit ? '/' + K.esc(it.unit) : '')) + '</span><span>' + K.rp(it.price * it.qty) + '</span></div>';
-      if (it.note) h += '<div class="k-snote">📝 ' + K.esc(it.note) + '</div>';
+      if (it.note) h += '<div class="k-snote">' + KIcon.i('note', 12) + K.esc(it.note) + '</div>';
     }
     h += '<hr><div class="k-srow"><span>Subtotal</span><span>' + K.rp(tx.sub) + '</span></div>';
     if (tx.disc > 0) h += T('<div class="k-srow"><span>Diskon</span><span>-') + K.rp(tx.disc) + '</span></div>';
@@ -1193,9 +1194,9 @@ var Kasir = {
       if (tx.pay === 'Tunai') h += T('<div class="k-srow"><span>Kembalian</span><span>') + K.rp(tx.change) + '</span></div>';
     }
     h += '<hr><div class="k-c">' + K.esc(s.foot || T('Terima kasih!')) + '</div></div></div>';
-    h += T('<div class="k-btn-row"><button class="k-btn k-sec" onclick="Kasir.shareStruk()">📤 Bagikan Struk</button>') +
-      T('<button class="k-btn k-sec" onclick="Printer.printStruk(Kasir.lastTx)">🖨️ Cetak</button>') +
-      T('<button class="k-btn k-pri" onclick="Kasir.baru()">+ Transaksi Baru</button></div>');
+    h += '<div class="k-btn-row"><button class="k-btn k-sec" onclick="Kasir.shareStruk()">' + KIcon.i('share', 16) + T('Bagikan Struk') + '</button>' +
+      '<button class="k-btn k-sec" onclick="Printer.printStruk(Kasir.lastTx)">' + KIcon.i('printer', 16) + T('Cetak') + '</button>' +
+      '<button class="k-btn k-pri" onclick="Kasir.baru()">' + KIcon.i('plus', 16) + T('Transaksi Baru') + '</button></div>';
     return h;
   },
   shareStruk: function () {
@@ -1210,8 +1211,8 @@ var Kasir = {
     var meja = this.billList('kunjungan');
     var tempo = this.billList('tempo');
     var h = '<div class="k-seg" style="margin-bottom:10px">' +
-      '<button class="' + (tab === 'meja' ? 'k-on' : '') + '" onclick="Kasir.setBillTab(\'meja\')">🪑 ' + T('Bon Meja') + (meja.length ? ' (' + meja.length + ')' : '') + '</button>' +
-      '<button class="' + (tab === 'tempo' ? 'k-on' : '') + '" onclick="Kasir.setBillTab(\'tempo\')">⏳ ' + T('Piutang Bertempo') + (tempo.length ? ' (' + tempo.length + ')' : '') + '</button></div>';
+      '<button class="' + (tab === 'meja' ? 'k-on' : '') + '" onclick="Kasir.setBillTab(\'meja\')">' + KIcon.i('table', 15) + T('Bon Meja') + (meja.length ? ' (' + meja.length + ')' : '') + '</button>' +
+      '<button class="' + (tab === 'tempo' ? 'k-on' : '') + '" onclick="Kasir.setBillTab(\'tempo\')">' + KIcon.i('hourglass', 15) + T('Piutang Bertempo') + (tempo.length ? ' (' + tempo.length + ')' : '') + '</button></div>';
     return h + (tab === 'meja' ? this.bonMejaHtml(meja) : this.bonTempoHtml(tempo));
   },
 
@@ -1251,7 +1252,7 @@ var Kasir = {
   },
   bonMejaListHtml: function (list) {
     var self = this;
-    if (!list.length) return UI.empty('🪑', T('Belum ada Bon Meja terbuka'), T('Pelanggan yang pesan dulu dan bayar pas mau pulang muncul di sini, terurut per meja.'), '');
+    if (!list.length) return UI.empty('table', T('Belum ada Bon Meja terbuka'), T('Pelanggan yang pesan dulu dan bayar pas mau pulang muncul di sini, terurut per meja.'), '');
     var q = (this._billQ || '').trim().toLowerCase();
     var view = list;
     if (q) {
@@ -1260,12 +1261,12 @@ var Kasir = {
           String(t.customer || '').toLowerCase().indexOf(q) >= 0 ||
           String(t.table || '').toLowerCase().indexOf(q) >= 0;
       });
-      if (!view.length) return UI.empty('🔍', T('Tidak ada tab yang cocok'), T('Coba kata kunci lain — cari dari nomor meja atau nama pelanggan.'), '');
+      if (!view.length) return UI.empty('search', T('Tidak ada tab yang cocok'), T('Coba kata kunci lain — cari dari nomor meja atau nama pelanggan.'), '');
     }
     var tot = 0, i;
     for (i = 0; i < list.length; i++) tot += list[i].total;
     var h = '<div class="k-card" style="margin-bottom:10px;border-color:var(--gold)">' +
-      '<div class="k-row"><div><b>🪑 ' + T('Total tab terbuka') + '</b><div class="k-small k-muted">' + list.length + ' ' + T('tab belum ditutup') + '</div></div>' +
+      '<div class="k-row"><div><b class="k-page-h">' + KIcon.i('table', 16) + T('Total tab terbuka') + '</b><div class="k-small k-muted">' + list.length + ' ' + T('tab belum ditutup') + '</div></div>' +
       '<div class="k-money">' + K.rp(tot) + '</div></div></div>';
     var cardHtml = function (t) {
       return '<div class="k-card" style="margin-bottom:8px;border-color:var(--gold)"><div class="k-row">' +
@@ -1274,8 +1275,8 @@ var Kasir = {
         '<div class="k-small k-muted">#' + K.pad(t.no, 4) + ' • ' + K.fmtTime(t.at) + ' • ' + self.itemsSummary(t) + (t.disc > 0 ? T(' • disc ') + K.rp(t.disc) : '') + '</div>' +
         '</div>' +
         '<div style="text-align:right"><div class="k-money">' + K.rp(t.total) + '</div>' +
-        '<button class="k-btn k-pri" style="margin-top:6px;padding:8px 16px;font-size:14px" onclick="event.stopPropagation();Kasir.bayarTagihan(\'' + K.escQ(t.id) + '\')">💰 ' + T('Bayar & Tutup') + '</button>' +
-        '<div style="margin-top:6px"><button class="k-btn k-sec" style="padding:6px 12px;font-size:13px" onclick="event.stopPropagation();Kasir.tambahPesanan(\'' + K.escQ(t.id) + '\')">➕ ' + T('Tambah') + '</button></div>' +
+        '<button class="k-btn k-pri" style="margin-top:6px;padding:8px 16px;font-size:14px" onclick="event.stopPropagation();Kasir.bayarTagihan(\'' + K.escQ(t.id) + '\')">' + KIcon.i('banknote', 15) + T('Bayar & Tutup') + '</button>' +
+        '<div style="margin-top:6px"><button class="k-btn k-sec" style="padding:6px 12px;font-size:13px" onclick="event.stopPropagation();Kasir.tambahPesanan(\'' + K.escQ(t.id) + '\')">' + KIcon.i('plus', 14) + T('Tambah') + '</button></div>' +
         '</div></div></div>';
     };
     /* 1) tab bernomor meja: urut angka, header per meja */
@@ -1288,7 +1289,7 @@ var Kasir = {
         lastTable = t.table;
         var sub = 0, cnt = 0;
         for (var k = 0; k < withTable.length; k++) if (withTable[k].table === t.table) { sub += withTable[k].total; cnt++; }
-        h += '<div class="k-proj-head">🪑 ' + T('Meja ') + K.esc(t.table) + ' — ' + cnt + ' tab • ' + K.rp(sub) + '</div>';
+        h += '<div class="k-proj-head">' + KIcon.i('table', 15) + T('Meja ') + K.esc(t.table) + ' — ' + cnt + ' tab • ' + K.rp(sub) + '</div>';
       }
       h += cardHtml(t);
     }
@@ -1301,7 +1302,7 @@ var Kasir = {
     if (byName.length) {
       var subN = 0;
       for (i = 0; i < byName.length; i++) subN += byName[i].total;
-      h += '<div class="k-proj-head">🙋 ' + T('Atas nama') + ' — ' + byName.length + ' tab • ' + K.rp(subN) + '</div>';
+      h += '<div class="k-proj-head">' + KIcon.i('user', 15) + T('Atas nama') + ' — ' + byName.length + ' tab • ' + K.rp(subN) + '</div>';
       for (i = 0; i < byName.length; i++) h += cardHtml(byName[i]);
     }
     return h;
@@ -1309,13 +1310,13 @@ var Kasir = {
 
   /* Piutang Bertempo: perilaku versi lama persis (per hari; Bangunan per proyek + tempo) */
   bonTempoHtml: function (list) {
-    if (!list.length) return UI.empty('⏳', T('Tidak ada tagihan'), T('Transaksi "Belum Dibayar" muncul di sini. Cocok untuk pelanggan yang pesan dulu, bayar belakangan.'), '');
+    if (!list.length) return UI.empty('hourglass', T('Tidak ada tagihan'), T('Transaksi "Belum Dibayar" muncul di sini. Cocok untuk pelanggan yang pesan dulu, bayar belakangan.'), '');
     var bang = (typeof BizMode !== 'undefined' && BizMode.id() === 'bangunan');
     var self = this;
     var totT = 0;
     for (var txi = 0; txi < list.length; txi++) totT += list[txi].total;
     var h = '<div class="k-card" style="margin-bottom:10px;border-color:var(--gold)">' +
-      T('<div class="k-row"><div><b>⏳ Total belum bayar</b><div class="k-small k-muted">') + list.length + T(' tagihan belum dibayar</div></div>') +
+      '<div class="k-row"><div><b class="k-page-h">' + KIcon.i('hourglass', 16) + T('Total belum bayar') + '</b><div class="k-small k-muted">' + list.length + T(' tagihan belum dibayar') + '</div></div>' +
       '<div class="k-money">' + K.rp(totT) + '</div></div></div>';
     var rowHtml = function (t) {
       var di = bang ? self.dueInfo(t) : null;
@@ -1324,12 +1325,12 @@ var Kasir = {
         '<div style="flex:1;cursor:pointer" onclick="Kasir.detail(\'' + K.escQ(t.id) + '\')">' +
         '<b>#' + K.pad(t.no, 4) + '</b> <span class="k-tag">' + (t.customer ? K.esc(t.customer) : T('Tanpa nama')) + '</span>' +
         '<div class="k-small k-muted">' + K.fmtTime(t.at) + ' • ' + self.itemsSummary(t) + (t.disc > 0 ? T(' • disc ') + K.rp(t.disc) : '') + '</div>' +
-        (di ? '<div class="k-small" style="font-weight:700;color:' + diCol + '">⏰ ' + di.label + '</div>' : '') +
+        (di ? '<div class="k-small k-page-h" style="font-weight:700;color:' + diCol + '">' + KIcon.i('clock', 13) + di.label + '</div>' : '') +
         '</div>' +
         '<div style="text-align:right"><div class="k-money">' + K.rp(t.total) + '</div>' +
-        '<button class="k-btn k-pri" style="margin-top:6px;padding:8px 16px;font-size:14px" onclick="event.stopPropagation();Kasir.bayarTagihan(\'' + K.escQ(t.id) + '\')">💰 ' + T('Bayar') + '</button>' +
-        '<div style="margin-top:6px"><button class="k-btn k-sec" style="padding:6px 12px;font-size:13px" onclick="event.stopPropagation();Kasir.tambahPesanan(\'' + K.escQ(t.id) + '\')">➕ ' + T('Tambah') + '</button>' +
-        (bang ? ' <button class="k-btn k-sec" style="padding:6px 12px;font-size:13px" onclick="event.stopPropagation();Kasir.projSheet(\'' + K.escQ(t.id) + '\')">📁 ' + T('Proyek') + '</button>' : '') +
+        '<button class="k-btn k-pri" style="margin-top:6px;padding:8px 16px;font-size:14px" onclick="event.stopPropagation();Kasir.bayarTagihan(\'' + K.escQ(t.id) + '\')">' + KIcon.i('banknote', 15) + T('Bayar') + '</button>' +
+        '<div style="margin-top:6px"><button class="k-btn k-sec" style="padding:6px 12px;font-size:13px" onclick="event.stopPropagation();Kasir.tambahPesanan(\'' + K.escQ(t.id) + '\')">' + KIcon.i('plus', 14) + T('Tambah') + '</button>' +
+        (bang ? ' <button class="k-btn k-sec" style="padding:6px 12px;font-size:13px" onclick="event.stopPropagation();Kasir.projSheet(\'' + K.escQ(t.id) + '\')">' + KIcon.i('folder', 14) + T('Proyek') + '</button>' : '') +
         '</div></div></div>';
     };
     if (!bang) {
@@ -1368,8 +1369,8 @@ var Kasir = {
         var gd = self.dueInfo(groups[gn][gj]);
         if (gd && (!gDue || gd.k === 'late')) gDue = gd;
       }
-      h += '<div class="k-proj-head">📁 ' + (gn ? K.esc(gn) : T('Tanpa proyek')) +
-        ' — ' + T('sisa') + ' ' + K.rp(gt) + (gDue ? ' • ⏰ ' + gDue.label : '') + '</div>';
+      h += '<div class="k-proj-head">' + KIcon.i('folder', 15) + (gn ? K.esc(gn) : T('Tanpa proyek')) +
+        ' — ' + T('sisa') + ' ' + K.rp(gt) + (gDue ? ' • ' + KIcon.i('clock', 13) + gDue.label : '') + '</div>';
       for (var gk = 0; gk < groups[gn].length; gk++) h += rowHtml(groups[gn][gk]);
     }
     return h;
@@ -1379,7 +1380,7 @@ var Kasir = {
   projSheet: function (id) {
     var tx = this.txById(id);
     if (!tx || !this.isUnpaid(tx)) return;
-    var h = T('<h3 class="k-sheet-t">📁 Bon Proyek #') + K.pad(tx.no, 4) + '</h3>' +
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('folder', 18) + T('Bon Proyek #') + K.pad(tx.no, 4) + '</h3>' +
       '<div class="k-fld"><label>' + T('Nama proyek') + '</label>' +
       '<input class="k-in" id="pProj" value="' + K.esc(tx.project || '') + '" placeholder="' + T('cth: Renovasi Pak Haji') + '"></div>' +
       '<div class="k-fld"><label>' + T('Jatuh tempo / tempo') + '</label>' +
@@ -1409,9 +1410,9 @@ var Kasir = {
     this._payTagMethod = 'Tunai';
     this.bayarTagihanRender();
   },
-  payBtnTag: function (name, emoji) {
+  payBtnTag: function (name, icon) {
     return '<button class="k-pay' + (this._payTagMethod === name ? ' k-on' : '') +
-      T('" onclick="Kasir.setPayTag(\'') + name + '\')"><span class="k-pe">' + emoji + '</span>' + I18N.payName(name) + '</button>';
+      '" onclick="Kasir.setPayTag(\'' + name + '\')"><span class="k-pe">' + KIcon.get(icon, 20) + '</span>' + I18N.payName(name) + '</button>';
   },
   setPayTag: function (name) {
     this._payTagMethod = name;
@@ -1420,12 +1421,12 @@ var Kasir = {
   bayarTagihanRender: function () {
     var tx = this.txById(this._payTagId);
     if (!tx || !this.isUnpaid(tx)) { UI.closeSheet(); return; }
-    var h = T('<h3 class="k-sheet-t">💰 Bayar Tagihan #') + K.pad(tx.no, 4) + '</h3>';
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('banknote', 18) + T('Bayar Tagihan #') + K.pad(tx.no, 4) + '</h3>';
     h += '<div class="k-small k-muted" style="margin-bottom:10px">' +
       (tx.customer ? K.esc(tx.customer) + ' • ' : '') + K.fmtDateTime(tx.at) + '</div>';
     h += T('<div class="k-fld"><label>Metode pembayaran</label><div class="k-paygrid">') +
-      this.payBtnTag('Tunai', '💵') + this.payBtnTag('QRIS', '📱') +
-      this.payBtnTag('Transfer', '🏦') + this.payBtnTag('E-Wallet', '👛') + '</div></div>';
+      this.payBtnTag('Tunai', 'banknote') + this.payBtnTag('QRIS', 'qr') +
+      this.payBtnTag('Transfer', 'bank') + this.payBtnTag('E-Wallet', 'wallet') + '</div></div>';
     h += '<div id="kTagCashBox" style="display:' + (this._payTagMethod === 'Tunai' ? 'block' : 'none') + '">' +
       T('<div class="k-fld"><label>Uang diterima</label>') +
       '<input class="k-in" id="kTagCash" type="number" inputmode="numeric" placeholder="' + tx.total + '">' +
@@ -1439,7 +1440,7 @@ var Kasir = {
     h += '<div class="k-sumbox">' + T('<div class="k-total-row k-grand"><span>Total tagihan</span><span class="k-money">') + K.rp(tx.total) + '</span></div>';
     h += T('<div class="k-total-row" id="kTagChangeRow" style="display:none"><span>Kembalian</span><span class="k-money" id="kTagChangeView" style="color:var(--green)">Rp0</span></div></div>');
     h += T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">Batal</button>') +
-      T('<button class="k-btn k-pri" onclick="Kasir.confirmBayarTagihan()">✅ Konfirmasi Bayar</button></div>');
+      '<button class="k-btn k-pri" onclick="Kasir.confirmBayarTagihan()">' + KIcon.i('check', 16) + T('Konfirmasi Bayar') + '</button></div>';
     UI.openSheet(h);
     var self = this;
     var kc = document.getElementById('kTagCash');
@@ -1507,8 +1508,8 @@ var Kasir = {
     this.mode = 'kasir';
     this.renderCartBar();
     App.rerender();
-    UI.toast(T('✏️ Tambah pesanan #') + K.pad(tx.no, 4) + T(' — pilih menu, lalu simpan di keranjang') +
-      (this._editOrphans.length ? T(' • ⚠️ ') + this._editOrphans.length + T(' item menunya sudah dihapus — tetap dihitung') : ''));
+    UI.toast(T('Tambah pesanan #') + K.pad(tx.no, 4) + T(' — pilih menu, lalu simpan di keranjang') +
+      (this._editOrphans.length ? ' • ' + this._editOrphans.length + T(' item menunya sudah dihapus — tetap dihitung') : ''));
   },
   cancelEdit: function () {
     this.cart = {};
@@ -1600,7 +1601,7 @@ var Kasir = {
     this.closeCartUi();
     this.mode = 'struk';
     App.rerender();
-    UI.toast(T('✅ Tagihan #') + K.pad(tx.no, 4) + T(' diperbarui'));
+    UI.toast(T('Tagihan #') + K.pad(tx.no, 4) + T(' diperbarui'));
   },
 
   recalcTagihan: function () {
@@ -1631,7 +1632,7 @@ var Kasir = {
     KDB.save();
     this._payTagId = null;
     UI.closeSheet();
-    UI.toast(T('Tagihan #') + K.pad(tx.no, 4) + T(' lunas ✅'));
+    UI.toast(T('Tagihan #') + K.pad(tx.no, 4) + T(' lunas'));
     App.rerender();
   },
 
@@ -1658,7 +1659,7 @@ var Kasir = {
   riwayatHtml: function () {
     var txs = KDB.data.txs.filter(function (t) { return !t.voided && t.status !== 'unpaid'; });
     var h = '';
-    if (!txs.length) return UI.empty('🕘', T('Belum ada transaksi'), T('Transaksi yang sudah dibayar muncul di sini.'), '');
+    if (!txs.length) return UI.empty('clock', T('Belum ada transaksi'), T('Transaksi yang sudah dibayar muncul di sini.'), '');
     var lastDay = '';
     for (var i = 0; i < txs.length; i++) {
       var t = txs[i];
@@ -1678,7 +1679,7 @@ var Kasir = {
     if (!tx || tx.voided) return;
     var unpaid = this.isUnpaid(tx);
     var h = T('<h3 class="k-sheet-t">Transaksi #') + K.pad(tx.no, 4) + '</h3>';
-    if (unpaid) h += T('<div style="margin-bottom:10px"><span class="k-tag" style="background:rgba(255,213,79,.15);border:1px solid var(--gold);color:var(--gold)">⏳ BELUM DIBAYAR</span></div>');
+    if (unpaid) h += '<div style="margin-bottom:10px"><span class="k-tag" style="background:rgba(255,213,79,.15);border:1px solid var(--gold);color:var(--gold)">' + KIcon.i('hourglass', 13) + T('BELUM DIBAYAR') + '</span></div>';
     h += '<div class="k-small k-muted" style="margin-bottom:10px">' + K.fmtDateTime(tx.at) + ' • ' + K.esc(tx.pay) +
       (tx.customer ? ' • ' + K.esc(tx.customer) : '') +
       (tx.table ? ' • ' + T('Meja ') + K.esc(tx.table) : '') +
@@ -1690,15 +1691,15 @@ var Kasir = {
       var dkg = it.unit === 'kg';
       var dunit = !dkg && it.unit && it.unit !== 'pcs';
       h += T('<div class="k-total-row"><span>') + (dkg ? K.fmtQty(it.qty, 'kg') + ' kg x ' : (dunit ? this.fmtQtyAny(it.qty, it.unit) + ' ' + K.esc(it.unit) + ' x ' : it.qty + 'x ')) + K.esc(it.name) + (it.ws ? ' (' + this.wsWord(tx) + ')' : '') +
-        (it.note ? '<br><span class="k-snote">📝 ' + K.esc(it.note) + '</span>' : '') + '</span><span>' + K.rp(it.price * it.qty) + '</span></div>';
+        (it.note ? '<br><span class="k-snote">' + KIcon.i('note', 12) + K.esc(it.note) + '</span>' : '') + '</span><span>' + K.rp(it.price * it.qty) + '</span></div>';
     }
     h += T('<div class="k-total-row"><span>Subtotal</span><span>') + K.rp(tx.sub) + '</span></div>';
     if (tx.disc > 0) h += T('<div class="k-total-row"><span>Diskon</span><span>-') + K.rp(tx.disc) + '</span></div>';
     h += T('<div class="k-total-row k-grand"><span>Total</span><span class="k-money">') + K.rp(tx.total) + '</span></div>';
     h += T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">Tutup</button>') +
-      (unpaid ? '' : T('<button class="k-btn k-sec" onclick="Kasir.shareOne(\'') + K.escQ(tx.id) + T('\')">📤 Struk</button>')) +
-      T('<button class="k-btn k-sec" onclick="Printer.printStruk(Kasir.txById(\'') + K.escQ(tx.id) + T('\'))">🖨️ Cetak</button>') +
-      (unpaid ? T('<button class="k-btn k-pri" onclick="Kasir.bayarTagihan(\'') + K.escQ(tx.id) + T('\')">💰 Bayar</button>') : '') +
+      (unpaid ? '' : '<button class="k-btn k-sec" onclick="Kasir.shareOne(\'' + K.escQ(tx.id) + '\')">' + KIcon.i('share', 15) + T('Struk') + '</button>') +
+      '<button class="k-btn k-sec" onclick="Printer.printStruk(Kasir.txById(\'' + K.escQ(tx.id) + '\'))">' + KIcon.i('printer', 15) + T('Cetak') + '</button>' +
+      (unpaid ? '<button class="k-btn k-pri" onclick="Kasir.bayarTagihan(\'' + K.escQ(tx.id) + '\')">' + KIcon.i('banknote', 15) + T('Bayar') + '</button>' : '') +
       T('<button class="k-btn k-danger" onclick="Kasir.voidTx(\'') + K.escQ(tx.id) + T('\')">Batalkan</button></div>');
     UI.openSheet(h);
   },

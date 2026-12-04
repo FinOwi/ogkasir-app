@@ -68,7 +68,7 @@ var Order = {
     if (!ids.length) { UI.toast(T('Keranjang masih kosong')); return; }
     var sub = (typeof BizMode !== 'undefined') ? BizMode.subId() : 'lainnya';
     var total = Kasir.cartTotal();
-    var h = T('<h3 class="k-sheet-t">🧾 Buat Order</h3>');
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('receipt', 18) + T('Buat Order') + '</h3>';
     h += '<div style="margin-bottom:10px">';
     for (var i = 0; i < ids.length; i++) {
       var m = KDB.menuById(ids[i]);
@@ -110,16 +110,16 @@ var Order = {
       '<input class="k-in" id="oNote" placeholder="' + T('cth: minta wangi soft') + '"></div>';
     h += '<div class="k-fld"><label>' + T('DP / uang muka (opsional)') + '</label>' +
       '<div class="k-paygrid" style="margin-bottom:8px">' +
-      this.dpBtn('Tunai', '💵') + this.dpBtn('QRIS', '📱') +
-      this.dpBtn('Transfer', '🏦') + this.dpBtn('E-Wallet', '👛') + '</div>' +
+      this.dpBtn('Tunai', 'banknote') + this.dpBtn('QRIS', 'qr') +
+      this.dpBtn('Transfer', 'bank') + this.dpBtn('E-Wallet', 'wallet') + '</div>' +
       '<input class="k-in" id="oDp" type="number" inputmode="numeric" placeholder="0"></div>';
-    h += T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">Batal</button>') +
-      T('<button class="k-btn k-pri" onclick="Order.create()">🧾 Buat Order</button></div>');
+    h += '<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">' + T('Batal') + '</button>' +
+      '<button class="k-btn k-pri" onclick="Order.create()">' + KIcon.i('receipt', 16) + T('Buat Order') + '</button></div>';
     UI.openSheet(h);
   },
-  dpBtn: function (name, emoji) {
+  dpBtn: function (name, icon) {
     return '<button class="k-pay' + (this._dpMethod === name ? ' k-on' : '') +
-      '" onclick="Order.setDpMethod(\'' + name + '\')"><span class="k-pe">' + emoji + '</span>' + I18N.payName(name) + '</button>';
+      '" onclick="Order.setDpMethod(\'' + name + '\')"><span class="k-pe">' + KIcon.get(icon, 20) + '</span>' + I18N.payName(name) + '</button>';
   },
   setDpMethod: function (name) {
     var keep = {};
@@ -218,9 +218,9 @@ var Order = {
 
   render: function () {
     var c = this.counts();
-    var h = '<div class="k-row" style="margin-bottom:10px"><h3 style="margin:0">🧾 ' + T('Order') +
+    var h = '<div class="k-row" style="margin-bottom:10px"><h3 class="k-page-h" style="margin:0">' + KIcon.i('receipt', 18) + T('Order') +
       (typeof BizMode !== 'undefined' ? ' <span class="k-tag">' + BizMode.subLabel() + '</span>' : '') + '</h3>' +
-      '<button class="k-chip k-chip-pri" onclick="App.go(\'kasir\')">＋ ' + T('Order Baru') + '</button></div>';
+      '<button class="k-chip k-chip-pri" onclick="App.go(\'kasir\')">' + KIcon.i('plus', 14) + T('Order Baru') + '</button></div>';
     h += '<div class="k-card" style="margin-bottom:12px"><div class="k-row">' +
       '<div><b>' + c.aktif + ' ' + T('order aktif') + '</b>' +
       '<div class="k-small k-muted">' + c.diproses + ' ' + T('diproses') + ' • ' + c.selesai + ' ' + T('selesai belum diambil') + '</div></div>' +
@@ -235,7 +235,7 @@ var Order = {
       return o.status === Order.filter;
     });
     if (!os.length) {
-      h += UI.empty('🧾', T('Belum ada order'), T('Buat order pertama dari tab Kasir: pilih layanan, lalu ketuk Buat Order.'), '');
+      h += UI.empty('receipt', T('Belum ada order'), T('Buat order pertama dari tab Kasir: pilih layanan, lalu ketuk Buat Order.'), '');
       return h;
     }
     for (var i = 0; i < os.length; i++) h += this.cardHtml(os[i]);
@@ -271,7 +271,7 @@ var Order = {
     var o = this.byId(id);
     if (!o) return;
     var col = this.statusColor(o.status);
-    var h = '<h3 class="k-sheet-t">🧾 ' + this.code(o) + ' <span class="k-tag" style="border:1px solid ' + col + ';color:' + col + '">' + this.statusLabel(o.status) + '</span></h3>';
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('receipt', 18) + this.code(o) + ' <span class="k-tag" style="border:1px solid ' + col + ';color:' + col + '">' + this.statusLabel(o.status) + '</span></h3>';
     h += '<div class="k-small k-muted" style="margin-bottom:10px">' +
       K.esc(o.customer.name) + (o.customer.phone ? ' • ' + K.esc(o.customer.phone) : '') +
       '<br>' + T('Masuk: ') + K.fmtDateTime(o.at) +
@@ -294,11 +294,11 @@ var Order = {
       var ikg = it.unit === 'kg';
       h += '<div class="k-total-row"><span>' + (ikg ? K.fmtQty(it.qty, 'kg') + ' kg x ' : it.qty + 'x ') + K.esc(it.name) +
         (it.commission > 0 ? '<br><span class="k-small k-muted">' + T('Komisi ') + it.commission + '% = ' + K.rp(Math.round(it.price * it.qty * it.commission / 100)) + '</span>' : '') +
-        (it.note ? '<br><span class="k-snote">📝 ' + K.esc(it.note) + '</span>' : '') +
+        (it.note ? '<br><span class="k-snote">' + KIcon.i('note', 12) + K.esc(it.note) + '</span>' : '') +
         '</span><span>' + K.rp(it.price * it.qty) + '</span></div>';
     }
     h += '</div>';
-    if (o.note) h += '<div class="k-small k-muted" style="margin-bottom:8px">📝 ' + K.esc(o.note) + '</div>';
+    if (o.note) h += '<div class="k-small k-muted" style="margin-bottom:8px">' + KIcon.i('note', 13) + K.esc(o.note) + '</div>';
     h += '<div class="k-total-row"><span>Total</span><span>' + K.rp(o.total) + '</span></div>';
     if (o.fee > 0) h += '<div class="k-total-row"><span>' + T('Denda keterlambatan') + '</span><span>' + K.rp(o.fee) + '</span></div>';
     h += '<div class="k-total-row"><span>DP' + (o.dpMethod ? ' (' + K.esc(I18N.payName(o.dpMethod)) + ')' : '') + '</span><span>' + K.rp(o.dp || 0) + '</span></div>';
@@ -314,8 +314,8 @@ var Order = {
     var oidQ = K.escQ(o.id);
     h += '<div class="k-btn-row" style="margin-top:12px">' +
       '<button class="k-btn k-ghost" onclick="UI.closeSheet()">' + T('Tutup') + '</button>' +
-      '<button class="k-btn k-sec" onclick="Order.shareNota(\'' + oidQ + '\')">📤 ' + T('Nota') + '</button>' +
-      '<button class="k-btn k-sec" onclick="Order.printNota(\'' + oidQ + '\')">🖨️ ' + T('Cetak') + '</button></div>';
+      '<button class="k-btn k-sec" onclick="Order.shareNota(\'' + oidQ + '\')">' + KIcon.i('share', 15) + T('Nota') + '</button>' +
+      '<button class="k-btn k-sec" onclick="Order.printNota(\'' + oidQ + '\')">' + KIcon.i('printer', 15) + T('Cetak') + '</button></div>';
     if (o.status === 'diterima' || o.status === 'diproses') {
       h += '<div class="k-btn-row"><button class="k-btn k-pri" onclick="Order.advance(\'' + oidQ + '\')">' +
         (o.status === 'diterima' ? T('Mulai Proses') : T('Tandai Selesai')) + '</button>' +
@@ -478,7 +478,7 @@ var Order = {
     if (!o || o.status !== 'selesai') return;
     this._settleId = id;
     var sisa = this.remaining(o);
-    var h = T('<h3 class="k-sheet-t">✅ Ambil & Lunasi ') + this.code(o) + '</h3>';
+    var h = '<h3 class="k-sheet-t">' + KIcon.i('check', 18) + T('Ambil & Lunasi') + ' ' + this.code(o) + '</h3>';
     h += '<div class="k-small k-muted" style="margin-bottom:10px">' + K.esc(o.customer.name) + ' • ' +
       T('Total ') + K.rp(this.grandTotal(o)) + ' • ' + T('sudah dibayar ') + K.rp(o.paidTotal || o.dp || 0) + '</div>';
     if (o.sub === 'rental') {
@@ -486,8 +486,8 @@ var Order = {
         '<input class="k-in" id="oFee" type="number" inputmode="numeric" placeholder="0" value="' + (o.fee || '') + '"></div>';
     }
     h += '<div class="k-fld"><label>' + T('Metode pelunasan') + '</label><div class="k-paygrid">' +
-      this.settleBtn('Tunai', '💵') + this.settleBtn('QRIS', '📱') +
-      this.settleBtn('Transfer', '🏦') + this.settleBtn('E-Wallet', '👛') + '</div></div>';
+      this.settleBtn('Tunai', 'banknote') + this.settleBtn('QRIS', 'qr') +
+      this.settleBtn('Transfer', 'bank') + this.settleBtn('E-Wallet', 'wallet') + '</div></div>';
     h += '<div id="oSettleCashBox" style="display:' + (this._settleMethod === 'Tunai' ? 'block' : 'none') + '">' +
       '<div class="k-fld"><label>' + T('Uang diterima') + '</label>' +
       '<input class="k-in" id="oSettleCash" type="number" inputmode="numeric" placeholder="' + sisa + '">' +
@@ -500,8 +500,8 @@ var Order = {
       '<button type="button" class="k-cash" onclick="Order.setSettleCash(200000)">200rb</button></div></div></div>';
     h += '<div class="k-sumbox"><div class="k-total-row k-grand"><span>' + T('Sisa bayar') + '</span><span class="k-money" id="oSettleSisa">' + K.rp(sisa) + '</span></div>' +
       '<div class="k-total-row" id="oSettleChangeRow" style="display:none"><span>' + T('Kembalian') + '</span><span class="k-money" id="oSettleChangeView" style="color:var(--green)">Rp0</span></div></div>';
-    h += T('<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">Batal</button>') +
-      T('<button class="k-btn k-pri" onclick="Order.settle()">✅ Lunasi & Ambil</button></div>');
+    h += '<div class="k-btn-row"><button class="k-btn k-ghost" onclick="UI.closeSheet()">' + T('Batal') + '</button>' +
+      '<button class="k-btn k-pri" onclick="Order.settle()">' + KIcon.i('check', 16) + T('Lunasi & Ambil') + '</button></div>';
     UI.openSheet(h);
     var self = this;
     var feeEl = document.getElementById('oFee');
@@ -520,9 +520,9 @@ var Order = {
     var sisa = Math.max(0, (o.total || 0) + fee - (o.paidTotal != null ? o.paidTotal : (o.dp || 0)));
     this.setSettleCash(sisa);
   },
-  settleBtn: function (name, emoji) {
+  settleBtn: function (name, icon) {
     return '<button class="k-pay' + (this._settleMethod === name ? ' k-on' : '') +
-      '" onclick="Order.setSettleMethod(\'' + name + '\')"><span class="k-pe">' + emoji + '</span>' + I18N.payName(name) + '</button>';
+      '" onclick="Order.setSettleMethod(\'' + name + '\')"><span class="k-pe">' + KIcon.get(icon, 20) + '</span>' + I18N.payName(name) + '</button>';
   },
   setSettleMethod: function (name) {
     // render ulang sheet membuang isian form — pertahankan uang diterima & denda (pola sama seperti setDpMethod)

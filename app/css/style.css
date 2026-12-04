@@ -214,9 +214,6 @@ body {
   border-bottom: 1px solid var(--line);
 }
 .k-card .k-li:last-child { border-bottom: 0; }
-.k-card .k-li.k-rank-row { align-items: flex-start; }
-.k-rank-row .k-tx { flex: 1; min-width: 0; }
-.k-rank-row .k-rt { padding-top: 1px; }
 .k-card .k-li .k-emo {
   width: 44px; height: 44px; border-radius: 12px; background: var(--brand-soft);
   display: flex; align-items: center; justify-content: center;
@@ -1027,3 +1024,141 @@ textarea.k-au-in { resize: vertical; min-height: 58px; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   #kSheet, #kModal, .k-toast-it { animation: none !important; }
 }
+
+/* ---------- 14. Professional SVG Icon Alignment & Visual Polish ---------- */
+.k-ic {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; line-height: 1; vertical-align: middle;
+}
+.k-ic svg { display: block; }
+
+/* Flex alignment for buttons, tabs, headers, chips, KPIs containing SVG icons */
+.k-seg button,
+.k-btn,
+.k-au-btn,
+.k-chip,
+.k-page-h,
+.k-sheet-t,
+.k-card > h3,
+.k-stat .k-l,
+.k-proj-head,
+.k-sb-title,
+.k-note-tog,
+.k-snote,
+.k-info-hint,
+.k-alert,
+.k-cartbar > span,
+.k-tag,
+.k-step button {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.k-card > h3,
+.k-sheet-t,
+.k-proj-head,
+.k-stat .k-l,
+.k-info-hint,
+.k-alert,
+.k-sb-title {
+  display: flex;
+}
+.k-sb-title,
+.k-seg button,
+.k-btn,
+.k-au-btn,
+.k-step button {
+  justify-content: center;
+}
+.k-btn, .k-au-btn { display: inline-flex; }
+.k-btn-row > .k-btn { display: flex; }
+.k-card > .k-btn,
+#updBox > .k-btn,
+#cInfo > .k-btn,
+.k-pinwrap .k-btn { display: flex; width: 100%; }
+.k-info-hint { align-items: flex-start; gap: 7px; }
+.k-info-hint .k-ic { margin-top: 2px; color: var(--brand); }
+.k-alert { align-items: flex-start; gap: 8px; }
+.k-alert .k-ic { margin-top: 1px; }
+.k-snote { gap: 4px; }
+.k-note-tog { gap: 5px; }
+.k-tag { gap: 4px; }
+
+/* Payment method SVG icon container */
+.k-pay {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.k-pay .k-pe {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 22px; margin-bottom: 0;
+}
+
+/* Empty state & lock/update icon badges */
+.k-be-svg {
+  width: 62px; height: 62px; margin: 0 auto 12px; border-radius: 18px;
+  background: var(--brand-soft); color: var(--brand);
+  display: flex; align-items: center; justify-content: center;
+}
+.k-pin-ico {
+  width: 66px; height: 66px; margin: 0 auto 6px; border-radius: 20px;
+  background: var(--brand-soft); color: var(--brand);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+.k-upd-ico {
+  width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 14px;
+  background: var(--brand-soft); color: var(--brand);
+  display: flex; align-items: center; justify-content: center;
+}
+.k-upd-ico.k-upd-ok { background: rgba(31,157,97,.14); color: var(--green); }
+.k-upd-ico.k-upd-warn { background: rgba(217,45,32,.14); color: var(--red); }
+
+/* Avatar & logo default SVG centering */
+.k-head-logo-def,
+.k-cashier-ava,
+.k-dash-avatar,
+.k-emp-avatar,
+.k-photo-ph,
+.k-srow2-ico,
+.k-ico-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.k-cashier-ava svg,
+.k-emp-avatar svg,
+.k-photo-ph svg { color: var(--brand); }
+.k-dash-avatar svg { color: #fff; }
+
+/* Top 5 Rank Pills (Laporan) */
+.k-rank {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0;
+  font-size: 12px; font-weight: 800; margin-right: 4px;
+  background: var(--soft); color: var(--muted);
+}
+.k-rank-1 { background: #FEF3C7; color: #B45309; }
+.k-rank-2 { background: #E2E8F0; color: #475569; }
+.k-rank-3 { background: #FFEDD5; color: #C2410C; }
+
+/* Printer live status indicator dot */
+.k-dot {
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--muted); margin-right: 6px; vertical-align: middle; opacity: .55;
+}
+.k-dot.k-dot-on {
+  background: var(--green); opacity: 1;
+  box-shadow: 0 0 0 3px rgba(31,157,97,.22);
+}
+
+/* Language pill tag (ID / EN) */
+.k-lang-tag {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .4px;
+  padding: 2px 5px; border-radius: 5px;
+  background: rgba(128,128,128,.16); color: var(--muted); line-height: 1.1;
+}
+.k-seg button.k-on .k-lang-tag {
+  background: var(--brand-soft); color: var(--brand);
+}
+
+/* Dipulihkan saat adopsi rev1 (4 Des 2026): tata letak baris Menu Terlaris */
+.k-card .k-li.k-rank-row { align-items: flex-start; }
+.k-rank-row .k-tx { flex: 1; min-width: 0; }
+.k-rank-row .k-rt { padding-top: 1px; }

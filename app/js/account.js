@@ -387,7 +387,7 @@ var Account = {
       : '<button class="k-au-btn" onclick="Account.doSignUp()">' + T('Daftar Sekarang') + '</button>';
     var otpBtn = isIn
       ? '<div class="k-au-or">' + T('atau') + '</div>' +
-        '<button class="k-au-btn soft" onclick="Account.doOtpLogin()">📩 ' + T('Masuk pakai kode email') + '</button>' : '';
+        '<button class="k-au-btn soft" onclick="Account.doOtpLogin()">' + KIcon.i('mail', 16) + T('Masuk pakai kode email') + '</button>' : '';
     var sw = isIn
       ? T('Belum punya akun?') + ' <button type="button" class="k-au-link" onclick="Account.authTab(\'up\')">' + T('Daftar') + '</button>'
       : T('Sudah punya akun?') + ' <button type="button" class="k-au-link" onclick="Account.authTab(\'in\')">' + T('Masuk') + '</button>';
@@ -430,7 +430,7 @@ var Account = {
     if (ev && ev.preventDefault) ev.preventDefault();
     if (ev && ev.stopPropagation) ev.stopPropagation();
     UI.openModal('<div class="k-auth-plain">' +
-      T('<h3 class="k-sheet-t">📜 Syarat & Ketentuan OGKasir</h3>') +
+      '<h3 class="k-sheet-t">' + KIcon.i('filetext', 18) + T('Syarat & Ketentuan OGKasir') + '</h3>' +
       T('<p class="k-small" style="line-height:1.75">• Akun OGKasir dipakai untuk lisensi &amp; sinkronisasi data tokomu, maksimal 3 perangkat per akun.<br>• Kamu bertanggung jawab menjaga kerahasiaan password akunmu.<br>• Data toko yang tersinkron tersimpan aman di server dan hanya bisa diakses akunmu.<br>• Lisensi mengikuti masa berlaku paket yang kamu beli; penggunaan di luar ketentuan dapat membuat lisensi ditangguhkan.<br>• Aplikasi tetap bisa dipakai offline — akun hanya perlu internet saat masuk &amp; sinkronisasi.</p>') +
       '<button class="k-au-btn" onclick="Account.authTab(\'up\')">' + T('Mengerti') + '</button></div>');
   },
@@ -454,7 +454,7 @@ var Account = {
     UI.toast(T('Menghubungi server...'));
     this.signIn(c.email, c.password).then(function () {
       UI.closeModal();
-      UI.toast(T('Selamat datang, ') + self.email() + ' 👋');
+      UI.toast(T('Selamat datang, ') + self.email());
       self._afterAuthUI();
     }).catch(function (e) {
       if (/Email not confirmed/i.test((e && e.message) || '')) {
@@ -481,7 +481,7 @@ var Account = {
         self.codeModal({ type: 'signup', email: c.email });
       } else {
         UI.closeModal();
-        UI.toast(T('Akun aktif — selamat datang! 🎉'));
+        UI.toast(T('Akun aktif — selamat datang!'));
         self._afterAuthUI();
       }
     }).catch(function (e) { self._err(self.errMsg(e)); });
@@ -519,7 +519,7 @@ var Account = {
     }
     UI.openModal(
       '<div class="k-auth-plain">' +
-      T('<h3 class="k-sheet-t" style="text-align:center">📩 Kode Verifikasi</h3>') +
+      '<h3 class="k-sheet-t" style="justify-content:center">' + KIcon.i('mail', 18) + T('Kode Verifikasi') + '</h3>' +
       '<p class="k-small k-muted" style="text-align:center">' + T('Masukkan kode 6 digit yang kami kirim ke ') + '<b>' + K.esc(ctx.email) + '</b> ' +
       T('untuk ') + label + '.</p>' +
       '<div class="k-au-otp" id="accOtpBoxes">' + boxes + '</div>' +
@@ -575,7 +575,7 @@ var Account = {
         UI.toast(T('Kode benar! Buat password barumu.'));
         self.newPasswordModal();
       } else {
-        UI.toast(T('Berhasil masuk — selamat datang! 👋'));
+        UI.toast(T('Berhasil masuk — selamat datang!'));
         self._afterAuthUI();
       }
     }).catch(function (e) { self._err(self.errMsg(e)); });
@@ -591,7 +591,7 @@ var Account = {
 
   newPasswordModal: function () {
     UI.openModal('<div class="k-auth-plain">' +
-      T('<h3 class="k-sheet-t">🔑 Buat Password Baru</h3>') +
+      '<h3 class="k-sheet-t">' + KIcon.i('key', 18) + T('Buat Password Baru') + '</h3>' +
       '<div class="k-au-fld"><label>' + T('Password baru') + '</label><div class="k-au-pw">' +
       '<input class="k-au-in" id="accNewPass" type="password" autocomplete="new-password" placeholder="' + T('Minimal 6 karakter') + '">' +
       '<button type="button" class="k-au-eye" onclick="Account.togglePw(this)" aria-label="Lihat password">' + this._eyeOffSvg + '</button></div></div>' +
@@ -606,7 +606,7 @@ var Account = {
     var self = this;
     this.authed('/auth/v1/user', { method: 'PUT', body: { password: pw } }).then(function () {
       UI.closeModal();
-      UI.toast(T('Password baru tersimpan ✅'));
+      UI.toast(T('Password baru tersimpan'));
       self._afterAuthUI();
     }).catch(function (e) { self._err(self.errMsg(e)); });
   },
@@ -614,7 +614,7 @@ var Account = {
   /* ---------- ganti email ---------- */
   changeEmailModal: function () {
     UI.openModal('<div class="k-auth-plain">' +
-      T('<h3 class="k-sheet-t">✉️ Ganti Email Login</h3>') +
+      '<h3 class="k-sheet-t">' + KIcon.i('mail', 18) + T('Ganti Email Login') + '</h3>' +
       '<p class="k-small k-muted">' + T('Email sekarang: ') + '<b>' + K.esc(this.email()) + '</b>. ' +
       T('Konfirmasi akan dikirim ke email baru (kadang juga ke email lama). Setelah terkonfirmasi, masuk lagi dengan email baru — password tetap sama.') + '</p>' +
       '<div class="k-au-fld"><label>' + T('Email baru') + '</label>' +
@@ -878,7 +878,7 @@ var Gate = {
     var el = document.getElementById('kGate');
     el.classList.add('k-hidden');
     el.innerHTML = '';
-    UI.toast(T('Selamat datang di OGKasir, ') + (KDB.data.settings.shop || '') + ' 🎉');
+    UI.toast(T('Selamat datang di OGKasir, ') + (KDB.data.settings.shop || ''));
     App._continueBoot();
   }
 };

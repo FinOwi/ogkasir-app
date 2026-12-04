@@ -364,7 +364,7 @@ var Scan = {
     this._initWasm();
     var cam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
     UI.openModal(
-      T('<h3 class="k-sheet-t">📷 Scan Kode Produk</h3>') +
+      '<h3 class="k-sheet-t">' + KIcon.i('camera', 18) + T('Scan Kode Produk') + '</h3>' +
       T('<p class="k-muted" style="font-size:13px;margin:0 0 10px">Arahkan kamera ke QR / barcode produk') +
       (cam ? '' : T(' (kamera tidak tersedia di perangkat ini)')) + '</p>' +
       (cam ? '<video id="scanVideo" playsinline muted style="width:100%;border-radius:12px;background:#000;min-height:220px"></video><div id="scanStatus" style="min-height:18px;font-size:13px;font-weight:700;color:var(--brand);margin-top:8px"></div><div id="scanHint" style="display:none;font-size:13px;line-height:1.45;background:#FFF7E0;border:1px solid #E8C86A;color:#6B5310;border-radius:10px;padding:8px 10px;margin-top:8px"></div>' : '') +
