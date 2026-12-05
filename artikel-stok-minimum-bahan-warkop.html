@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stok Minimum Bahan Warkop Biar Nggak Kehabisan | OGKasir</title>
+<meta name="description" content="Stok minimum bahan warkop bikin kamu nggak kehabisan kopi di tengah malam. Cara hitung titik pesan ulang dan stok pengaman tiap bahan, praktis buat warkop.">
+<meta name="keywords" content="stok minimum bahan warkop, titik pesan ulang warkop, stok pengaman warkop, manajemen stok warkop, stok opname warkop">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ogkasir.my.id/artikel-stok-minimum-bahan-warkop.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Stok Minimum Bahan Warkop Biar Nggak Kehabisan">
+<meta property="og:description" content="Kopi habis tengah malam, pelanggan kecewa, omzet hilang. Atur stok minimum tiap bahan warkop supaya warung selalu siap jualan.">
+<meta property="og:url" content="https://ogkasir.my.id/artikel-stok-minimum-bahan-warkop.html">
+<meta property="og:image" content="https://ogkasir.my.id/img/artikel-stok-minimum-bahan-warkop.jpg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article",
+"headline":"Stok Minimum Bahan Warkop Biar Nggak Kehabisan",
+"description":"Cara menghitung stok minimum bahan warkop: titik pesan ulang dan stok pengaman per bahan agar tidak kehabisan di tengah malam.",
+"image":"https://ogkasir.my.id/img/artikel-stok-minimum-bahan-warkop.jpg",
+"author":{"@type":"Person","name":"Nadia","jobTitle":"Penulis Artikel","worksFor":{"@type":"Organization","name":"Tim OGKasir"}},
+"publisher":{"@type":"Organization","name":"OGKasir"},
+"datePublished":"2026-12-05","dateModified":"2026-12-05",
+"mainEntityOfPage":"https://ogkasir.my.id/artikel-stok-minimum-bahan-warkop.html"}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0B1B2B; --navy-2: #132E49;
+    --gold: #D4A017; --gold-hi: #E3B52E; --gold-dark: #9A7408; --gold-soft: #FBF3DF; --gold-line: #EBD9A8;
+    --ink: #23272F; --muted: #68707D; --line: #E8E4D8; --bg: #FAFAF7; --card: #FFFFFF;
+    --link: #2563EB;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 18px; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(212,160,23,.28); }
+  a { color: var(--link); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* Bilah progres baca */
+  #read-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--gold); z-index: 100; }
+
+  /* Header */
+  nav { position: sticky; top: 0; z-index: 50; background: var(--navy); border-bottom: 2px solid var(--gold); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 11px; padding-bottom: 11px; max-width: 1080px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; color: #fff; letter-spacing: .2px; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .btn { display: inline-block; background: var(--gold); color: var(--navy); font-weight: 800; padding: 12px 26px; border-radius: 12px; text-decoration: none; border: none; cursor: pointer; font-size: 16px; transition: background .15s ease; }
+  .btn:hover { background: var(--gold-hi); }
+  .btn.wa { background: #25D366; color: #053B1E; }
+  .btn.wa:hover { background: #3BD975; }
+
+  /* Kolom baca */
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+  /* Breadcrumb */
+  .crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); padding: 22px 0 4px; }
+  .crumb a { color: var(--muted); text-decoration: none; }
+  .crumb a:hover { color: var(--gold-dark); text-decoration: underline; }
+  .crumb .sep { color: #C9C2AE; }
+  .crumb .cur { color: var(--ink); font-weight: 600; }
+
+  /* Gambar sampul */
+  .hero { margin: 18px 0 6px; }
+  .hero img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
+
+  article { padding: 26px 0 10px; }
+  article h1 { font-size: clamp(30px, 5.4vw, 41px); line-height: 1.25; letter-spacing: -.01em; color: var(--navy); font-weight: 800; margin-bottom: 18px; }
+  article h1 span { background-image: linear-gradient(transparent 64%, rgba(212,160,23,.38) 64%); }
+
+  /* Baris meta penulis */
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 14.5px; color: var(--muted); padding-bottom: 18px; margin-bottom: 30px; border-bottom: 2px solid var(--gold); }
+  .meta::before { content: "N"; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 5px; border-radius: 50%; background: var(--navy); color: var(--gold); font-weight: 800; font-size: 15px; flex: none; }
+  .meta strong { color: var(--navy); }
+
+  article h2 { font-size: clamp(22px, 3.6vw, 27px); line-height: 1.35; color: var(--navy); font-weight: 800; margin: 46px 0 14px; padding-left: 14px; border-left: 4px solid var(--gold); }
+  article h3 { font-size: 20px; line-height: 1.4; color: var(--navy); font-weight: 700; margin: 30px 0 10px; }
+  article p { margin-bottom: 22px; }
+  article ul, article ol { margin: 0 0 22px 24px; }
+  article li { margin-bottom: 9px; }
+  article li::marker { color: var(--gold-dark); font-weight: 700; }
+  article strong { color: var(--ink); font-weight: 700; }
+  article img { max-width: 100%; height: auto; border-radius: 12px; }
+  article a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(37,99,235,.4); }
+  article a:hover { text-decoration-color: var(--link); }
+
+  /* Kotak sorotan (rumus / contoh angka) */
+  .sorot { background: var(--gold-soft); border: 1px solid var(--gold-line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 20px 24px 4px; margin: 30px 0; }
+  .sorot p { margin-bottom: 16px; }
+
+  /* Tabel bersih */
+  .tbl-wrap { overflow-x: auto; margin: 26px 0 30px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  article table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.55; }
+  article th { background: var(--navy); color: #fff; text-align: left; font-weight: 700; padding: 11px 16px; white-space: nowrap; }
+  article td { padding: 11px 16px; border-top: 1px solid #EFEAD9; vertical-align: top; }
+  article tbody tr:nth-child(even) td { background: #FBF8EF; }
+  article th.num, article td.num { text-align: right; }
+  article td.num { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Baca juga */
+  .related { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px 12px; margin: 44px 0; box-shadow: 0 1px 3px rgba(11,27,43,.05); }
+  .related h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-dark); margin: 0 0 8px; }
+  .related ul { margin: 0; list-style: none; }
+  .related li { margin: 0; border-top: 1px solid #F0EBDB; }
+  .related li:first-child { border-top: none; }
+  .related li::marker { content: none; }
+  .related a { display: block; padding: 11px 2px; color: var(--navy); font-weight: 600; text-decoration: none; line-height: 1.5; }
+  .related a::before { content: "›"; color: var(--gold); font-weight: 800; margin-right: 9px; }
+  .related a:hover { color: var(--gold-dark); }
+
+  /* CTA */
+  .cta-box { background: linear-gradient(160deg, var(--navy-2), var(--navy)); color: #fff; border-radius: 18px; padding: 36px 30px; text-align: center; margin: 44px 0; }
+  .cta-box h3 { font-size: 24px; color: #fff; margin: 0 0 10px; }
+  .cta-box p { color: rgba(255,255,255,.84); margin-bottom: 24px; }
+  .cta-box .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .cta-box a { text-decoration: none; }
+
+  .back { display: inline-block; margin-top: 30px; font-size: 15px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--gold-dark); }
+
+  footer { border-top: 1px solid var(--line); background: #fff; padding: 28px 0; text-align: center; font-size: 14px; color: var(--muted); margin-top: 54px; }
+  footer .wrap { max-width: 1080px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .cta-box { padding: 30px 22px; }
+    .related { padding: 20px 20px 8px; }
+    .sorot { padding: 16px 18px 2px; }
+  }
+</style>
+</head>
+<body>
+<div id="read-progress"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="https://ogkasir.my.id/"><img src="https://ogkasir.my.id/logo.png" alt="OGKasir"> OGKasir</a>
+    <a class="btn" href="https://ogkasir.my.id/#download" style="padding:10px 20px;font-size:14px">Download</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<div class="crumb"><a href="https://ogkasir.my.id/">Beranda</a><span class="sep">›</span><a href="https://ogkasir.my.id/blog.html">Blog</a><span class="sep">›</span><span class="cur">Stok Minimum Bahan Warkop Biar Nggak Kehabisan</span></div>
+<figure class="hero"><img src="https://ogkasir.my.id/img/artikel-stok-minimum-bahan-warkop.jpg" alt="Stok Minimum Bahan Warkop Biar Nggak Kehabisan"></figure>
+<article>
+<h1>Stok Minimum Bahan Warkop <span>Biar Nggak Kehabisan</span></h1>
+<div class="meta">Oleh Nadia · Tim OGKasir · 5 Desember 2026 · 5 menit baca</div>
+<p>Jam sebelas malam, warung lagi ramai-ramainya. Pesanan kopi masuk terus, lalu karyawanmu berbisik: kopinya habis. Gula tinggal segenggam, susu kental manis tinggal satu kaleng. Pelanggan yang sudah duduk akhirnya pulang tanpa pesan apa-apa. Malam itu, omzet yang seharusnya masuk justru hilang — bukan karena sepi, tapi karena bahan habis di jam yang salah.</p>
+<p>Masalah seperti ini hampir selalu bisa dicegah. Kuncinya bukan menyetok sebanyak-banyaknya, melainkan menetapkan <strong>stok minimum bahan warkop</strong>: batas bawah tiap bahan yang kalau sudah tersentuh, artinya waktunya pesan lagi. Begitu batas ini rapi, warkopmu tidak akan lagi kehabisan di tengah malam.</p>
+<h2>Apa Itu Stok Minimum Bahan Warkop?</h2>
+<p>Stok minimum adalah jumlah bahan paling sedikit yang harus selalu ada di rak sebelum kamu memesan ulang. Bukan angka tebakan, melainkan angka yang dihitung dari seberapa cepat bahan itu habis dan seberapa lama supplier mengirim.</p>
+<p>Bedanya dengan stok opname: opname menghitung sisa bahan yang sudah ada di akhir bulan, sedangkan stok minimum adalah <strong>aturan main ke depan</strong> — kapan harus pesan, sebelum bahan benar-benar habis. Keduanya saling melengkapi, tapi stok minimumlah yang menjaga warung tetap jualan setiap hari.</p>
+<p>Tanpa batas ini, pola yang sering terjadi adalah pesan saat sudah benar-benar kosong. Akibatnya ada jeda: warung kehabisan dulu, baru supplier datang. Jeda satu hari saja di menu andalan bisa memangkas omzet semalam penuh.</p>
+<h2>Hitung Dulu: Berapa Bahan yang Habis Per Hari</h2>
+<p>Sebelum menetapkan angka minimum, kamu perlu tahu pemakaian harian tiap bahan. Caranya sederhana: catat pemakaian selama satu minggu, lalu bagi tujuh.</p>
+<ul>
+<li><strong>Kopi bubuk:</strong> hitung dari jumlah gelas kopi yang terjual dikali takaran per gelas. Kalau satu gelas pakai 15 gram dan sehari laku 80 gelas, pemakaianmu 1,2 kg per hari.</li>
+<li><strong>Gula:</strong> sama caranya — takaran per gelas dikali jumlah gelas, ditambah pemakaian untuk teh dan minuman lain.</li>
+<li><strong>Susu kental manis:</strong> hitung per kaleng. Kalau satu kaleng habis untuk 40 gelas, dan sehari laku 80 gelas, berarti 2 kaleng per hari.</li>
+<li><strong>Teh, gelas plastik, dan sedotan:</strong> jangan dilupakan. Bahan pelengkap yang habis juga bisa menghentikan jualan.</li>
+</ul>
+<p>Catatan satu minggu sudah cukup untuk gambaran awal. Setelah sebulan, angkanya makin akurat karena sudah melewati hari ramai dan hari sepi.</p>
+<h2>Rumus Titik Pesan Ulang yang Gampang Diingat</h2>
+<p>Titik pesan ulang (reorder point) adalah level stok saat kamu harus segera memesan. Rumusnya:</p>
+<div class="sorot">
+<p><strong>Titik pesan ulang = pemakaian harian × lama pengiriman supplier</strong></p>
+<p>Contoh: kopi habis 1,2 kg per hari, supplier butuh 2 hari untuk antar. Titik pesan ulangnya 1,2 × 2 = <strong>2,4 kg</strong>. Begitu stok kopi menyentuh 2,4 kg, pesan hari itu juga.</p>
+</div>
+<p>Kenapa harus dihitung, bukan dikira-kira? Karena lama pengiriman tiap supplier berbeda. Supplier kopi yang antar besok pagi tentu beda perlakuannya dengan supplier gula yang baru antar tiga hari lagi. Bahan yang suppliernya lambat butuh titik pesan ulang yang lebih tinggi.</p>
+<p>Kalau kamu pesan sendiri ke pasar, "lama pengiriman" diganti "jarak ke jadwal belanja berikutnya". Belanja seminggu sekali berarti stok harus cukup untuk tujuh hari ke depan, bukan cuma sampai besok.</p>
+<h2>Stok Pengaman: Cadangan Buat Hari Ramai dan Supplier Telat</h2>
+<p>Titik pesan ulang saja belum cukup. Ada dua hal yang sering merusak hitungan: hari mendadak ramai dan supplier yang telat antar. Di sinilah peran <strong>stok pengaman</strong> — cadangan ekstra di atas titik pesan ulang.</p>
+<p>Patokan praktisnya: tambah cadangan 1–2 hari pemakaian untuk bahan utama. Kalau pemakaian kopi 1,2 kg per hari, stok pengamannya 1,2–2,4 kg. Angka ini tidak perlu besar; yang penting ada, supaya satu hari ramai atau satu kali supplier telat tidak langsung membuat warung tutup menu.</p>
+<p>Contoh lengkap untuk warkop yang menjual sekitar 80 gelas per hari:</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Bahan</th><th>Pemakaian / hari</th><th>Supplier</th><th class="num">Titik pesan ulang</th><th class="num">Stok pengaman</th></tr></thead>
+<tbody>
+<tr><td>Kopi bubuk</td><td>1,2 kg</td><td>2 hari</td><td class="num">2,4 kg</td><td class="num">1,2 kg</td></tr>
+<tr><td>Gula pasir</td><td>2 kg</td><td>2 hari</td><td class="num">4 kg</td><td class="num">2 kg</td></tr>
+<tr><td>Susu kental manis</td><td>2 kaleng</td><td>3 hari</td><td class="num">6 kaleng</td><td class="num">2 kaleng</td></tr>
+<tr><td>Teh tubruk</td><td>0,5 kg</td><td>3 hari</td><td class="num">1,5 kg</td><td class="num">0,5 kg</td></tr>
+</tbody>
+</table></div>
+<p>Perhatikan susu kental manis: pemakaiannya kecil, tapi suppliernya paling lambat, jadi titik pesan ulangnya paling besar. Inilah gunanya menghitung per bahan, bukan menyamaratakan semua stok.</p>
+<h2>Cara Menjaga Stok Minimum Tetap Jalan</h2>
+<p>Angka yang bagus tidak ada gunanya kalau tidak dicek. Supaya stok minimum benar-benar jalan, biasakan tiga hal ini:</p>
+<ul>
+<li><strong>Cek stok tiap tutup warung.</strong> Lima menit sebelum tutup, lihat rak dan bandingkan dengan daftar titik pesan ulang. Bahan yang sudah menyentuh batas langsung masuk daftar belanja besok pagi.</li>
+<li><strong>Tulis batasnya di tempat yang terlihat.</strong> Tempel daftar titik pesan ulang di dinding gudang atau di dekat rak bahan. Karyawan yang bertugas tidak perlu menghafal — cukup melihat.</li>
+<li><strong>Perbarui angkanya tiap bulan.</strong> Pemakaian berubah mengikuti musim dan menu baru. Kalau menu es kopi susu makin laris, pemakaian susunya naik — titik pesan ulangnya harus ikut naik.</li>
+</ul>
+<p>Bagian yang paling sering gagal bukan hitungannya, melainkan pencatatannya. Stok yang dicatat di kepala pasti meleset. Di sinilah aplikasi kasir membantu: setiap gelas yang terjual tercatat, jadi pemakaian bahan bisa dilacak dari laporan penjualan, bukan dari ingatan. OGKasir misalnya, mencatat stok bahan yang berkurang tiap ada penjualan dan menampilkan sisa stok di laporan — jadi kamu bisa melihat bahan mana yang sudah mendekati batas tanpa harus menghitung manual tiap malam.</p>
+<h2>Kesimpulan</h2>
+<p>Stok minimum bahan warkop adalah batas bawah yang dihitung, bukan ditebak: pemakaian harian dikali lama pengiriman supplier, ditambah cadangan 1–2 hari untuk hari ramai. Hitung per bahan, tempel batasnya di gudang, dan cek setiap tutup warung. Dengan begitu, kopi tidak akan lagi habis di tengah malam — dan pelanggan yang sudah duduk tidak akan pulang dengan tangan kosong.</p>
+<div class="related"><h3>Baca juga</h3><ul><li><a href="https://ogkasir.my.id/artikel-stok-opname-akhir-bulan-warkop.html">Stok Opname Warkop Akhir Bulan: Hitung Sisa Bahan</a></li><li><a href="https://ogkasir.my.id/artikel-tips-stok-warkop-agar-tidak-basi.html">Tips Mengelola Stok Bahan Warkop agar Tidak Basi (Panduan Praktis)</a></li><li><a href="https://ogkasir.my.id/artikel-laporan-mingguan-warkop.html">Laporan Mingguan Warkop: Menu Laris &amp; Sepi</a></li><li><a href="https://ogkasir.my.id/aplikasi-kasir-warkop.html">OGKasir — Aplikasi Kasir Warkop Offline</a></li></ul></div>
+<div class="cta-box">
+  <h3>Coba 7 Hari, Buktikan Sendiri</h3>
+  <p>Pakai OGKasir 7 hari penuh untuk mencatat penjualan dan memantau stok bahan warkopmu. Aplikasi kasir offline buat warkop dan UMKM: stok berkurang otomatis tiap penjualan, laporan omzet + ekspor Excel, struk thermal Bluetooth.</p>
+  <div class="row">
+    <a class="btn" href="/#download">Download OGKasir</a>
+    <a class="btn wa" href="https://wa.me/6288279406268">Chat WhatsApp</a>
+  </div>
+</div>
+</article>
+</div>
+
+<footer>
+  <div class="wrap">
+    © 2026 OGKasir · Aplikasi Kasir UMKM · <a href="https://ogkasir.my.id/" style="color:inherit">ogkasir.my.id</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var bar = document.getElementById('read-progress');
+  if (!bar) return;
+  function upd() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var y = h.scrollTop || document.body.scrollTop || 0;
+    bar.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+  }
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+
+</body>
+</html>
