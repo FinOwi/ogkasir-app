@@ -20,7 +20,7 @@
   </url>
 <url>
     <loc>https://ogkasir.my.id/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -402,6 +402,12 @@
   <url>
     <loc>https://ogkasir.my.id/artikel-stok-minimum-bahan-warkop.html</loc>
     <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ogkasir.my.id/artikel-aplikasi-kasir-salon.html</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
