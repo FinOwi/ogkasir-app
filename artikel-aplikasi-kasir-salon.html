@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplikasi Kasir Salon: Booking, DP & Status Rapi | OGKasir</title>
+<meta name="description" content="Aplikasi kasir salon bantu catat booking layanan, DP, dan status treatment sampai selesai. Checklist fitur wajib sebelum memilih aplikasi kasir salon.">
+<meta name="keywords" content="aplikasi kasir salon, kasir salon, booking salon, DP salon, aplikasi kasir jasa">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ogkasir.my.id/artikel-aplikasi-kasir-salon.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Aplikasi Kasir Salon: Booking, DP & Status Rapi">
+<meta property="og:description" content="Booking layanan, DP, dan status treatment salon tercatat rapi dalam satu aplikasi — tanpa buku catatan yang tercecer.">
+<meta property="og:url" content="https://ogkasir.my.id/artikel-aplikasi-kasir-salon.html">
+<meta property="og:image" content="https://ogkasir.my.id/img/artikel-aplikasi-kasir-salon.jpg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article",
+"headline":"Aplikasi Kasir Salon: Booking, DP & Status Rapi",
+"description":"Panduan memilih aplikasi kasir salon: booking layanan, DP, dan status treatment yang bisa dilacak.",
+"image":"https://ogkasir.my.id/img/artikel-aplikasi-kasir-salon.jpg",
+"author":{"@type":"Person","name":"Nadia","jobTitle":"Penulis Artikel","worksFor":{"@type":"Organization","name":"Tim OGKasir"}},
+"publisher":{"@type":"Organization","name":"OGKasir"},
+"datePublished":"2026-12-10","dateModified":"2026-12-10",
+"mainEntityOfPage":"https://ogkasir.my.id/artikel-aplikasi-kasir-salon.html"}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0B1B2B; --navy-2: #132E49;
+    --gold: #D4A017; --gold-hi: #E3B52E; --gold-dark: #9A7408; --gold-soft: #FBF3DF; --gold-line: #EBD9A8;
+    --ink: #23272F; --muted: #68707D; --line: #E8E4D8; --bg: #FAFAF7; --card: #FFFFFF;
+    --link: #2563EB;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 18px; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(212,160,23,.28); }
+  a { color: var(--link); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* Bilah progres baca */
+  #read-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--gold); z-index: 100; }
+
+  /* Header */
+  nav { position: sticky; top: 0; z-index: 50; background: var(--navy); border-bottom: 2px solid var(--gold); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 11px; padding-bottom: 11px; max-width: 1080px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; color: #fff; letter-spacing: .2px; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .btn { display: inline-block; background: var(--gold); color: var(--navy); font-weight: 800; padding: 12px 26px; border-radius: 12px; text-decoration: none; border: none; cursor: pointer; font-size: 16px; transition: background .15s ease; }
+  .btn:hover { background: var(--gold-hi); }
+  .btn.wa { background: #25D366; color: #053B1E; }
+  .btn.wa:hover { background: #3BD975; }
+
+  /* Kolom baca */
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+  /* Breadcrumb */
+  .crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); padding: 22px 0 4px; }
+  .crumb a { color: var(--muted); text-decoration: none; }
+  .crumb a:hover { color: var(--gold-dark); text-decoration: underline; }
+  .crumb .sep { color: #C9C2AE; }
+  .crumb .cur { color: var(--ink); font-weight: 600; }
+
+  /* Gambar sampul */
+  .hero { margin: 18px 0 6px; }
+  .hero img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
+
+  article { padding: 26px 0 10px; }
+  article h1 { font-size: clamp(30px, 5.4vw, 41px); line-height: 1.25; letter-spacing: -.01em; color: var(--navy); font-weight: 800; margin-bottom: 18px; }
+  article h1 span { background-image: linear-gradient(transparent 64%, rgba(212,160,23,.38) 64%); }
+
+  /* Baris meta penulis */
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 14.5px; color: var(--muted); padding-bottom: 18px; margin-bottom: 30px; border-bottom: 2px solid var(--gold); }
+  .meta::before { content: "N"; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 5px; border-radius: 50%; background: var(--navy); color: var(--gold); font-weight: 800; font-size: 15px; flex: none; }
+  .meta strong { color: var(--navy); }
+
+  article h2 { font-size: clamp(22px, 3.6vw, 27px); line-height: 1.35; color: var(--navy); font-weight: 800; margin: 46px 0 14px; padding-left: 14px; border-left: 4px solid var(--gold); }
+  article h3 { font-size: 20px; line-height: 1.4; color: var(--navy); font-weight: 700; margin: 30px 0 10px; }
+  article p { margin-bottom: 22px; }
+  article ul, article ol { margin: 0 0 22px 24px; }
+  article li { margin-bottom: 9px; }
+  article li::marker { color: var(--gold-dark); font-weight: 700; }
+  article strong { color: var(--ink); font-weight: 700; }
+  article img { max-width: 100%; height: auto; border-radius: 12px; }
+  article a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(37,99,235,.4); }
+  article a:hover { text-decoration-color: var(--link); }
+
+  /* Kotak sorotan (rumus / contoh angka) */
+  .sorot { background: var(--gold-soft); border: 1px solid var(--gold-line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 20px 24px 4px; margin: 30px 0; }
+  .sorot p { margin-bottom: 16px; }
+
+  /* Tabel bersih */
+  .tbl-wrap { overflow-x: auto; margin: 26px 0 30px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  article table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.55; }
+  article th { background: var(--navy); color: #fff; text-align: left; font-weight: 700; padding: 11px 16px; white-space: nowrap; }
+  article td { padding: 11px 16px; border-top: 1px solid #EFEAD9; vertical-align: top; }
+  article tbody tr:nth-child(even) td { background: #FBF8EF; }
+  article th.num, article td.num { text-align: right; }
+  article td.num { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Baca juga */
+  .related { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px 12px; margin: 44px 0; box-shadow: 0 1px 3px rgba(11,27,43,.05); }
+  .related h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-dark); margin: 0 0 8px; }
+  .related ul { margin: 0; list-style: none; }
+  .related li { margin: 0; border-top: 1px solid #F0EBDB; }
+  .related li:first-child { border-top: none; }
+  .related li::marker { content: none; }
+  .related a { display: block; padding: 11px 2px; color: var(--navy); font-weight: 600; text-decoration: none; line-height: 1.5; }
+  .related a::before { content: "›"; color: var(--gold); font-weight: 800; margin-right: 9px; }
+  .related a:hover { color: var(--gold-dark); }
+
+  /* CTA */
+  .cta-box { background: linear-gradient(160deg, var(--navy-2), var(--navy)); color: #fff; border-radius: 18px; padding: 36px 30px; text-align: center; margin: 44px 0; }
+  .cta-box h3 { font-size: 24px; color: #fff; margin: 0 0 10px; }
+  .cta-box p { color: rgba(255,255,255,.84); margin-bottom: 24px; }
+  .cta-box .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .cta-box a { text-decoration: none; }
+
+  .back { display: inline-block; margin-top: 30px; font-size: 15px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--gold-dark); }
+
+  footer { border-top: 1px solid var(--line); background: #fff; padding: 28px 0; text-align: center; font-size: 14px; color: var(--muted); margin-top: 54px; }
+  footer .wrap { max-width: 1080px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .cta-box { padding: 30px 22px; }
+    .related { padding: 20px 20px 8px; }
+    .sorot { padding: 16px 18px 2px; }
+  }
+</style>
+</head>
+<body>
+<div id="read-progress"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="https://ogkasir.my.id/"><img src="https://ogkasir.my.id/logo.png" alt="OGKasir"> OGKasir</a>
+    <a class="btn" href="https://ogkasir.my.id/#download" style="padding:10px 20px;font-size:14px">Download</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<div class="crumb"><a href="https://ogkasir.my.id/">Beranda</a><span class="sep">›</span><a href="https://ogkasir.my.id/blog.html">Blog</a><span class="sep">›</span><span class="cur">Aplikasi Kasir Salon: Booking, DP & Status Rapi</span></div>
+<figure class="hero"><img src="https://ogkasir.my.id/img/artikel-aplikasi-kasir-salon.jpg" alt="Aplikasi Kasir Salon: Booking, DP & Status Rapi"></figure>
+<article>
+<h1>Aplikasi Kasir Salon: <span>Booking, DP &amp; Status Rapi</span></h1>
+<div class="meta">Oleh Nadia · Tim OGKasir · 10 Desember 2026 · 5 menit baca</div>
+<p>Salon itu jualannya bukan cuma potong rambut atau creambath — tapi juga janji. Pelanggan booking jam 10 untuk smoothing, datang jam 10, dan berharap kursinya sudah siap. Di balik janji sederhana itu ada pekerjaan yang tidak kelihatan: mencatat siapa datang kapan, berapa DP yang sudah masuk, dan treatment mana yang masih dikerjakan.</p>
+<p>Masalahnya, banyak salon masih mengandalkan chat WhatsApp untuk booking, buku kecil untuk DP, dan ingatan untuk status treatment. Selama pelanggan cuma tiga orang sehari, cara itu masih jalan. Begitu salon mulai ramai, catatan yang tercecer berubah jadi komplain: jadwal tabrakan, DP lupa dicatat, pelanggan bertanya "sudah selesai belum?" tanpa ada yang bisa menjawab pasti.</p>
+<p>Di sinilah aplikasi kasir salon berperan. Bukan sekadar mesin hitung harga, tapi alat yang merapikan alur kerja salon dari booking sampai pelanggan pulang.</p>
+
+<h2>Kenapa Salon Butuh Kasir yang Ngerti Booking</h2>
+<p>Kasir salon berbeda dari kasir toko. Di toko, pelanggan datang, ambil barang, bayar, selesai. Di salon, transaksi dimulai jauh sebelum pelanggan datang: dari pesan booking yang masuk semalam, konfirmasi jadwal, sampai persiapan kursi dan stylist.</p>
+<p>Aplikasi kasir yang dirancang untuk usaha jasa mencatat order berdasarkan layanan, bukan barang di rak. Setiap order punya kode sendiri, nama pelanggan, layanan yang dipesan, jam booking, dan stylist yang menangani. Pemilik bisa melihat daftar order hari ini sekilas: siapa yang sudah datang, siapa yang masih ditunggu, dan jam berapa kursi kosong lagi.</p>
+<p>Catatan yang rapi juga melindungi salon dari salah paham. Kalau pelanggan bilang sudah booking jam 11, pemilik tinggal membuka daftar booking — bukan mengobrak-abrik chat seminggu lalu.</p>
+
+<h2>Booking Layanan: Jangan Sampai Jadwal Tabrakan</h2>
+<p>Jadwal yang tabrakan adalah sumber komplain paling umum di salon. Dua pelanggan booking jam yang sama ke stylist yang sama, lalu salah satunya harus menunggu — atau lebih buruk, pulang kecewa.</p>
+<p>Booking yang tercatat di aplikasi membuat jadwal terlihat utuh dalam satu layar. Saat ada booking baru, pemilik langsung tahu jam itu masih kosong atau sudah terisi. Kalau penuh, pelanggan bisa ditawari jam lain saat itu juga, bukan setelah dia datang dan kecewa.</p>
+<p>Beberapa hal yang sebaiknya selalu dicatat di setiap booking:</p>
+<ul>
+<li><strong>Nama pelanggan dan nomor yang bisa dihubungi</strong> — untuk konfirmasi dan pengingat.</li>
+<li><strong>Layanan yang dipesan</strong> — potong rambut, smoothing, creambath, atau paket lengkap, karena durasinya berbeda-beda.</li>
+<li><strong>Jam mulai dan perkiraan selesai</strong> — supaya kursi berikutnya bisa dijadwalkan tanpa menumpuk.</li>
+<li><strong>Stylist yang menangani</strong> — karena pelanggan setia biasanya minta stylist yang sama.</li>
+</ul>
+<p>Dengan catatan seperti ini, salon kecil pun bisa melayani pelanggan sebanyak salon besar — tanpa menambah karyawan, hanya dengan mengurangi kekacauan.</p>
+
+<h2>DP Tercatat, Sisa Bayar Jadi Jelas</h2>
+<p>Banyak salon meminta DP, terutama untuk treatment yang lama dan mahal seperti smoothing atau coloring. DP melindungi salon dari pelanggan yang booking lalu tidak datang. Tapi DP yang tidak tercatat justru menimbulkan masalah baru: pelanggan merasa sudah bayar, kasir merasa belum menerima.</p>
+<p>Di aplikasi kasir, DP dicatat sebagai bagian dari order yang sama. Order smoothing Rp350.000 dengan DP Rp100.000 akan menampilkan sisa Rp250.000 yang harus dibayar saat selesai. Tidak ada lagi perdebatan di meja kasir, dan tidak ada lagi uang DP yang "hilang" di antara buku catatan.</p>
+<p>Pencatatan DP yang rapi juga membantu laporan. Pemilik bisa melihat berapa DP yang sudah masuk hari ini, berapa yang masih berupa piutang treatment, dan berapa omzet yang benar-benar sudah lunas — bukan sekadar angka kas yang tercampur.</p>
+
+<h2>Status Treatment yang Bisa Dilacak</h2>
+<p>Pelanggan salon sering bertanya: "Punya saya sudah selesai belum?" atau "Kapan bisa diambil hasilnya?" Untuk treatment yang butuh waktu — pewarnaan yang harus didiamkan, smoothing yang bertahap — pertanyaan itu wajar.</p>
+<p>Status treatment yang jelas menjawab pertanyaan itu tanpa perlu menelepon. Alurnya sederhana: order masuk sebagai <strong>Diterima</strong>, berubah jadi <strong>Diproses</strong> saat stylist mulai bekerja, jadi <strong>Selesai</strong> saat treatment beres, dan <strong>Diambil</strong> saat pelanggan pulang dan pembayaran lunas.</p>
+<p>Empat status ini mungkin terlihat sepele, tapi dampaknya besar. Pemilik tahu treatment mana yang masih berjalan dan mana yang sudah bisa ditagih. Stylist tahu pekerjaan mana yang harus didahulukan. Dan pelanggan tidak perlu bertanya-tanya, karena kasir bisa menjawab dengan pasti hanya dengan melihat layar.</p>
+
+<h2>Checklist Sebelum Memilih Aplikasi Kasir Salon</h2>
+<p>Sebelum memutuskan, cek beberapa hal ini — jangan sampai aplikasinya bagus di brosur tapi tidak cocok dengan cara kerja salon:</p>
+<ul>
+<li><strong>Bisa mencatat booking dan DP dalam satu order?</strong> Kalau booking dan pembayaran dicatat terpisah, kekacauan hanya pindah tempat.</li>
+<li><strong>Status order bisa diubah bertahap?</strong> Minimal ada Diterima, Diproses, Selesai, dan Diambil.</li>
+<li><strong>Bekerja offline?</strong> Salon tidak boleh berhenti hanya karena WiFi mati.</li>
+<li><strong>Laporannya mudah dibaca?</strong> Omzet harian dan sisa DP harus terlihat tanpa menghitung manual.</li>
+<li><strong>Ada masa coba gratis?</strong> Coba dulu seminggu dengan data salon sendiri sebelum memutuskan langganan.</li>
+</ul>
+
+<h2>Kesimpulan</h2>
+<p>Salon yang rapi bukan salon yang paling besar, tapi salon yang catatannya paling bisa dipegang. Booking yang tidak tabrakan, DP yang tercatat, dan status treatment yang jelas membuat pelanggan merasa dihargai — dan membuat pemilik bisa tidur tenang tanpa memikirkan catatan yang tercecer. OGKasir sendiri punya Mode Jasa dengan sub-preset Salon yang mengikuti alur ini: order berkode, DP tercatat, status treatment dari Diterima sampai Diambil, dan tetap jalan offline saat internet mati.</p>
+<p>Aplikasi kasir salon yang tepat tidak menambah pekerjaan, tapi menggantikan buku catatan yang sudah tidak sanggup mengikuti ramainya salon. Coba seminggu dengan jadwal salonmu sendiri, dan lihat apakah meja kasir terasa lebih ringan.</p>
+
+<div class="related"><h3>Baca juga</h3><ul><li><a href="https://ogkasir.my.id/artikel-aplikasi-kasir-usaha-jasa.html">Aplikasi Kasir Jasa: Laundry, Bengkel &amp; Salon</a></li><li><a href="https://ogkasir.my.id/artikel-aplikasi-kasir-laundry.html">Aplikasi Kasir Laundry: Order, DP &amp; Status Rapi</a></li><li><a href="https://ogkasir.my.id/artikel-aplikasi-kasir-bengkel.html">Aplikasi Kasir Bengkel: Servis &amp; Sparepart Rapi</a></li><li><a href="https://ogkasir.my.id/aplikasi-kasir-umkm.html">OGKasir — Aplikasi Kasir UMKM Offline</a></li></ul></div>
+<div class="cta-box">
+  <h3>Coba 7 Hari, Buktikan Sendiri</h3>
+  <p>Pakai OGKasir 7 hari penuh untuk mencatat booking salon dan memantau omzet usahamu. Aplikasi kasir offline buat salon dan UMKM: booking layanan, DP, status treatment, struk thermal Bluetooth, laporan omzet + ekspor Excel.</p>
+  <div class="row">
+    <a class="btn" href="/#download">Download OGKasir</a>
+    <a class="btn wa" href="https://wa.me/6288279406268">Chat WhatsApp</a>
+  </div>
+</div>
+</article>
+</div>
+
+<footer>
+  <div class="wrap">
+    © 2026 OGKasir · Aplikasi Kasir UMKM · <a href="https://ogkasir.my.id/" style="color:inherit">ogkasir.my.id</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var bar = document.getElementById('read-progress');
+  if (!bar) return;
+  function upd() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var y = h.scrollTop || document.body.scrollTop || 0;
+    bar.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+  }
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+
+</body>
+</html>
