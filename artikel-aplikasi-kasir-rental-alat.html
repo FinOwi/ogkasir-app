@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplikasi Kasir Rental Alat: Order & DP Rapi | OGKasir</title>
+<meta name="description" content="Aplikasi kasir rental alat bantu catat order sewa, DP, jadwal ambil-kembali, dan status alat biar nggak dobel booking atau lupa tagih sisa bayar.">
+<meta name="keywords" content="aplikasi kasir rental alat, aplikasi rental, kasir rental, order sewa, DP rental alat, aplikasi kasir UMKM">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ogkasir.my.id/artikel-aplikasi-kasir-rental-alat.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Aplikasi Kasir Rental Alat: Order & DP Rapi">
+<meta property="og:description" content="Order sewa, DP, dan status alat tercatat rapi — cara aplikasi kasir rental alat mencegah dobel booking dan alat telat kembali.">
+<meta property="og:url" content="https://ogkasir.my.id/artikel-aplikasi-kasir-rental-alat.html">
+<meta property="og:image" content="https://ogkasir.my.id/img/artikel-aplikasi-kasir-rental-alat.jpg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article",
+"headline":"Aplikasi Kasir Rental Alat: Order & DP Rapi",
+"description":"Panduan memilih aplikasi kasir rental alat: order sewa berkode, catatan DP dan sisa bayar, status alat, dan alur booking sampai kembali.",
+"image":"https://ogkasir.my.id/img/artikel-aplikasi-kasir-rental-alat.jpg",
+"author":{"@type":"Person","name":"Nadia","jobTitle":"Penulis Artikel","worksFor":{"@type":"Organization","name":"Tim OGKasir"}},
+"publisher":{"@type":"Organization","name":"OGKasir"},
+"datePublished":"2026-12-13","dateModified":"2026-12-13",
+"mainEntityOfPage":"https://ogkasir.my.id/artikel-aplikasi-kasir-rental-alat.html"}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0B1B2B; --navy-2: #132E49;
+    --gold: #D4A017; --gold-hi: #E3B52E; --gold-dark: #9A7408; --gold-soft: #FBF3DF; --gold-line: #EBD9A8;
+    --ink: #23272F; --muted: #68707D; --line: #E8E4D8; --bg: #FAFAF7; --card: #FFFFFF;
+    --link: #2563EB;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 18px; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(212,160,23,.28); }
+  a { color: var(--link); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* Bilah progres baca */
+  #read-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--gold); z-index: 100; }
+
+  /* Header */
+  nav { position: sticky; top: 0; z-index: 50; background: var(--navy); border-bottom: 2px solid var(--gold); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 11px; padding-bottom: 11px; max-width: 1080px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; color: #fff; letter-spacing: .2px; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .btn { display: inline-block; background: var(--gold); color: var(--navy); font-weight: 800; padding: 12px 26px; border-radius: 12px; text-decoration: none; border: none; cursor: pointer; font-size: 16px; transition: background .15s ease; }
+  .btn:hover { background: var(--gold-hi); }
+  .btn.wa { background: #25D366; color: #053B1E; }
+  .btn.wa:hover { background: #3BD975; }
+
+  /* Kolom baca */
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+  /* Breadcrumb */
+  .crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); padding: 22px 0 4px; }
+  .crumb a { color: var(--muted); text-decoration: none; }
+  .crumb a:hover { color: var(--gold-dark); text-decoration: underline; }
+  .crumb .sep { color: #C9C2AE; }
+  .crumb .cur { color: var(--ink); font-weight: 600; }
+
+  /* Gambar sampul */
+  .hero { margin: 18px 0 6px; }
+  .hero img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
+
+  article { padding: 26px 0 10px; }
+  article h1 { font-size: clamp(30px, 5.4vw, 41px); line-height: 1.25; letter-spacing: -.01em; color: var(--navy); font-weight: 800; margin-bottom: 18px; }
+  article h1 span { background-image: linear-gradient(transparent 64%, rgba(212,160,23,.38) 64%); }
+
+  /* Baris meta penulis */
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 14.5px; color: var(--muted); padding-bottom: 18px; margin-bottom: 30px; border-bottom: 2px solid var(--gold); }
+  .meta::before { content: "N"; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 5px; border-radius: 50%; background: var(--navy); color: var(--gold); font-weight: 800; font-size: 15px; flex: none; }
+  .meta strong { color: var(--navy); }
+
+  article h2 { font-size: clamp(22px, 3.6vw, 27px); line-height: 1.35; color: var(--navy); font-weight: 800; margin: 46px 0 14px; padding-left: 14px; border-left: 4px solid var(--gold); }
+  article h3 { font-size: 20px; line-height: 1.4; color: var(--navy); font-weight: 700; margin: 30px 0 10px; }
+  article p { margin-bottom: 22px; }
+  article ul, article ol { margin: 0 0 22px 24px; }
+  article li { margin-bottom: 9px; }
+  article li::marker { color: var(--gold-dark); font-weight: 700; }
+  article strong { color: var(--ink); font-weight: 700; }
+  article img { max-width: 100%; height: auto; border-radius: 12px; }
+  article a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(37,99,235,.4); }
+  article a:hover { text-decoration-color: var(--link); }
+
+  /* Kotak sorotan (rumus / contoh angka) */
+  .sorot { background: var(--gold-soft); border: 1px solid var(--gold-line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 20px 24px 4px; margin: 30px 0; }
+  .sorot p { margin-bottom: 16px; }
+
+  /* Tabel bersih */
+  .tbl-wrap { overflow-x: auto; margin: 26px 0 30px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  article table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.55; }
+  article th { background: var(--navy); color: #fff; text-align: left; font-weight: 700; padding: 11px 16px; white-space: nowrap; }
+  article td { padding: 11px 16px; border-top: 1px solid #EFEAD9; vertical-align: top; }
+  article tbody tr:nth-child(even) td { background: #FBF8EF; }
+  article th.num, article td.num { text-align: right; }
+  article td.num { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Baca juga */
+  .related { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px 12px; margin: 44px 0; box-shadow: 0 1px 3px rgba(11,27,43,.05); }
+  .related h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-dark); margin: 0 0 8px; }
+  .related ul { margin: 0; list-style: none; }
+  .related li { margin: 0; border-top: 1px solid #F0EBDB; }
+  .related li:first-child { border-top: none; }
+  .related li::marker { content: none; }
+  .related a { display: block; padding: 11px 2px; color: var(--navy); font-weight: 600; text-decoration: none; line-height: 1.5; }
+  .related a::before { content: "›"; color: var(--gold); font-weight: 800; margin-right: 9px; }
+  .related a:hover { color: var(--gold-dark); }
+
+  /* CTA */
+  .cta-box { background: linear-gradient(160deg, var(--navy-2), var(--navy)); color: #fff; border-radius: 18px; padding: 36px 30px; text-align: center; margin: 44px 0; }
+  .cta-box h3 { font-size: 24px; color: #fff; margin: 0 0 10px; }
+  .cta-box p { color: rgba(255,255,255,.84); margin-bottom: 24px; }
+  .cta-box .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .cta-box a { text-decoration: none; }
+
+  .back { display: inline-block; margin-top: 30px; font-size: 15px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--gold-dark); }
+
+  footer { border-top: 1px solid var(--line); background: #fff; padding: 28px 0; text-align: center; font-size: 14px; color: var(--muted); margin-top: 54px; }
+  footer .wrap { max-width: 1080px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .cta-box { padding: 30px 22px; }
+    .related { padding: 20px 20px 8px; }
+    .sorot { padding: 16px 18px 2px; }
+  }
+</style>
+</head>
+<body>
+<div id="read-progress"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="https://ogkasir.my.id/"><img src="https://ogkasir.my.id/logo.png" alt="OGKasir"> OGKasir</a>
+    <a class="btn" href="https://ogkasir.my.id/#download" style="padding:10px 20px;font-size:14px">Download</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<div class="crumb"><a href="https://ogkasir.my.id/">Beranda</a><span class="sep">›</span><a href="https://ogkasir.my.id/blog.html">Blog</a><span class="sep">›</span><span class="cur">Aplikasi Kasir Rental Alat: Order & DP Rapi</span></div>
+<figure class="hero"><img src="https://ogkasir.my.id/img/artikel-aplikasi-kasir-rental-alat.jpg" alt="Aplikasi Kasir Rental Alat: Order & DP Rapi"></figure>
+<article>
+<h1>Aplikasi Kasir Rental Alat: <span>Order &amp; DP Rapi</span></h1>
+<div class="meta">Oleh <strong>Nadia</strong> · Tim OGKasir · 13 Desember 2026 · 5 menit baca</div>
+<p>Usaha rental alat itu kelihatannya sederhana: pelanggan datang, ambil barang, bayar, lalu kembalikan. Masalahnya muncul di tengah-tengah. Tenda yang sama dijanjikan ke dua orang di akhir pekan yang sama, bor sudah diambil tapi DP-nya belum tercatat, atau genset telat kembali dua hari dan tidak ada yang ingat siapa penyewanya. Buku tulis bisa menampung semua itu, tapi mencarinya kembali saat toko ramai adalah cerita lain.</p>
+<p>Di sinilah aplikasi kasir rental alat berperan. Bukan sekadar mengganti kalkulator, tapi menjadi catatan order sewa yang bisa dibuka kapan saja: alat apa, disewa siapa, kapan diambil, kapan harus kembali, sudah bayar berapa, dan sisanya berapa. Artikel ini membahas fitur yang benar-benar kepakai untuk rental, plus cara memakainya tanpa ribet.</p>
+<h2>Masalah Klasik Rental: Dobel Booking dan Alat Telat Kembali</h2>
+<p>Rental berbeda dari toko biasa karena barangnya kembali. Satu unit tenda, kamera, atau sound system bisa disewa berkali-kali dalam sebulan, dan setiap penyewaan punya jadwal sendiri. Kalau catatan jadwal hanya mengandalkan ingatan atau chat yang tenggelam, dobel booking tinggal menunggu waktu — apalagi menjelang akhir pekan dan musim liburan, saat permintaan naik bersamaan.</p>
+<p>Masalah kedua adalah alat yang telat kembali. Tanpa catatan tanggal kembali yang jelas, keterlambatan baru ketahuan saat pelanggan berikutnya datang mengambil alat yang ternyata belum ada. Catatan order yang rapi membuat dua masalah ini terlihat lebih awal: kamu tahu alat mana yang sedang keluar, kapan seharusnya kembali, dan siapa yang harus dihubungi kalau lewat jadwal.</p>
+<h2>Fitur Wajib: Order, DP, dan Status Sewa</h2>
+<p>Sebelum memilih aplikasi, cek tiga hal ini. Pertama, <strong>order berkode</strong>: setiap penyewaan tercatat sebagai satu order dengan nama pelanggan, daftar alat, dan tanggal ambil-kembali, bukan sekadar baris penjualan. Kedua, <strong>DP dan sisa bayar</strong>: rental hampir selalu memakai uang muka, jadi aplikasi harus bisa mencatat DP saat booking dan menunjukkan sisa yang ditagih saat alat diambil atau dikembalikan. Ketiga, <strong>status order</strong> yang jelas, misalnya dari dipesan, diambil, sampai selesai dikembalikan, supaya sekali lihat kamu tahu posisi setiap penyewaan.</p>
+<ul>
+<li>Order berkode per penyewaan, lengkap dengan nama dan nomor pelanggan.</li>
+<li>Catatan DP, pembayaran pelunasan, dan sisa tagihan yang selalu terlihat.</li>
+<li>Status sewa yang bisa diubah mengikuti perjalanan alat: dipesan → diambil → kembali.</li>
+<li>Struk atau bukti sewa yang bisa dicetak atau dibagikan ke pelanggan.</li>
+<li>Laporan omzet per hari dan per bulan, biar tahu alat mana yang paling sering disewa.</li>
+</ul>
+<p>Fitur tambahan seperti catatan jaminan (KTP atau uang deposit) dan denda keterlambatan juga berguna, tapi pastikan aturan mainnya kamu tetapkan sendiri dan sampaikan di awal ke pelanggan. Aplikasi membantu mencatat; kesepakatan tetap urusanmu dengan penyewa.</p>
+<h2>Alur Sewa yang Rapi, dari Booking sampai Alat Kembali</h2>
+<p>Alur yang enak biasanya begini. Saat pelanggan booking, buat order baru: pilih alatnya, tulis tanggal ambil dan tanggal kembali, catat DP yang masuk. Saat alat diambil, ubah status order dan cetak atau kirim bukti sewanya — bukti ini yang jadi pegangan kedua pihak soal tanggal dan sisa bayar. Saat alat kembali, cek kondisinya bersama pelanggan, selesaikan sisa pembayaran bila ada, lalu tandai order selesai.</p>
+<p>Dengan alur seperti ini, pertanyaan yang paling sering bikin panik — "tenda yang besar masih ada nggak buat Sabtu?" — bisa dijawab dari daftar order, bukan dari ingatan. Dan kalau ada alat yang belum kembali padahal sudah lewat jadwal, namanya muncul di daftar order yang belum selesai, lengkap dengan kontak penyewanya.</p>
+<div class="sorot"><p><strong>Contoh hitungan sederhana:</strong> sewa tenda Rp150.000 untuk 2 hari, pelanggan bayar DP Rp50.000 saat booking. Sisa yang ditagih saat pengambilan adalah Rp100.000. Angka sekecil ini pun gampang terlupa kalau hanya dicatat di kepala — di aplikasi, sisa itu menempel di order sampai lunas.</p></div>
+<h2>Kenapa Rental Kecil Cocok Pakai OGKasir</h2>
+<p>OGKasir punya Mode Jasa dengan preset Rental, dirancang untuk usaha yang menjual layanan dan penyewaan, bukan hanya barang. Setiap penyewaan dicatat sebagai order berkode, DP dan sisa bayarnya tercatat, dan statusnya bisa diikuti dari dipesan sampai selesai. Karena aplikasinya berjalan offline di HP Android berbahasa Indonesia, pencatatan tetap jalan meski internet di toko sedang mati — order tetap bisa dibuat, struk thermal Bluetooth 58mm tetap bisa dicetak.</p>
+<p>Di akhir hari, laporan omzet menunjukkan pemasukan dari sewa tanpa perlu menjumlah nota satu-satu, dan datanya bisa diekspor ke Excel kalau kamu ingin mengolahnya lebih lanjut, misalnya melihat alat mana yang paling laris disewa bulan ini untuk menentukan alat berikutnya yang layak dibeli.</p>
+<h2>Kesimpulan</h2>
+<p>Rental alat yang rapi bukan soal punya banyak unit, tapi soal tahu persis setiap unit sedang di mana, disewa siapa, dan sudah dibayar berapa. Aplikasi kasir dengan order, DP, dan status sewa yang jelas menggantikan buku catatan yang makin sulit diikuti saat order bertambah. Mulai dari mencatat semua penyewaan di satu tempat, dan masalah dobel booking serta alat telat kembali jadi jauh lebih mudah dicegah.</p>
+<div class="related"><h3>Baca juga</h3><ul><li><a href="https://ogkasir.my.id/artikel-aplikasi-kasir-usaha-jasa.html">Aplikasi Kasir Jasa: Laundry, Bengkel &amp; Salon</a></li><li><a href="https://ogkasir.my.id/artikel-aplikasi-kasir-laundry.html">Aplikasi Kasir Laundry: Order, DP &amp; Status Rapi</a></li><li><a href="https://ogkasir.my.id/artikel-aplikasi-kasir-bengkel.html">Aplikasi Kasir Bengkel: Servis &amp; Sparepart Rapi</a></li><li><a href="https://ogkasir.my.id/aplikasi-kasir-umkm.html">OGKasir — Aplikasi Kasir UMKM Offline</a></li></ul></div>
+<div class="cta-box">
+  <h3>Coba 7 Hari, Buktikan Sendiri</h3>
+  <p>Pakai OGKasir 7 hari penuh untuk mencatat order rental dan memantau omzet usahamu. Aplikasi kasir offline buat rental alat dan UMKM: order sewa, DP, status alat, struk thermal Bluetooth, laporan omzet + ekspor Excel.</p>
+  <div class="row">
+    <a class="btn" href="/#download">Download OGKasir</a>
+    <a class="btn wa" href="https://wa.me/6288279406268">Chat WhatsApp</a>
+  </div>
+</div>
+<a class="back" href="https://ogkasir.my.id/blog.html">← Kembali ke Blog</a>
+</article>
+</div>
+
+<footer>
+  <div class="wrap">
+    © 2026 OGKasir · Aplikasi Kasir UMKM · <a href="https://ogkasir.my.id/" style="color:inherit">ogkasir.my.id</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var bar = document.getElementById('read-progress');
+  if (!bar) return;
+  function upd() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var y = h.scrollTop || document.body.scrollTop || 0;
+    bar.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+  }
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+
+</body>
+</html>
