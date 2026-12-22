@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplikasi Kasir Warung Makan: Menu & Varian Rapi | OGKasir</title>
+<meta name="description" content="Aplikasi kasir warung makan bantu menu, varian, dan bon meja tetap rapi saat jam ramai tanpa tertukar. Checklist memilih dan cara pakai di OGKasir.">
+<meta name="keywords" content="aplikasi kasir warung makan, kasir kedai kopi, aplikasi kasir menu varian, bon per meja, aplikasi kasir warkop">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ogkasir.my.id/artikel-aplikasi-kasir-warung-makan.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Aplikasi Kasir Warung Makan: Menu & Varian Rapi">
+<meta property="og:description" content="Menu banyak varian bikin kasir warung makan rawan salah hitung. Ini checklist aplikasi kasir warung makan dan cara menyusun menu biar cepat dan rapi.">
+<meta property="og:url" content="https://ogkasir.my.id/artikel-aplikasi-kasir-warung-makan.html">
+<meta property="og:image" content="https://ogkasir.my.id/img/artikel-aplikasi-kasir-warung-makan.jpg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article",
+"headline":"Aplikasi Kasir Warung Makan: Menu & Varian Rapi",
+"description":"Checklist memilih aplikasi kasir warung makan dan kedai kopi: menu, varian berbayar, bon per meja, dan laporan per menu.",
+"image":"https://ogkasir.my.id/img/artikel-aplikasi-kasir-warung-makan.jpg",
+"author":{"@type":"Person","name":"Nadia","jobTitle":"Penulis Artikel","worksFor":{"@type":"Organization","name":"Tim OGKasir"}},
+"publisher":{"@type":"Organization","name":"OGKasir"},
+"datePublished":"2026-12-22","dateModified":"2026-12-22",
+"mainEntityOfPage":"https://ogkasir.my.id/artikel-aplikasi-kasir-warung-makan.html"}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0B1B2B; --navy-2: #132E49;
+    --gold: #D4A017; --gold-hi: #E3B52E; --gold-dark: #9A7408; --gold-soft: #FBF3DF; --gold-line: #EBD9A8;
+    --ink: #23272F; --muted: #68707D; --line: #E8E4D8; --bg: #FAFAF7; --card: #FFFFFF;
+    --link: #2563EB;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 18px; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(212,160,23,.28); }
+  a { color: var(--link); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* Bilah progres baca */
+  #read-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--gold); z-index: 100; }
+
+  /* Header */
+  nav { position: sticky; top: 0; z-index: 50; background: var(--navy); border-bottom: 2px solid var(--gold); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 11px; padding-bottom: 11px; max-width: 1080px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; color: #fff; letter-spacing: .2px; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .btn { display: inline-block; background: var(--gold); color: var(--navy); font-weight: 800; padding: 12px 26px; border-radius: 12px; text-decoration: none; border: none; cursor: pointer; font-size: 16px; transition: background .15s ease; }
+  .btn:hover { background: var(--gold-hi); }
+  .btn.wa { background: #25D366; color: #053B1E; }
+  .btn.wa:hover { background: #3BD975; }
+
+  /* Kolom baca */
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+  /* Breadcrumb */
+  .crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); padding: 22px 0 4px; }
+  .crumb a { color: var(--muted); text-decoration: none; }
+  .crumb a:hover { color: var(--gold-dark); text-decoration: underline; }
+  .crumb .sep { color: #C9C2AE; }
+  .crumb .cur { color: var(--ink); font-weight: 600; }
+
+  /* Gambar sampul */
+  .hero { margin: 18px 0 6px; }
+  .hero img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
+
+  article { padding: 26px 0 10px; }
+  article h1 { font-size: clamp(30px, 5.4vw, 41px); line-height: 1.25; letter-spacing: -.01em; color: var(--navy); font-weight: 800; margin-bottom: 18px; }
+  article h1 span { background-image: linear-gradient(transparent 64%, rgba(212,160,23,.38) 64%); }
+
+  /* Baris meta penulis */
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 14.5px; color: var(--muted); padding-bottom: 18px; margin-bottom: 30px; border-bottom: 2px solid var(--gold); }
+  .meta::before { content: "N"; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 5px; border-radius: 50%; background: var(--navy); color: var(--gold); font-weight: 800; font-size: 15px; flex: none; }
+  .meta strong { color: var(--navy); }
+
+  article h2 { font-size: clamp(22px, 3.6vw, 27px); line-height: 1.35; color: var(--navy); font-weight: 800; margin: 46px 0 14px; padding-left: 14px; border-left: 4px solid var(--gold); }
+  article h3 { font-size: 20px; line-height: 1.4; color: var(--navy); font-weight: 700; margin: 30px 0 10px; }
+  article p { margin-bottom: 22px; }
+  article ul, article ol { margin: 0 0 22px 24px; }
+  article li { margin-bottom: 9px; }
+  article li::marker { color: var(--gold-dark); font-weight: 700; }
+  article strong { color: var(--ink); font-weight: 700; }
+  article img { max-width: 100%; height: auto; border-radius: 12px; }
+  article a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(37,99,235,.4); }
+  article a:hover { text-decoration-color: var(--link); }
+
+  /* Kotak sorotan (rumus / contoh angka) */
+  .sorot { background: var(--gold-soft); border: 1px solid var(--gold-line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 20px 24px 4px; margin: 30px 0; }
+  .sorot p { margin-bottom: 16px; }
+
+  /* Tabel bersih */
+  .tbl-wrap { overflow-x: auto; margin: 26px 0 30px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  article table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.55; }
+  article th { background: var(--navy); color: #fff; text-align: left; font-weight: 700; padding: 11px 16px; white-space: nowrap; }
+  article td { padding: 11px 16px; border-top: 1px solid #EFEAD9; vertical-align: top; }
+  article tbody tr:nth-child(even) td { background: #FBF8EF; }
+  article th.num, article td.num { text-align: right; }
+  article td.num { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Baca juga */
+  .related { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px 12px; margin: 44px 0; box-shadow: 0 1px 3px rgba(11,27,43,.05); }
+  .related h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-dark); margin: 0 0 8px; }
+  .related ul { margin: 0; list-style: none; }
+  .related li { margin: 0; border-top: 1px solid #F0EBDB; }
+  .related li:first-child { border-top: none; }
+  .related li::marker { content: none; }
+  .related a { display: block; padding: 11px 2px; color: var(--navy); font-weight: 600; text-decoration: none; line-height: 1.5; }
+  .related a::before { content: "›"; color: var(--gold); font-weight: 800; margin-right: 9px; }
+  .related a:hover { color: var(--gold-dark); }
+
+  /* CTA */
+  .cta-box { background: linear-gradient(160deg, var(--navy-2), var(--navy)); color: #fff; border-radius: 18px; padding: 36px 30px; text-align: center; margin: 44px 0; }
+  .cta-box h3 { font-size: 24px; color: #fff; margin: 0 0 10px; }
+  .cta-box p { color: rgba(255,255,255,.84); margin-bottom: 24px; }
+  .cta-box .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .cta-box a { text-decoration: none; }
+
+  .back { display: inline-block; margin-top: 30px; font-size: 15px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--gold-dark); }
+
+  footer { border-top: 1px solid var(--line); background: #fff; padding: 28px 0; text-align: center; font-size: 14px; color: var(--muted); margin-top: 54px; }
+  footer .wrap { max-width: 1080px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .cta-box { padding: 30px 22px; }
+    .related { padding: 20px 20px 8px; }
+    .sorot { padding: 16px 18px 2px; }
+  }
+</style>
+</head>
+<body>
+<div id="read-progress"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="https://ogkasir.my.id/"><img src="https://ogkasir.my.id/logo.png" alt="OGKasir"> OGKasir</a>
+    <a class="btn" href="https://ogkasir.my.id/#download" style="padding:10px 20px;font-size:14px">Download</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<div class="crumb"><a href="https://ogkasir.my.id/">Beranda</a><span class="sep">›</span><a href="https://ogkasir.my.id/blog.html">Blog</a><span class="sep">›</span><span class="cur">Aplikasi Kasir Warung Makan: Menu & Varian Rapi</span></div>
+<figure class="hero"><img src="https://ogkasir.my.id/img/artikel-aplikasi-kasir-warung-makan.jpg" alt="Aplikasi Kasir Warung Makan: Menu & Varian Rapi"></figure>
+<article>
+<h1>Aplikasi Kasir Warung Makan: <span>Menu &amp; Varian Rapi</span></h1>
+<div class="meta">Oleh <strong>Nadia</strong> · Tim OGKasir · 22 Desember 2026 · 5 menit baca</div>
+<p>Warung makan dan kedai kopi punya masalah khas yang tidak dialami toko biasa: satu menu bisa punya banyak wajah. Nasi ayam ada yang pedas, tidak pedas, tambah telur, tanpa sambal. Kopi susu ada yang panas, dingin, gula sedikit, ukuran besar. Kalau semua varian itu dicatat manual atau dihafal kasir, jam ramai berubah jadi jam tebak-tebakan — dan yang bocor biasanya bukan cuma waktu, tapi juga uang, karena tambahan lauk dan ukuran besar lupa dihitung.</p>
+<p>Di sinilah aplikasi kasir warung makan yang tepat terasa bedanya. Bukan soal canggih-canggihan, tapi soal tiga hal sederhana: menu dan varian tersusun rapi, pesanan per meja tidak tertukar, dan harga selalu sama siapa pun yang jaga kasir. Artikel ini membahas checklist memilihnya, plus cara menyusun menu supaya kasir bisa bekerja cepat tanpa mengorbankan ketelitian.</p>
+<h2>Kenapa Menu Warung Makan Gampang Berantakan di Kasir</h2>
+<p>Di warung makan, daftar menu jarang diam. Ada menu harian, menu musiman, lauk yang habis di tengah hari, dan harga bahan yang berubah. Kalau daftar harga hanya menempel di dinding atau di kepala pemilik, kasir pengganti akan menebak. Pelanggan yang sama bisa membayar berbeda di hari yang berbeda, dan pemilik tidak punya cara mudah untuk mengeceknya.</p>
+<p>Masalah kedua adalah varian. Tambahan telur, porsi jumbo, es teh tawar, kopi tanpa gula — semua itu mengubah harga atau cara buat. Kalau varian tidak tercatat sebagai pilihan resmi di kasir, dapur menerima pesanan yang tidak lengkap dan pelanggan menerima tagihan yang terasa asal. Kuncinya bukan menambah orang, tapi membuat pilihan-pilihan itu eksplisit sejak awal.</p>
+<h2>Checklist Fitur yang Wajib Ada</h2>
+<p>Sebelum memilih aplikasi kasir untuk warung makan atau kedai kopi, uji hal-hal berikut langsung dengan menu aslimu, bukan menu contoh dari brosur:</p>
+<ul>
+<li><strong>Kategori menu yang jelas.</strong> Makanan, minuman, camilan, dan paket terpisah rapi, dengan menu terlaris mudah dijangkau dalam satu-dua sentuhan.</li>
+<li><strong>Varian dan tambahan berbayar.</strong> Ukuran, level pedas, dan topping atau lauk tambahan bisa dipilih saat transaksi, dan harganya otomatis masuk ke total.</li>
+<li><strong>Catatan per item.</strong> Permintaan seperti "tanpa bawang" atau "sambal dipisah" menempel pada itemnya, bukan hanya diingat kasir.</li>
+<li><strong>Bon per meja.</strong> Pelanggan pesan bertahap — makan dulu, tambah minum, pesan camilan — semuanya terkumpul dalam satu bon meja sampai mereka membayar.</li>
+<li><strong>Ubah harga yang terkendali.</strong> Harga bisa diperbarui pemilik tanpa mengutak-atik transaksi lama, dan karyawan tidak bebas mengubah harga seenaknya.</li>
+<li><strong>Laporan per menu.</strong> Di akhir hari atau akhir minggu, kamu bisa melihat menu dan varian mana yang paling laku, bukan cuma total omzet.</li>
+<li><strong>Tetap jalan saat internet putus.</strong> Jam makan siang tidak boleh berhenti hanya karena koneksi bermasalah.</li>
+</ul>
+<p>Fitur di luar daftar ini boleh saja ada, tapi jangan sampai mengorbankan yang dasar. Aplikasi yang cepat untuk sepuluh menu terlarismu jauh lebih berguna daripada aplikasi lengkap yang membuat antrean mengular.</p>
+<h2>Cara Menyusun Menu dan Varian Biar Kasir Cepat</h2>
+<p>Struktur menu yang baik meniru cara pelanggan memesan. Mulai dari kategori besar, lalu menu utama, baru varian. Contohnya: kategori Minuman, menu Kopi Susu, varian Panas atau Dingin, lalu tambahan seperti ekstra shot. Dengan urutan seperti itu, kasir tidak perlu mencari-cari, dan dapur membaca pesanan dalam urutan yang sama setiap kali.</p>
+<p>Tiga aturan praktis yang sering menyelamatkan:</p>
+<ol>
+<li><strong>Satu menu, satu nama resmi.</strong> Jangan ada "Es Teh", "Teh Es", dan "Es Teh Manis" sebagai tiga menu berbeda kalau maksudnya sama. Laporan penjualanmu akan terpecah dan stok bahan sulit dibaca.</li>
+<li><strong>Varian berbayar harus berharga.</strong> Kalau tambahan telur memang menambah biaya, masukkan sebagai tambahan resmi dengan harga, bukan catatan gratis. Selisih kecil yang berulang tiap hari adalah kebocoran yang nyata.</li>
+<li><strong>Menu habis ditandai, bukan dihapus.</strong> Lauk yang habis hari ini cukup disembunyikan sementara. Menghapus dan membuat ulang menu mengacaukan riwayat penjualan.</li>
+</ol>
+<div class="sorot"><p><strong>Uji sederhana:</strong> minta orang yang belum pernah jaga kasirmu mencatat pesanan lima meja berbeda, termasuk satu pesanan dengan varian dan tambahan. Kalau dia bisa tanpa bertanya harga satu pun, struktur menumu sudah benar.</p></div>
+<h2>Bon per Meja: Kunci Warung yang Ramai</h2>
+<p>Di warung makan, pembayaran jarang terjadi bersamaan dengan pesanan pertama. Pelanggan duduk, pesan, makan, tambah, kadang pindah meja. Tanpa bon per meja, kasir mengandalkan ingatan atau kertas kecil yang mudah tertukar — dan sengketa tagihan biasanya lahir dari situ.</p>
+<p>Dengan bon per meja, setiap tambahan masuk ke meja yang sama, totalnya selalu terlihat, dan saat pelanggan membayar, rinciannya jelas. Kalau ada pelanggan yang ingin membayar terpisah, rinciannya juga memudahkan pembagian. Struk yang rinci membuat pelanggan percaya dan mengurangi perdebatan di kasir.</p>
+<h2>Memakai OGKasir untuk Warung Makan dan Kedai Kopi</h2>
+<p>OGKasir adalah aplikasi kasir offline berbahasa Indonesia yang memang dibuat untuk pola kerja seperti ini: menu dan kategori yang bisa disusun sendiri, bon per meja untuk pesanan bertahap, struk thermal Bluetooth 58mm, serta laporan omzet yang bisa diekspor ke Excel untuk dibaca lebih lanjut. Karena berjalan offline, transaksi di jam ramai tidak bergantung pada kualitas internet di lokasi warungmu.</p>
+<p>Cara paling jujur menilainya adalah memakai menu aslimu sendiri. Masukkan menu terlaris beserta variannya, jalankan satu-dua hari di jam ramai, lalu periksa tiga hal: apakah kasir lebih cepat, apakah tambahan berbayar selalu terhitung, dan apakah laporan per menu masuk akal. Masa coba 7 hari gratis memang disediakan untuk pengujian seperti itu, sebelum kamu memutuskan apa pun.</p>
+<h2>Kesimpulan</h2>
+<p>Aplikasi kasir warung makan yang bagus bukan yang fiturnya paling banyak, melainkan yang membuat menu, varian, dan bon meja rapi di jam paling ramai sekalipun. Susun nama menu secara konsisten, jadikan varian berbayar sebagai pilihan resmi, dan pastikan pesanan per meja tidak pernah bergantung pada ingatan. Kalau tiga hal itu beres, kasir lebih cepat, dapur lebih tenang, dan laporan penjualanmu akhirnya bisa dipercaya untuk mengambil keputusan.</p>
+<div class="related"><h3>Baca juga</h3><ul>
+<li><a href="https://ogkasir.my.id/artikel-bon-meja-vs-bon-tempo.html">Bon Meja vs Bon Tempo: Mana yang Cocok?</a></li>
+<li><a href="https://ogkasir.my.id/artikel-takaran-resep-minuman-warkop.html">Takaran Resep Minuman Warkop Biar Rasa Sama</a></li>
+<li><a href="https://ogkasir.my.id/artikel-fitur-wajib-aplikasi-kasir-warkop.html">Fitur Wajib Aplikasi Kasir Warkop: Checklist Sebelum Beli</a></li>
+<li><a href="https://ogkasir.my.id/aplikasi-kasir-warkop.html">OGKasir — Aplikasi Kasir Warkop Offline</a></li>
+</ul></div>
+<div class="cta-box">
+  <h3>Coba 7 Hari, Buktikan Sendiri</h3>
+  <p>Pakai OGKasir 7 hari penuh untuk mencatat penjualan warung makanmu. Aplikasi kasir offline Bahasa Indonesia: menu dan varian rapi, bon per meja, laporan omzet + ekspor Excel, dan struk thermal Bluetooth 58mm.</p>
+  <div class="row">
+    <a class="btn" href="/#download">Download OGKasir</a>
+    <a class="btn wa" href="https://wa.me/6288279406268">Chat WhatsApp</a>
+  </div>
+</div>
+<a class="back" href="https://ogkasir.my.id/blog.html">← Kembali ke Blog</a>
+</article>
+</div>
+
+<footer>
+  <div class="wrap">
+    © 2026 OGKasir · Aplikasi Kasir UMKM · <a href="https://ogkasir.my.id/" style="color:inherit">ogkasir.my.id</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var bar = document.getElementById('read-progress');
+  if (!bar) return;
+  function upd() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var y = h.scrollTop || document.body.scrollTop || 0;
+    bar.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+  }
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+
+</body>
+</html>
